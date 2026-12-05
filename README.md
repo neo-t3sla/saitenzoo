@@ -6,7 +6,7 @@ Prototyp einer Web-App, mit der Kinder von 4 bis 7 Jahren Gitarre lernen: Gitarr
 
 - Sechs Saiten-Tiere: Emil Elefant (E), Anni Affe (A), Dodo Dino (D), Gina Giraffe (G), Hops Hase (H), Elli Ente (e)
 - Stimmen mit Wippe: zu tief = müdes Tier unten, zu hoch = aufgeregtes Tier oben, gestimmt = ±5 Cent für 1 Sekunde
-- 8 Lektionen, 1 neue pro Tag (im Elternbereich auf 2 oder 3 erhöhbar), nie „falsch“, 3-Versuche-Regel
+- 15 Lektionen in 2 Stufen (offene Saiten, dann gegriffene Töne), 1 neue pro Tag (im Elternbereich auf 2 oder 3 erhöhbar), nie „falsch“, 3-Versuche-Regel
 - Alle Anweisungen werden vorgelesen; Tipp-Modus ohne Mikrofon
 - Elternbereich: Zahnrad 2 Sekunden halten
 
