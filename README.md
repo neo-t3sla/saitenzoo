@@ -11,3 +11,7 @@ Prototyp einer Web-App, mit der Kinder von 4 bis 7 Jahren Gitarre lernen: Gitarr
 - Elternbereich: Zahnrad 2 Sekunden halten
 
 Eine einzige Datei (`index.html`), keine Abhängigkeiten außer der Schrift von Google Fonts. Das Mikrofon braucht HTTPS oder eine lokal geöffnete Datei.
+
+## Stimme
+
+Die Ansagen stammen aus `voice.mp3`: vorab erzeugt mit [Piper](https://github.com/rhasspy/piper) und dem Modell `de_DE-thorsten-high`, das auf den Aufnahmen von [Thorsten-Voice](https://github.com/thorstenMueller/Thorsten-Voice) (CC0) beruht. Die Satzpositionen stehen in `index.html` (`VIX`). Fehlt ein Satz, nutzt die App die Gerätestimme.
