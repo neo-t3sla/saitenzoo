@@ -248,7 +248,7 @@ main{max-width:960px;margin:0 auto;padding:0 14px 90px}
   <div class="par">
     <h2>Einstellungen</h2>
     <label>Wer dreht beim Stimmen am Wirbel?<select id="pWho"><option value="eltern">Eltern drehen, Kind zupft</option><option value="kind">Kind dreht selbst</option></select></label>
-    <label>Wie genau muss die Saite stimmen?<select id="pTol"><option value="15">Locker (±15 Cent)</option><option value="10">Normal (±10 Cent, empfohlen)</option><option value="5">Genau (±5 Cent)</option></select></label>
+    <label>Wie genau muss die Saite stimmen? <span class="tiny" style="flex-basis:100%">Prozent eines Halbtons: 100 % = ein Bund Unterschied. Unter 10 % hört man kaum einen Unterschied.</span><select id="pTol"><option value="15">Locker (±15 %)</option><option value="10">Normal (±10 %, empfohlen)</option><option value="5">Genau (±5 %)</option></select></label>
     <label>Beim Öffnen der App<select id="pStart"><option value="home">Startbildschirm: Stimmen oder Spielen</option><option value="play">Direkt zum Spielen</option></select></label>
     <label>Start-Tempo im Takt-Spiel<select id="pSpeed"><option value="0">Schnecke (40 Schläge/Min.)</option><option value="1">Hase (55)</option><option value="2">Gepard (70)</option></select></label>
     <label>Mikrofon-Empfindlichkeit<select id="pSens"><option value="1">Niedrig (laute Umgebung)</option><option value="2">Mittel</option><option value="3">Hoch (leise Gitarre)</option></select></label>
@@ -267,10 +267,10 @@ main{max-width:960px;margin:0 auto;padding:0 14px 90px}
   <div class="par">
     <h2>So denkt der Saitenzoo</h2>
     <ul>
-      <li><b>Freundlicher Zuhörer:</b> Die App erwartet immer nur eine Saite und zählt ±50 Cent sowie eine Oktave daneben als Treffer. Beim Start misst sie kurz das Raumgeräusch, damit Stille nie als Ton zählt und niemand fester schlagen muss.</li>
+      <li><b>Freundlicher Zuhörer:</b> Die App erwartet immer nur eine Saite und zählt eine Abweichung bis 50 % sowie eine Oktave daneben als Treffer. Beim Start misst sie kurz das Raumgeräusch, damit Stille nie als Ton zählt und niemand fester schlagen muss.</li>
       <li><b>Nie „falsch“, nie Rot:</b> Daneben heißt „Das war Anni, probier die leuchtende Saite“. Nach drei Versuchen geht es immer weiter. Kein Fehler startet etwas von vorn.</li>
       <li><b>Langsamer Pfad:</b> 3 bis 5 Minuten pro Lektion, eine neue Sache pro Lektion, eine neue Lektion pro Tag (oben auf 2 oder 3 erhöhbar). Lied und Echo warten auf das Kind; das Takt-Spiel hat Schnecke, Hase und Gepard.</li>
-      <li><b>Stimmen mit Wippe:</b> Tier unten und müde = zu tief, oben und aufgeregt = zu hoch, gerade = gestimmt (±5 Cent, 1 Sekunde). Ab 3 Halbtönen zu hoch: „Stopp, andersrum!“ gegen gerissene Saiten. Der richtige Wirbel wird gezeigt (3+3-Kopf, wie bei den meisten Kindergitarren).</li>
+      <li><b>Stimmen mit Wippe:</b> Tier unten und müde = zu tief, oben und aufgeregt = zu hoch, gerade = gestimmt (±10 %, 1 Sekunde). Ab 3 Halbtönen zu hoch: „Stopp, andersrum!“ gegen gerissene Saiten. Der richtige Wirbel wird gezeigt (3+3-Kopf, wie bei den meisten Kindergitarren).</li>
       <li><b>Vorlesen statt Lesen:</b> Jede Anweisung wird gesprochen; der Lautsprecher oben wiederholt sie. Text ist nur für Eltern.</li>
       <li><b>Tipp-Modus:</b> Ohne Mikrofon oder ohne Gitarre tippt das Kind die Saiten auf dem Bildschirm.</li>
       <li><b>Fair:</b> Elternbereich nur durch 2 Sekunden Halten. Keine Käufe, keine Werbung, keine Serien, die reißen.</li>
@@ -472,7 +472,7 @@ function tune(){if(!st.holdSeen)return hold(()=>tune());
   $('chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>pick(+b.dataset.i))};
  const face=m=>{$('tHero').innerHTML=ani(tSel,m)};
  const tilt=(c,lvl)=>{const ang=c==null?0:Math.max(-60,Math.min(60,c))/60*14;$('pw').style.transform=`rotate(${ang}deg)`;$('pw').classList.toggle('lvl',!!lvl)};
- const meter=c=>{const d=$('mdot');if(c==null){d.style.opacity=0;return}d.style.opacity=1;d.style.left=mpos(c)+'%';const r=Math.round(c);$('mval').textContent=Math.abs(r)<=st.set.tol?'✓':(r>0?'+':'−')+Math.abs(r)+' Cent'};
+ const meter=c=>{const d=$('mdot');if(c==null){d.style.opacity=0;return}d.style.opacity=1;d.style.left=mpos(c)+'%';const r=Math.round(c);$('mval').textContent=Math.abs(r)<=st.set.tol?'✓':(r>0?'+':'−')+Math.abs(r)+' %'};
  const zones=()=>{const w=x=>(mpos(x)-50)*2+'%';$('zo').style.width=w(st.set.tol);$('zf').style.width=w(25);
   $('mtr').querySelectorAll('.tk').forEach(e=>e.remove());[-100,-50,50,100].forEach(c=>$('mtr').insertAdjacentHTML('beforeend',`<span class="tk" style="left:${mpos(c)}%"></span>`))};
  const setHint=(dir,turn,txt,sub,stop)=>{$('peg').className='peg '+(dir>0?'cw':dir<0?'ccw':'');$('peg').innerHTML=pegSvg(turn,dir);$('hintTx').textContent=txt;$('hintTx').classList.toggle('stop',!!stop);$('hintSub').textContent=sub||''};
@@ -498,9 +498,9 @@ function tune(){if(!st.holdSeen)return hold(()=>tune());
   if(ns==='ok'){hold0+=dt;lastOk=now;if(hold0>1000)return success()}else if(now-lastOk>300)hold0=0;
   tilt(ema,ns==='ok');meter(ema);
   const [tn,tt]=turnFor(a),dir=ema<0?1:-1,cc=Math.round(a);
-  const sub=ns==='ok'?'Halten … gleich geschafft':`${tt} ${ema<0?'fester':'lockerer'} · noch ${cc} Cent zu ${ema<0?'tief':'hoch'}`;
+  const sub=ns==='ok'?'Halten … gleich geschafft':`${tt} ${ema<0?'fester':'lockerer'} · noch ${cc} % zu ${ema<0?'tief':'hoch'}`;
   if(ns==='ok')setHint(0,0,'Genau so!',sub);
-  else if(ns==='stop')setHint(-1,1,'Stopp! Andersrum',`viel zu hoch: ${cc} Cent · lockerer drehen`,true);
+  else if(ns==='stop')setHint(-1,1,'Stopp! Andersrum',`viel zu hoch: ${cc} % · lockerer drehen`,true);
   else setHint(dir,tn,ns==='fast'?'Fast!':ema<0?'Fester drehen':'Lockerer drehen',sub);
   if(ns!==state){state=ns;const nm=S[tSel].name,who=kid?'Dreh':'Mama oder Papa, dreht';
    face(ns==='ok'||ns==='fast'?'happy':ns==='low'?'low':'high');
