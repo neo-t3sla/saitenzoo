@@ -1,0 +1,13 @@
+# Saitenzoo
+
+Prototyp einer Web-App, mit der Kinder von 4 bis 7 Jahren Gitarre lernen: Gitarre stimmen mit dem Mikrofon und erste Schritte in kurzen, langsamen Lektionen.
+
+**Ausprobieren:** https://neo-t3sla.github.io/saitenzoo/
+
+- Sechs Saiten-Tiere: Emil Elefant (E), Anni Affe (A), Dodo Dino (D), Gina Giraffe (G), Hops Hase (H), Elli Ente (e)
+- Stimmen mit Wippe: zu tief = müdes Tier unten, zu hoch = aufgeregtes Tier oben, gestimmt = ±5 Cent für 1 Sekunde
+- 8 Lektionen, 1 neue pro Tag (im Elternbereich auf 2 oder 3 erhöhbar), nie „falsch“, 3-Versuche-Regel
+- Alle Anweisungen werden vorgelesen; Tipp-Modus ohne Mikrofon
+- Elternbereich: Zahnrad 2 Sekunden halten
+
+Eine einzige Datei (`index.html`), keine Abhängigkeiten außer der Schrift von Google Fonts. Das Mikrofon braucht HTTPS oder eine lokal geöffnete Datei.
