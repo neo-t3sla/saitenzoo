@@ -213,6 +213,7 @@ main{max-width:960px;margin:0 auto;padding:0 14px 90px}
 .prow{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.prow .pav{width:48px;flex:none}.prow .tin{flex:1 1 120px;width:auto}.prow .big,#pProf .row .big{font-size:16px;min-height:44px;padding:6px 14px;flex:none}.prow.cur .tin{border-color:#3ec46d}
 .who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.who .big{flex-direction:column;padding:14px;font-size:26px;gap:4px}.who .big svg{width:72%;height:auto}
 #ttl .sw{cursor:pointer;padding:2px 10px;border-radius:16px;background:rgba(255,255,255,.55)}
+.ver{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:22px;font-size:13px;font-weight:700;color:var(--soft)}.ver button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--soft)}.ver button.spin svg{animation:vspin .8s linear infinite}@keyframes vspin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -234,6 +235,7 @@ main{max-width:960px;margin:0 auto;padding:0 14px 90px}
     <button class="big" id="goStick"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="#ffd23f" stroke="#1d2b4f" stroke-width="1.6" stroke-linejoin="round"/></svg>Sticker</button>
     <div style="text-align:center"><button class="ib" id="bGear" aria-label="Elternbereich: 2 Sekunden halten"><span class="ring"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button><div class="tiny">Eltern: halten</div></div>
   </div>
+  <div class="ver"><button id="bReload" aria-label="Neu laden: neueste Version holen" title="Neu laden"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button><span id="verTxt"></span></div>
 </section>
 
 <section id="s-tune" class="scr">
@@ -380,6 +382,8 @@ const LV=[{n:'Stufe 1 · Hallo Gitarre',sub:'Saiten, Rhythmus, laut und leise ·
 const $=id=>document.getElementById(id);
 const INK='#1d2b4f';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+/* Versionsnummer: bei jeder Veröffentlichung um eins erhöhen */
+const VER=18;
 /* ---------- speicher ---------- */
 const DEF={stars:{},day:{},stk:[],tuned:[],set:{tol:10,start:'home',sens:2,speed:0,who:'eltern',perDay:1,lefty:false,voice:true,unlock:false}};
 const mkP=p=>{p=Object.assign(JSON.parse(JSON.stringify(DEF)),p||{});p.set=Object.assign({},DEF.set,p.set||{});p.day=p.day||{};if(!p.tolV2){if(p.set.tol===5)p.set.tol=10;p.tolV2=1}return p};
@@ -874,6 +878,7 @@ function parents(){show('par','Eltern');const s=st.set;
  $('pRec').hidden=!lastRec;$('pRec').onclick=()=>{try{new Audio(lastRec).play()}catch(e){}};
  const r=$('pReset');r.textContent='Fortschritt löschen';delete r.dataset.c;r.onclick=()=>{if(r.dataset.c){st.stars={};st.day={};st.stk=[];st.tuned=[];save();stand();r.textContent='Gelöscht';delete r.dataset.c}else{r.dataset.c=1;r.textContent='Wirklich löschen? Nochmal tippen'}};curSay=''}
 /* ---------- bindings ---------- */
+$('verTxt').textContent='Version '+VER;$('bReload').onclick=()=>{$('bReload').classList.add('spin');const go=()=>location.reload();try{fetch(location.href.split('#')[0],{cache:'reload'}).then(go,go)}catch(e){go()}};
 $('bHome').onclick=()=>home();$('ttl').onclick=()=>{if(scr==='home'&&root.profiles.length>1){A();who()}};$('bSay').onclick=()=>{A();cutNow=true;if(curSay)say(curSay)};
 $('goTune').onclick=()=>{A();tune()};$('goPlay').onclick=()=>{A();map()};$('goStick').onclick=()=>stickers();
 let gT=0;const g=$('bGear');
