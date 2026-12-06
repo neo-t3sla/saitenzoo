@@ -468,11 +468,18 @@ function loadNameRec(){NB=NBh=null;const who=st,k=nameKey(),d=st.nameRec,ok=()=>
 function useProfile(i){root.cur=i;st=root.profiles[i];save();document.body.classList.toggle('lefty',!!st.set.lefty);pickVoice();loadNameRec()}
 /* spricht erst, wenn die laufende Ansage zu Ende ist (schneidet nichts ab) */
 function sayAfter(t,min=500){clearTimeout(afterT);const go=()=>{const w=speakEnd-performance.now();if(w>0)afterT=setTimeout(go,w+250);else say(t)};afterT=setTimeout(go,min)}
-function hush(){speakEnd=0;vSrc.forEach(x=>{try{x.stop()}catch(e){}});vSrc=[];try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+let vG=null,waitT=0,cutNow=false;
+/* laufende Ansage weich ausblenden statt hart abschneiden */
+function hush(){speakEnd=0;clearTimeout(waitT);if(vG&&ac){const g=vG,old=vSrc,t=ac.currentTime;try{g.gain.setTargetAtTime(0,t,.03)}catch(e){}old.forEach(x=>{try{x.stop(t+.15)}catch(e){}});vG=null}else vSrc.forEach(x=>{try{x.stop()}catch(e){}});vSrc=[];try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function sayClips(t){const parts=[];t.trim().split(/(?<=[^\d][.!?])\s+/).forEach(p=>{if(p==='@H!'){if(NBh)parts.push(p);else{parts.push('Hallo!');if(NB)parts.push('@!')}}else if(p!=='@!'||NB)parts.push(p)});if(!VB||!parts.every(p=>p[0]==='@'||VIX[p]))return false;
- const a=A();let w=a.currentTime+.05;parts.forEach(p=>{const [o,d]=p==='@H!'?NBhr:p==='@!'?NBr:VIX[p];const src=a.createBufferSource();src.buffer=p==='@H!'?NBh:p==='@!'?NB:VB;src.connect(a.destination);src.start(w,o,d);vSrc.push(src);w+=d+.18});
+ const a=A(),g=a.createGain();g.connect(a.destination);vG=g;let w=a.currentTime+.05;
+ /* jeder Satz klingt aus (etwas Stille aus der Datei mitnehmen), dann eine hörbare Pause vor dem nächsten */
+ parts.forEach((p,k)=>{const own=p[0]==='@',[o,d]=p==='@H!'?NBhr:p==='@!'?NBr:VIX[p];const src=a.createBufferSource();src.buffer=p==='@H!'?NBh:p==='@!'?NB:VB;src.connect(g);src.start(w,o,own?d:d+.15);vSrc.push(src);w+=d+(k===parts.length-1?.15:p==='@!'?.25:.45)});
  speakEnd=performance.now()+(w-a.currentTime)*1000;mic.hold=true;clearTimeout(sayT);sayT=setTimeout(()=>{mic.hold=false;mic.mute(a.currentTime+.25)},(w-a.currentTime)*1000);return true}
-function say(t,keep=true){if(keep)curSay=t;if(!st.set.voice)return;hush();if(useThorsten()&&!vDone&&vLoad){const my=t;sayWait=my;vLoad.then(()=>{if(sayWait===my)say(t,false)});return}if(useThorsten()&&!nDone&&nLoad&&t.includes('@')){const my=t;sayWait=my;nLoad.then(()=>{if(sayWait===my)say(t,false)});return}sayWait=null;if(useThorsten()&&sayClips(t))return;if(!window.speechSynthesis)return;{const n=(st.name||'').trim();t=t.replace(/@H! /g,n?`Hallo ${n}! `:'Hallo! ').replace(/@! /g,n?n+'! ':'')}speakEnd=performance.now()+t.length*80+400;try{const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=(st.set.age||5)<6?.86:.93;u.pitch=1.03;if(vox)u.voice=vox;mic.hold=true;clearTimeout(sayT);
+function say(t,keep=true){if(keep)curSay=t;if(!st.set.voice)return;
+ /* läuft noch eine Ansage, die gleich fertig ist: ausreden lassen, kurze Pause, dann die neue */
+ {const rem=speakEnd-performance.now();if(!cutNow&&rem>0&&rem<2500){clearTimeout(waitT);waitT=setTimeout(()=>say(t,false),rem+350);return}cutNow=false}
+ hush();if(useThorsten()&&!vDone&&vLoad){const my=t;sayWait=my;vLoad.then(()=>{if(sayWait===my)say(t,false)});return}if(useThorsten()&&!nDone&&nLoad&&t.includes('@')){const my=t;sayWait=my;nLoad.then(()=>{if(sayWait===my)say(t,false)});return}sayWait=null;if(useThorsten()&&sayClips(t))return;if(!window.speechSynthesis)return;{const n=(st.name||'').trim();t=t.replace(/@H! /g,n?`Hallo ${n}! `:'Hallo! ').replace(/@! /g,n?n+'! ':'')}speakEnd=performance.now()+t.length*80+400;try{const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=(st.set.age||5)<6?.86:.93;u.pitch=1.03;if(vox)u.voice=vox;mic.hold=true;clearTimeout(sayT);
  u.onend=u.onerror=()=>{speakEnd=0;mic.hold=false;if(ac)mic.mute(ac.currentTime+.25)};speechSynthesis.speak(u);sayT=setTimeout(()=>{mic.hold=false},t.length*110+1500)}catch(e){mic.hold=false}}
 /* ---------- tonhöhe (YIN, 4096 Samples, halbiert) ---------- */
 function yin(buf,sr,nearF){const h=buf.length>>1,x=new Float32Array(h);for(let k=0;k<h;k++)x[k]=.5*(buf[2*k]+buf[2*k+1]);const r=sr/2;
@@ -535,7 +542,7 @@ const mic={on:false,fail:false,hold:false,muteT:0,floor:0,subs:new Set(),stream:
   catch(e){this.fail=true;this.err=e;return false}}};
 /* ---------- navigation ---------- */
 let cleanup=null,scr='home',lastRec=null;
-function show(id,title){clearTimeout(afterT);if(cleanup){cleanup();cleanup=null}mic.subs.clear();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));scr=id;$('ttl').textContent=title||'Saitenzoo';$('bHome').style.visibility=id==='home'?'hidden':'visible';$('done').hidden=true;$('intro').hidden=true;scrollTo(0,0)}
+function show(id,title){clearTimeout(afterT);clearTimeout(waitT);cutNow=true;if(cleanup){cleanup();cleanup=null}mic.subs.clear();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));scr=id;$('ttl').textContent=title||'Saitenzoo';$('bHome').style.visibility=id==='home'?'hidden':'visible';$('done').hidden=true;$('intro').hidden=true;scrollTo(0,0)}
 function confetti(){const fx=$('fx'),cols=S.map(s=>s.c).concat('#ffd23f');for(let k=0;k<40;k++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'%';d.style.background=cols[k%cols.length];d.style.setProperty('--x',(Math.random()*160-80)+'px');d.style.animationDelay=Math.random()*.4+'s';fx.appendChild(d);setTimeout(()=>d.remove(),2200)}}
 function home(){show('home');{const n=Object.values(st.stars).reduce((a,b)=>a+b,0);let c=$('goStick').querySelector('.cnt');if(!c){c=document.createElement('span');c.className='cnt';$('goStick').appendChild(c)}c.textContent='★ '+n}{const many=root.profiles.length>1,n=(st.name||'').trim();if(st.avatar!=null||n||many)$('ttl').innerHTML=`<span class="${many?'sw':''}" style="display:inline-flex;align-items:center;gap:8px">${st.avatar!=null?`<span style="width:44px;display:inline-block">${ani(st.avatar,'happy')}</span>`:''}${esc(n||'Saitenzoo')}${many?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="Kind wechseln"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>':''}</span>`}$('parade').innerHTML=S.map((s,i)=>`<div style="width:${100-i*5}%;justify-self:center">${ani(i,'happy')}</div>`).join('');say(nm('Willkommen im Saitenzoo. Willst du stimmen oder spielen?',1))}
 function who(){show('who','Wer spielt heute?');$('bHome').style.visibility='hidden';$('whoBox').innerHTML=root.profiles.map((p,i)=>`<button class="big" data-p="${i}">${ani(p.avatar??i,'happy')}<span>${esc(pname(i))}</span></button>`).join('');
@@ -860,7 +867,7 @@ function parents(){show('par','Eltern');const s=st.set;
  $('pRec').hidden=!lastRec;$('pRec').onclick=()=>{try{new Audio(lastRec).play()}catch(e){}};
  const r=$('pReset');r.textContent='Fortschritt löschen';delete r.dataset.c;r.onclick=()=>{if(r.dataset.c){st.stars={};st.day={};st.stk=[];st.tuned=[];save();stand();r.textContent='Gelöscht';delete r.dataset.c}else{r.dataset.c=1;r.textContent='Wirklich löschen? Nochmal tippen'}};curSay=''}
 /* ---------- bindings ---------- */
-$('bHome').onclick=()=>home();$('ttl').onclick=()=>{if(scr==='home'&&root.profiles.length>1){A();who()}};$('bSay').onclick=()=>{A();if(curSay)say(curSay)};
+$('bHome').onclick=()=>home();$('ttl').onclick=()=>{if(scr==='home'&&root.profiles.length>1){A();who()}};$('bSay').onclick=()=>{A();cutNow=true;if(curSay)say(curSay)};
 $('goTune').onclick=()=>{A();tune()};$('goPlay').onclick=()=>{A();map()};$('goStick').onclick=()=>stickers();
 let gT=0;const g=$('bGear');
 g.onpointerdown=e=>{e.preventDefault();g.classList.add('hold');gT=setTimeout(()=>{g.classList.remove('hold');parents()},2000)};
