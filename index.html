@@ -220,6 +220,7 @@ main{max-width:960px;margin:0 auto;padding:0 14px 90px}
 .who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.who .big{flex-direction:column;padding:14px;font-size:26px;gap:4px}.who .big svg{width:72%;height:auto}
 #ttl .sw{cursor:pointer;padding:2px 10px;border-radius:16px;background:rgba(255,255,255,.55)}
 .ver{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:22px;font-size:13px;font-weight:700;color:var(--soft)}.ver button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--soft)}.ver button.spin svg{animation:vspin .8s linear infinite}@keyframes vspin{to{transform:rotate(360deg)}}
+.nt.lg{width:58px!important;border-radius:19px}.nt.sh{width:28px!important;height:28px;font-size:15px;align-self:center}.song span.lg{width:64px}.song span.sh{width:32px}
 .nt.sel{outline:4px solid var(--ink);outline-offset:2px}#seNotes .nt{cursor:pointer;border:0;font-family:inherit}
 .nn{width:110px;height:110px;margin:0 auto;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:44px;font-weight:800;text-shadow:0 2px 3px #0005;box-shadow:0 5px 0 #0002}.anum{width:46px;height:46px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-weight:800;font-size:22px;flex:none;color:#1d2b4f}
 .slist{display:grid;gap:10px}.scard{justify-content:flex-start;gap:14px;padding:10px 16px;min-height:76px;text-align:left;width:100%}.scard .sa{width:54px;flex:none}.scard .st2{display:grid;gap:2px}.scard b{font-size:20px;line-height:1.15}.sst svg{width:22px;height:22px}.sh{margin:22px 0 10px;font-size:22px}
@@ -314,6 +315,7 @@ main{max-width:960px;margin:0 auto;padding:0 14px 90px}
   <details style="margin:0 0 10px"><summary style="font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center">Lied aus einer freien Sammlung einfügen (ABC-Notation)</summary><p class="tiny" style="margin:4px 0 8px">Viele Volks- und Kinderlieder gibt es im Internet frei in ABC-Notation, einer einfachen Textschrift für Noten. Den ABC-Text dort kopieren und hier einfügen. Übernommen werden die Töne der Melodie.</p><textarea id="seAbc" class="tin" rows="4" style="font-size:15px;font-weight:500;font-family:monospace" placeholder="X:1&#10;T:Liedname&#10;K:C&#10;CDEF|G2G2|..."></textarea><button class="big" id="seAbcGo" style="width:100%;font-size:16px;min-height:48px;margin-top:8px">Töne übernehmen</button><p class="tiny" id="seAbcMsg"></p></details>
   <div class="gtr neck" id="seFb"></div>
   <div class="row" style="margin-top:12px"><button class="big" id="seUndo" style="font-size:16px;min-height:48px">Ton löschen</button><button class="big" id="sePlay" style="font-size:16px;min-height:48px">Anhören</button></div>
+  <div class="row" style="margin-top:8px"><button class="big" id="seShort" style="font-size:16px;min-height:48px">Ton kürzer</button><button class="big" id="seLong" style="font-size:16px;min-height:48px">Ton länger</button></div><p class="tiny" style="margin:6px 0 0">Kürzer und länger gilt für den angetippten Ton, sonst für den letzten. Lange Töne sind breiter dargestellt.</p>
   <button class="big sun" id="seSave" style="width:100%;margin-top:12px">Speichern</button><button class="skip" id="seDel">Lied löschen</button><p class="tiny" id="seMsg"></p>
 </div></section>
 <section id="s-who" class="scr"><div class="who" id="whoBox"></div></section>
@@ -447,7 +449,7 @@ const AL=[
  {t:'Die sechs Saiten',n:'00 10 20 30 40 50 50 40 30 20 10 00',txt:"Die Saiten heißen von der dicksten zur dünnsten: E, A, D, G, H, e. Merksatz: Eine alte Dame geht Heringe essen. Spiel jede leere Saite einmal an, erst bis zur dünnsten, dann zurück.",say:['Spiel die sechs leeren Saiten nacheinander an. Die leuchtende Saite ist dran.','Das waren alle sechs Saiten.']},
  {t:'Töne auf H- und e-Saite',n:'40 41 43 50 51 53 51 50 43 41 40',txt:"Mit drei Fingern der Greifhand erreichst du auf den beiden dünnen Saiten sechs Töne: H, C, D auf der H-Saite und E, F, G auf der e-Saite. Greif dicht vor dem Bundstäbchen und drück mit der Fingerkuppe.",say:['Sechs Töne auf den beiden dünnen Saiten. Spiel Ton für Ton.','Gut. Diese sechs Töne reichen schon für viele Melodien.']},
  {t:'C-Dur-Tonleiter',n:'13 20 22 23 30 32 40 41 40 32 30 23 22 20 13',rp:380,txt:"Die C-Dur-Tonleiter über eine Oktave: C, D, E, F, G, A, H, C. Sie beginnt im dritten Feld der A-Saite. Faustregel: Feld eins greift Finger eins, Feld zwei Finger zwei, Feld drei Finger drei.",say:['Die C-Dur-Tonleiter, einmal hoch und wieder runter.','Das war die C-Dur-Tonleiter.']},
- {t:'Melodie: Ode an die Freude',n:'50 50 51 53 53 51 50 43 41 41 43 50 50 43 43 50 50 51 53 53 51 50 43 41 41 43 50 43 41 41',rp:420,txt:"Deine erste Melodie: das Thema aus Beethovens neunter Sinfonie. Es braucht nur fünf Töne auf zwei Saiten.",say:['Eine Melodie von Beethoven. Spiel Ton für Ton.','Hör mal, so klingt dein Lied.']},
+ {t:'Melodie: Ode an die Freude',n:'50 50 51 53 53 51 50 43 41 41 43 50 50:1.5 43:.5 43:2 50 50 51 53 53 51 50 43 41 41 43 50 43:1.5 41:.5 41:2',rp:420,txt:"Deine erste Melodie: das Thema aus Beethovens neunter Sinfonie. Es braucht nur fünf Töne auf zwei Saiten.",say:['Eine Melodie von Beethoven. Spiel Ton für Ton.','Hör mal, so klingt dein Lied.']},
  {t:'Akkorde E-Moll und A-Moll',ch:['Em','Em','Em','Am','Am','Am','Em','Am'],txt:"Bei einem Akkord klingen mehrere Saiten zusammen. E-Moll braucht zwei Finger und alle sechs Saiten. A-Moll braucht drei Finger, die dicke E-Saite bleibt stumm. Schlag mit dem Daumen von oben nach unten über die hell gezeigten Saiten.",say:['Zwei Akkorde: E-Moll und A-Moll. Das Bild zeigt dir die Finger.','Zwei Akkorde sitzen.']},
  {t:'Akkorde C-Dur und G-Dur',ch:['C','C','C','G','G','G','C','G'],txt:"C-Dur und G-Dur sind die wichtigsten Dur-Akkorde für die Liedbegleitung. G-Dur ist am Anfang ein weiter Griff. Nimm dir Zeit und achte darauf, dass jede Saite klingt.",say:['Jetzt C-Dur und G-Dur.','C-Dur und G-Dur sitzen.']},
  {t:'D-Dur und Akkordwechsel',ch:['D','D','D','G','D','G','D','Em','D','G'],txt:"D-Dur wird nur auf den vier dünnen Saiten gespielt. Danach übst du den Wechsel: Schau schon beim Anschlag auf den nächsten Akkord und setz alle Finger möglichst gleichzeitig um.",say:['D-Dur, und dann der Wechsel zwischen den Akkorden.','Der Akkordwechsel ist das Wichtigste beim Begleiten.']},
@@ -460,7 +462,7 @@ const $=id=>document.getElementById(id);
 const INK='#1d2b4f';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 /* Versionsnummer: bei jeder Veröffentlichung um eins erhöhen */
-const VER=23;
+const VER=24;
 /* ---------- speicher ---------- */
 const DEF={stars:{},day:{},stk:[],tuned:[],set:{tol:10,start:'home',sens:2,speed:0,who:'eltern',perDay:1,lefty:false,voice:true,unlock:false}};
 const mkP=p=>{p=Object.assign(JSON.parse(JSON.stringify(DEF)),p||{});p.set=Object.assign({},DEF.set,p.set||{});p.day=p.day||{};if(!p.tolV2){if(p.set.tol===5)p.set.tol=10;p.tolV2=1}return p};
@@ -928,10 +930,10 @@ async function runLesson(k){show('les',k.song?k.song.t:k.al!=null?AL[k.al].t:L[k
  const fb=(tg,onNote)=>{const g=$('gtr');g.classList.add('neck');
   g.innerHTML=`<div class="frow fh"><span class="fo"></span><div class="fcells"><span>1</span><span>2</span><span>3</span></div></div>`+S.map((s,i)=>`<div class="frow" style="--c:${s.c};--w:${s.w}px"><button class="fo ${tg&&tg[0]===i&&tg[1]===0?'glow':''}" data-s="${i}" data-f="0" aria-label="Saite ${s.n} leer">${s.n}</button><div class="fcells">${[1,2,3].map(f=>`<button data-s="${i}" data-f="${f}" aria-label="Saite ${s.n}, Feld ${f}">${tg&&tg[0]===i&&tg[1]===f?`<b class="fdot">${f}</b>`:''}</button>`).join('')}</div></div>`).join('');
   g.querySelectorAll('button').forEach(b=>b.onpointerdown=ev=>{ev.preventDefault();if(!alive)return;const n=[+b.dataset.s,+b.dataset.f];playF(nf(n));onNote(n)})};
- const chip=(n,cls)=>`<span class="nt ${cls}" style="--c:${S[n[0]].c}">${n[1]||'○'}</span>`;
+ const chip=(n,cls)=>`<span class="nt ${cls}${nLen(n)>=2?' lg':nLen(n)<1?' sh':''}" style="--c:${S[n[0]].c}">${n[1]||'○'}</span>`;
  const noteGame=(seq,intro,outro,replay)=>{let r=0,miss=0,last=-1;const tr=tries();dots(0,seq.length);
   const adv=()=>{tr.reset();blip();r++;dots(r,seq.length);bounce($('ng'));if(r>=seq.length){fb(null,()=>{});draw();say(outro,false);
-     if(replay){seq.forEach((n,j)=>setTimeout(()=>alive&&playF(nf(n),0,.6),2600+j*replay));later(()=>{cheer();end(miss<4?3:2)},2600+seq.length*replay+400)}else{cheer();end(miss<4?3:2)}}else{draw();tell()}};
+     if(replay){const [tm,te]=playSeq(seq,replay,2600,()=>alive);later(()=>{cheer();end(miss<4?3:2)},te+400)}else{cheer();end(miss<4?3:2)}}else{draw();tell()}};
   const tell=()=>{if(r>=seq.length)return;const fr=seq[r][1];if(fr===last&&r>2)return;last=fr;say(fr===0?'Jetzt ohne Finger. Zupf die leuchtende Saite.':fr===1?'Finger eins ins erste Feld. Drück fest und zupf!':fr===2?'Finger zwei ins zweite Feld. Drück fest und zupf!':'Finger drei ins dritte Feld. Drück fest und zupf!',false)};
   const draw=()=>{const n=seq[Math.min(r,seq.length-1)],fin=r>=seq.length;stage.innerHTML=`<div style="width:100%;display:grid;gap:10px;justify-items:center"><div class="one" id="ng" style="width:min(150px,42%)">${isBig()?`<div class="nn" style="--c:${S[n[0]].c}">${fin?'✓':NN(n)}</div>`:ani(n[0],fin?'happy':'calm')}</div><div class="bub">${fin?'Geschafft!':(isBig()?`Ton ${NN(n)} · ${S[n[0]].n}-Saite · `:'')+(n[1]?`Finger ${n[1]} · Feld ${n[1]}`:isBig()?'leer':'Ohne Finger')}</div><div class="song">${seq.map((x,j)=>chip(x,j<r?'past':j===r?'cur':'')).join('')}</div></div>`;if(!fin)fb(n,onN)};
   const onN=n=>{if(r>=seq.length)return;const t=seq[r];if(n[0]===t[0]&&n[1]===t[1])adv();else nope()};
@@ -976,13 +978,20 @@ function over(o){$('dNx').textContent=o.nx||'';$('dT').textContent=o.title;$('dS
 const NF=([s,fr])=>S[s].f*2**(fr/12);
 const NN=([s,fr])=>['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'][([40,45,50,55,59,64][s]+fr)%12];
 const SONGS=[
- {id:'enten',t:'Alle meine Entchen',a:5,n:'30 32 40 41 43 43 50 50 50 50 43 50 50 50 50 43 41 41 41 41 40 40 43 43 43 43 30'},
- {id:'jakob',t:'Bruder Jakob',a:0,n:'30 32 40 30 30 32 40 30 40 41 43 40 41 43 43 50 43 41 40 30 43 50 43 41 40 30 30 20 30 30 20 30'},
- {id:'freude',t:'Freude, schöner Götterfunken',a:3,n:'50 50 51 53 53 51 50 43 41 41 43 50 50 43 43 50 50 51 53 53 51 50 43 41 41 43 50 43 41 41'},
- {id:'stern',t:'Morgen kommt der Weihnachtsmann',a:4,n:'30 30 43 43 50 50 43 41 41 40 40 32 32 30'},
- {id:'jingle',t:'Jingle Bells',a:2,n:'50 50 50 50 50 50 50 53 41 43 50 51 51 51 51 51 50 50 50 50 50 43 43 50 43 53'},
- {id:'geb',t:'Zum Geburtstag viel Glück',a:1,n:'30 30 32 30 41 40 30 30 32 30 43 41 30 30 53 50 41 40 32 51 51 50 41 43 41'}];
-const sNotes=s=>typeof s.n==='string'?s.n.split(' ').map(x=>[+x[0],+x[1]]):s.n;
+ {id:'enten',t:'Alle meine Entchen',a:5,n:'30 32 40 41 43:2 43:2 50 50 50 50 43:4 50 50 50 50 43:4 41 41 41 41 40:2 40:2 43 43 43 43 30:4'},
+ {id:'jakob',t:'Bruder Jakob',a:0,n:'30 32 40 30 30 32 40 30 40 41 43:2 40 41 43:2 43:.5 50:.5 43:.5 41:.5 40 30 43:.5 50:.5 43:.5 41:.5 40 30 30 20 30:2 30 20 30:2'},
+ {id:'freude',t:'Freude, schöner Götterfunken',a:3,n:'50 50 51 53 53 51 50 43 41 41 43 50 50:1.5 43:.5 43:2 50 50 51 53 53 51 50 43 41 41 43 50 43:1.5 41:.5 41:2'},
+ {id:'stern',t:'Morgen kommt der Weihnachtsmann',a:4,n:'30 30 43 43 50 50 43:2 41 41 40 40 32 32 30:2'},
+ {id:'jingle',t:'Jingle Bells',a:2,n:'50 50 50:2 50 50 50:2 50 53 41:1.5 43:.5 50:4 51 51 51:1.5 51:.5 51 50 50 50:.5 50:.5 50 43 43 50 43:2 53:2'},
+ {id:'geb',t:'Zum Geburtstag viel Glück',a:1,n:'30:.75 30:.25 32 30 41 40:2 30:.75 30:.25 32 30 43 41:2 30:.75 30:.25 53 50 41 40 32:2 51:.75 51:.25 50 41 43 41:2'},
+ {id:'mac',t:'Old MacDonald hat ’ne Farm',a:0,n:'30 30 30 20 22 22 20:2 40 40 32 32 30:4'},
+ {id:'mary',t:'Mary hat ein kleines Lamm',a:4,n:'50 43 41 43 50 50 50:2 43 43 43:2 50 53 53:2 50 43 41 43 50 50 50 50 43 43 50 43 41:4'},
+ {id:'saints',t:'Oh When the Saints',a:1,n:'41 50 51 53:4 41 50 51 53:4 41 50 51 53:2 50:2 41:2 50:2 43:4'}];
+/* Ton: [Saite, Feld, Länge in Schlägen] */
+const sNotes=s=>typeof s.n==='string'?s.n.split(' ').map(x=>{const [p,d]=x.split(':');return [+p[0],+p[1],d?+d:1]}):s.n;
+const nLen=n=>n[2]||1;
+/* Melodie im Rhythmus abspielen; gibt die Dauer in ms zurück */
+function playSeq(seq,beat,t0,ok){let t=t0;const tm=[];seq.forEach(n=>{tm.push(setTimeout(()=>(!ok||ok())&&playF(NF(n),0,.6),t));t+=nLen(n)*beat});return [tm,t]}
 function songs(){show('songs','Liederbuch');const my=st.mySongs||[],star=id=>{const n=(st.songs||{})[id]||0;return [1,2,3].map(k=>STAR(n>=k)).join('')};
  const card=(x,i,own)=>`<button class="big scard" data-${own?'m':'s'}="${i}"><span class="sa">${ani(x.a??(i%6),'happy')}</span><span class="st2"><b>${esc(x.t)}</b><span class="sst">${star(x.id)}</span></span></button>`;
  $('songBox').innerHTML=`<div class="slist">${SONGS.map((x,i)=>card(x,i)).join('')}</div><h2 class="sh">Meine Lieder</h2><div class="slist">${my.map((x,i)=>card(x,i,1)+`<button class="skip" data-e="${i}" style="margin:0 auto 6px">„${esc(x.t)}“ bearbeiten</button>`).join('')}</div>${my.length<12?'<button class="big" id="sNew" style="width:100%;margin-top:10px;font-size:20px;min-height:64px">+ Eigenes Lied eingeben</button>':''}<p class="tiny" style="margin-top:10px">Hier kann jede Melodie eingetippt und dann mit der Gitarre nachgespielt werden, auch ein aktuelles Lieblingslied.</p>`;
@@ -994,29 +1003,34 @@ function finishSong(x,n){st.songs=st.songs||{};st.songs[x.id]=Math.max(st.songs[
 function songEdit(i){const my=st.mySongs=st.mySongs||[];const x=i>=0?JSON.parse(JSON.stringify(my[i])):{id:'my'+Date.now(),t:'',n:[]};show('sedit',i>=0?'Lied bearbeiten':'Eigenes Lied');setBack(songs);cutNow=true;hush();let pt=[];
  $('seName').value=x.t;$('seMsg').textContent='';const del=$('seDel');del.hidden=i<0;del.textContent='Lied löschen';delete del.dataset.c;
  let sel=-1,rec=false,raw=[],cur=null,recT=0;
- const draw=()=>{$('seNotes').innerHTML=x.n.length?x.n.map((n,j)=>`<button class="nt${j===sel?' sel':''}" data-j="${j}" style="--c:${S[n[0]].c}" aria-label="Ton ${j+1}">${n[1]||'○'}</button>`).join(''):'<span class="tiny">Noch keine Töne.</span>';$('seCnt').textContent=x.n.length+' von 64 Tönen'+(sel>=0?' · Ton '+(sel+1)+' gewählt: jetzt den richtigen Ton auf dem Griffbrett antippen':'');
+ const draw=()=>{$('seNotes').innerHTML=x.n.length?x.n.map((n,j)=>`<button class="nt${j===sel?' sel':''}${nLen(n)>=2?' lg':nLen(n)<1?' sh':''}" title="Länge ${nLen(n)}" data-j="${j}" style="--c:${S[n[0]].c}" aria-label="Ton ${j+1}">${n[1]||'○'}</button>`).join(''):'<span class="tiny">Noch keine Töne.</span>';$('seCnt').textContent=x.n.length+' von 64 Tönen'+(sel>=0?' · Ton '+(sel+1)+' gewählt: jetzt den richtigen Ton auf dem Griffbrett antippen':'');
   $('seNotes').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;sel=sel===j?-1:j;if(sel>=0)playF(NF(x.n[j]));draw()})};
  $('seFb').innerHTML=`<div class="frow fh"><span class="fo"></span><div class="fcells"><span>1</span><span>2</span><span>3</span></div></div>`+S.map((q,k)=>`<div class="frow" style="--c:${q.c};--w:${q.w}px"><button class="fo" data-s="${k}" data-f="0" aria-label="Saite ${q.n} leer">${q.n}</button><div class="fcells">${[1,2,3].map(f=>`<button data-s="${k}" data-f="${f}" aria-label="Saite ${q.n}, Feld ${f}"></button>`).join('')}</div></div>`).join('');
- $('seFb').querySelectorAll('button').forEach(b=>b.onpointerdown=ev=>{ev.preventDefault();if(rec)return;const n=[+b.dataset.s,+b.dataset.f];playF(NF(n));if(sel>=0){x.n[sel]=n;sel=-1;draw()}else if(x.n.length<64){x.n.push(n);draw()}});
- $('seUndo').onclick=()=>{if(sel>=0){x.n.splice(sel,1);sel=-1}else x.n.pop();draw()};$('sePlay').onclick=()=>{pt.forEach(clearTimeout);pt=x.n.map((n,j)=>setTimeout(()=>playF(NF(n),0,.6),j*480))};
+ $('seFb').querySelectorAll('button').forEach(b=>b.onpointerdown=ev=>{ev.preventDefault();if(rec)return;const n=[+b.dataset.s,+b.dataset.f];playF(NF(n));if(sel>=0){x.n[sel]=[n[0],n[1],nLen(x.n[sel])];sel=-1;draw()}else if(x.n.length<64){x.n.push(n);draw()}});
+ $('seUndo').onclick=()=>{if(sel>=0){x.n.splice(sel,1);sel=-1}else x.n.pop();draw()};$('sePlay').onclick=()=>{pt.forEach(clearTimeout);pt=playSeq(x.n,480,0)[0]};
+ const lenBy=d=>{const j=sel>=0?sel:x.n.length-1;if(j<0)return;const L=[.5,1,1.5,2,3,4],n=x.n[j],k=Math.min(5,Math.max(0,L.indexOf(L.reduce((a,b)=>Math.abs(b-nLen(n))<Math.abs(a-nLen(n))?b:a))+d));x.n[j]=[n[0],n[1],L[k]];draw()};$('seShort').onclick=()=>lenBy(-1);$('seLong').onclick=()=>lenBy(1);
  /* Zuhören: gleichbleibende Tonhöhe = ein Ton. Danach wird die Melodie in eine Lage verschoben, die auf Feld 0 bis 3 spielbar ist. */
  const BASE=[40,45,50,55,59,64],PM={};BASE.forEach((m,k)=>{for(let f=0;f<4;f++)PM[m+f]=[k,f]});
- const close=()=>{if(cur&&cur.v.length>=8)raw.push(Math.round(med(cur.v)));cur=null;$('seRecMsg').textContent='Ich höre zu … '+raw.length+' Töne erkannt. Tipp auf Stopp, wenn die Melodie zu Ende ist.'};
+ const close=()=>{if(cur&&cur.v.length>=8)raw.push([Math.round(med(cur.v)),cur.t0,performance.now()]);cur=null;$('seRecMsg').textContent='Ich höre zu … '+raw.length+' Töne erkannt. Tipp auf Stopp, wenn die Melodie zu Ende ist.'};
  const hear=e=>{if(e.type==='onset'){if(cur&&cur.v.length>=14)close();return}if(e.type!=='frame')return;if(!(e.f>0)){if(cur&&++cur.gap>6)close();return}const m=69+12*Math.log2(e.f/440);
-  if(cur&&Math.abs(m-cur.m)<.7){cur.v.push(m);cur.gap=0;cur.m=med(cur.v)}else{if(cur&&cur.v.length>=8)close();cur={v:[m],m,gap:0}}};
+  if(cur&&Math.abs(m-cur.m)<.7){cur.v.push(m);cur.gap=0;cur.m=med(cur.v)}else{if(cur&&cur.v.length>=8)close();cur={v:[m],m,gap:0,t0:performance.now()}}};
  const stopRec=()=>{if(!rec)return;rec=false;clearTimeout(recT);mic.subs.delete(hear);close();$('seRec').textContent='● Melodie vorsingen oder vorspielen';
   if(!raw.length){$('seRecMsg').textContent='Ich habe keinen klaren Ton gehört. Bitte näher ans Gerät und nur die Melodie, ohne Begleitung.';return}
-  addMidi(raw,'seRecMsg')};
- const addMidi=(list,msgId)=>{let bs=0,bq=-1;for(let sh=-30;sh<=30;sh++){let q=0;list.forEach(m=>{const t=m+sh;if(PM[t])q+=t>=55?1:.8});q-=Math.abs(sh)%12?.3:0;q-=Math.abs(sh)*.001;if(q>bq){bq=q;bs=sh}}
-  const fit=m=>{let t=m+bs;while(t>67)t-=12;while(t<40)t+=12;return PM[t]||PM[t+1]||PM[t-1]};let bad=0;const add=list.slice(0,64-x.n.length).map(m=>{if(!PM[m+bs])bad++;return fit(m)});x.n.push(...add);sel=-1;draw();
+  /* Tonlängen: Abstand bis zum nächsten Ton, gemessen am häufigsten Abstand */
+  const io=raw.map((r,j)=>raw[j+1]?Math.min(raw[j+1][1]-r[1],(r[2]-r[1])*2.5):r[2]-r[1]),unit=med(io)||400,Q=[.5,1,1.5,2,3,4];
+  addMidi(raw.map((r,j)=>[r[0],Q.reduce((a,b)=>Math.abs(b-io[j]/unit)<Math.abs(a-io[j]/unit)?b:a)]),'seRecMsg')};
+ const addMidi=(list,msgId)=>{let bs=0,bq=-1;for(let sh=-30;sh<=30;sh++){let q=0;list.forEach(([m])=>{const t=m+sh;if(PM[t])q+=t>=55?1:.8});q-=Math.abs(sh)%12?.3:0;q-=Math.abs(sh)*.001;if(q>bq){bq=q;bs=sh}}
+  const fit=m=>{let t=m+bs;while(t>67)t-=12;while(t<40)t+=12;return PM[t]||PM[t+1]||PM[t-1]};let bad=0;const add=list.slice(0,64-x.n.length).map(([m,d])=>{if(!PM[m+bs])bad++;const p=fit(m);return [p[0],p[1],d||1]});x.n.push(...add);sel=-1;draw();
   $(msgId).textContent=add.length+' Töne übernommen'+(list.length>add.length?' (mehr als 64 passen nicht in ein Lied)':'')+(bs%12?', in eine gut spielbare Tonart verschoben':'')+(bad?'. '+bad+' davon lagen außerhalb der ersten drei Felder und wurden angenähert':'')+'. Mit „Anhören“ prüfen. Falsche Töne antippen und auf dem Griffbrett korrigieren.'};
  /* ABC-Notation (freie Liedersammlungen im Netz): nur die Tonhöhen der Melodie werden gelesen */
  const abcMidi=txt=>{const out=[],SH='FCGDAEB',MAJ={C:0,G:1,D:2,A:3,E:4,B:5,'F#':6,'C#':7,F:-1,Bb:-2,Eb:-3,Ab:-4,Db:-5,Gb:-6},MODE={m:-3,min:-3,aeo:-3,dor:-2,mix:-1,lyd:1,phr:-4,loc:-5},PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};let ks={};
   const setKey=k=>{const m=/^\s*([A-G][#b]?)\s*([A-Za-z]*)/.exec(k);if(!m)return;let n=MAJ[m[1]];if(n==null)return;const md=m[2].toLowerCase().slice(0,3);n+=md==='maj'?0:(MODE[md]??MODE[md[0]==='m'&&md!=='mix'?'m':'']??0);ks={};for(let i=0;i<Math.abs(n)&&i<7;i++)ks[n>0?SH[i]:SH[6-i]]=n>0?1:-1};
   txt.split(/\r?\n/).forEach(line=>{const h=/^([A-Za-z]):(.*)$/.exec(line.trim());if(h){if(h[1]==='K')setKey(h[2]);return}if(/^%/.test(line))return;
    line=line.replace(/"[^"]*"/g,'').replace(/![^!]*!/g,'').replace(/\[([A-Za-z]):([^\]]*)\]/g,(q,f,v)=>{if(f==='K')setKey(v);return ''}).replace(/\{[^}]*\}/g,'');let acc={},tie=false;
-   const re=/(\||-)|(\^\^|\^|__|_|=)?([A-Ga-g])([,']*)/g;let m;while((m=re.exec(line))){if(m[1]==='|'){acc={};continue}if(m[1]==='-'){tie=true;continue}const L=m[3].toUpperCase(),key=m[3]+m[4];let a=m[2]?{'^':1,'^^':2,'_':-1,'__':-2,'=':0}[m[2]]:(key in acc?acc[key]:ks[L]||0);if(m[2])acc[key]=a;
-    let v=60+PC[L]+a+(m[3]===L?0:12);for(const c of m[4])v+=c==="'"?12:-12;if(tie&&out[out.length-1]===v){tie=false;continue}tie=false;out.push(v)}});return out};
+   const re=/(\||-)|(\^\^|\^|__|_|=)?([A-Ga-g])([,']*)(\d*)(\/*)(\d*)/g;let m;while((m=re.exec(line))){if(m[1]==='|'){acc={};continue}if(m[1]==='-'){tie=true;continue}const L=m[3].toUpperCase(),key=m[3]+m[4];let a=m[2]?{'^':1,'^^':2,'_':-1,'__':-2,'=':0}[m[2]]:(key in acc?acc[key]:ks[L]||0);if(m[2])acc[key]=a;
+    let v=60+PC[L]+a+(m[3]===L?0:12);for(const c of m[4])v+=c==="'"?12:-12;let d=(+m[5]||1);if(m[6])d/=(+m[7]||2**m[6].length);if(tie&&out.length&&out[out.length-1][0]===v){out[out.length-1][1]+=d;tie=false;continue}tie=false;out.push([v,d])}});
+  /* häufigste Länge = ein Schlag */
+  const cnt={};out.forEach(o=>cnt[o[1]]=(cnt[o[1]]||0)+1);const u=+Object.keys(cnt).sort((p,q)=>cnt[q]-cnt[p])[0]||1,Q=[.5,1,1.5,2,3,4];return out.map(([v,d])=>[v,Q.reduce((p,q)=>Math.abs(q-d/u)<Math.abs(p-d/u)?q:p)])};
  $('seAbc').value='';$('seAbcGo').onclick=()=>{const l=abcMidi($('seAbc').value);if(!l.length){$('seAbcMsg').textContent='Darin habe ich keine Noten in ABC-Notation gefunden.';return}if(!$('seName').value){const t=/^T:\s*(.+)$/m.exec($('seAbc').value);if(t)$('seName').value=t[1].trim().slice(0,30)}addMidi(l,'seAbcMsg')};$('seAbcMsg').textContent='';
  $('seRec').onclick=async()=>{A();if(rec)return stopRec();pt.forEach(clearTimeout);hush();if(!(await mic.start())){$('seRecMsg').textContent='Das Mikrofon ist nicht verfügbar. Bitte im Browser den Zugriff erlauben.';return}if(scr!=='sedit')return;
   raw=[];cur=null;rec=true;$('seRec').textContent='■ Stopp';$('seRecMsg').textContent='Ich höre zu … Jetzt die Melodie vorsingen oder vorspielen.';mic.subs.add(hear);recT=setTimeout(stopRec,45000)};
