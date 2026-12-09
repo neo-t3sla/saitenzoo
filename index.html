@@ -333,6 +333,17 @@ main{max-width:960px;margin:0 auto;padding:0 14px 90px}
     <h2>Sichern und übertragen</h2>
     <p style="font-size:16px;margin:0 0 10px">Alle Profile mit Namen, Fortschritt, Sternen, eigenen Liedern und Einstellungen liegen nur auf diesem Gerät. Mit einer Sicherungsdatei lassen sie sich aufbewahren und auf ein anderes Gerät übertragen: hier sichern, die Datei zum anderen Gerät schicken, dort laden.</p>
     <div class="row"><button class="big" id="pExp" style="font-size:16px;min-height:48px">Profile als Datei sichern</button><button class="big" id="pImp" style="font-size:16px;min-height:48px">Profile aus Datei laden</button></div><input type="file" id="pImpF" accept=".json,application/json" hidden><p class="tiny" id="pXMsg"></p>
+    <h2 style="margin-top:18px">Automatischer Abgleich</h2>
+    <p style="font-size:16px;margin:0 0 10px">Mit einem eigenen <b>privaten</b> GitHub-Repository gleichen sich die Profile auf allen Geräten von selbst ab. Der Zugangsschlüssel bleibt nur auf diesem Gerät gespeichert.</p>
+    <details style="font-size:15px;margin:0 0 10px"><summary style="cursor:pointer;font-weight:700">So wird es eingerichtet</summary>
+      <ol style="margin:8px 0;padding-left:22px;line-height:1.45">
+        <li>Auf github.com ein neues Repository anlegen, zum Beispiel „saitenzoo-daten“, und dabei unbedingt <b>Private</b> wählen.</li>
+        <li>Auf <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> einen „Fine-grained token“ anlegen. Bei „Repository access“ <b>Only select repositories</b> und nur das neue Repository wählen. Bei „Permissions“ unter „Repository permissions“ den Punkt <b>Contents</b> auf „Read and write“ stellen.</li>
+        <li>Den Schlüssel kopieren und unten zusammen mit dem Repository-Namen eintragen. Auf jedem weiteren Gerät dasselbe eintragen.</li>
+      </ol>
+      <p class="tiny" style="margin:0">Am besten zuerst das Gerät verbinden, auf dem schon gespielt wurde. Der Schlüssel gibt Zugriff auf dieses eine Repository, bitte nicht weitergeben.</p>
+    </details>
+    <div id="syBox"></div><p class="tiny" id="syMsg"></p>
   </div>
   <div class="par">
     <h2 id="pSetH">Einstellungen</h2>
@@ -469,10 +480,10 @@ const $=id=>document.getElementById(id);
 const INK='#1d2b4f';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 /* Versionsnummer: bei jeder Veröffentlichung um eins erhöhen */
-const VER=26;
+const VER=27;
 /* ---------- speicher ---------- */
 const DEF={stars:{},day:{},stk:[],tuned:[],set:{tol:10,start:'home',sens:2,speed:0,who:'eltern',perDay:1,lefty:false,voice:true,unlock:false}};
-const mkP=p=>{p=Object.assign(JSON.parse(JSON.stringify(DEF)),p||{});p.set=Object.assign({},DEF.set,p.set||{});p.day=p.day||{};if(!p.tolV2){if(p.set.tol===5)p.set.tol=10;p.tolV2=1}return p};
+const mkP=p=>{p=Object.assign(JSON.parse(JSON.stringify(DEF)),p||{});p.set=Object.assign({},DEF.set,p.set||{});p.day=p.day||{};if(!p.tolV2){if(p.set.tol===5)p.set.tol=10;p.tolV2=1}if(!p.id)p.id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);return p};
 /* Profile: bis zu 4 Kinder, jedes mit Namen, Tier und eigenem Fortschritt */
 let root=null;try{root=JSON.parse(localStorage.getItem('saitenzoo-v4'))}catch(e){}
 let st=null;if(!root||!Array.isArray(root.profiles)||!root.profiles.length){try{st=JSON.parse(localStorage.getItem('saitenzoo-v3'));if(!st){const o=JSON.parse(localStorage.getItem('saitenzoo-v2'));if(o){const mv=m=>{const r={};for(const k in m||{})r[+k>=6?+k+1:k]=m[k];return r};o.stars=mv(o.stars);o.day=mv(o.day);o.stk=(o.stk||[]).map(x=>x==='L6'?'L7':x==='L7'?'L8':x);st=o}}}catch(e){}root={cur:0,profiles:[st||{}]}}
@@ -482,7 +493,40 @@ const GRP=[['k1','4 bis 5 Jahre',4],['k2','6 bis 7 Jahre',6],['k3','8 bis 10 Jah
 const grpOf=()=>st.set.grp||((st.set.age||5)<=5?'k1':'k2');
 const isBig=()=>['teen','adult'].includes(grpOf());
 function setGrp(g){const s=st.set;s.grp=g;s.age=GRP.find(x=>x[0]===g)[2];if(g==='k1'||g==='k2'){s.perDay=1;s.speed=0}else if(g==='k3'){s.perDay=2;s.speed=1;s.who='kind'}else{s.perDay=0;s.speed=2;s.who='kind'}save()}
-const save=()=>{try{localStorage.setItem('saitenzoo-v4',JSON.stringify(root))}catch(e){}};
+const pJ=p=>JSON.stringify(p,(k,v)=>k==='mod'?undefined:v),lastJ={};root.profiles.forEach(p=>lastJ[p.id]=pJ(p));
+const save=()=>{try{if(st&&st.id){const j=pJ(st);if(j!==lastJ[st.id]){if(lastJ[st.id]!==undefined||!st.mod)st.mod=Date.now();lastJ[st.id]=j;syDirty()}}localStorage.setItem('saitenzoo-v4',JSON.stringify(root))}catch(e){}};
+/* Abgleich mit einem privaten GitHub-Repository. Repository-Name und Zugangsschlüssel liegen nur in diesem Browser, nie im Programm und nie in der Sicherungsdatei. */
+save();
+let SY=null;try{SY=JSON.parse(localStorage.getItem('saitenzoo-sync'))}catch(e){}
+let syBusy=false,syT=0,syAgain=false;
+const syOn=()=>!!(SY&&SY.repo&&SY.tok),sySave=()=>{try{SY?localStorage.setItem('saitenzoo-sync',JSON.stringify(SY)):localStorage.removeItem('saitenzoo-sync')}catch(e){}};
+const SYF='/contents/saitenzoo-profile.json';
+const syApi=(p,o)=>fetch('https://api.github.com/repos/'+SY.repo+p,Object.assign({cache:'no-store'},o,{headers:Object.assign({Accept:'application/vnd.github+json',Authorization:'Bearer '+SY.tok,'X-GitHub-Api-Version':'2022-11-28'},o&&o.headers)}));
+const b64e=t=>{const b=new TextEncoder().encode(t);let r='';for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(r)};
+const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const sySig=d=>d.profiles.map(p=>p.id+':'+(p.mod||0)).join()+'|'+(d.del||[]).slice().sort().join();
+async function syGet(){const r=await syApi(SYF);if(r.status===404)return{sha:null,data:null};if(!r.ok)throw r.status;const j=await r.json();let t;if(j.content)t=b64d(j.content);else{const r2=await syApi(SYF,{headers:{Accept:'application/vnd.github.raw+json'}});if(!r2.ok)throw r2.status;t=await r2.text()}let d=null;try{const o=JSON.parse(t);if(o&&o.app==='saitenzoo'&&o.data&&Array.isArray(o.data.profiles))d=o.data}catch(e){}return{sha:j.sha,data:d}}
+function syMerge(rem){const del=new Set([...(root.del||[]),...(Array.isArray(rem.del)?rem.del:[])]),curId=st.id,m=new Map();let ch=false;
+ root.profiles.forEach(p=>m.set(p.id,p));
+ const mx=(w,o)=>{let c=false;['stars','astars'].forEach(k=>{const a=o[k];if(!a||typeof a!=='object')return;w[k]=w[k]||{};for(const i in a)if((+a[i]||0)>(+w[k][i]||0)){w[k][i]=a[i];c=true}});return c};
+ rem.profiles.forEach(p=>{if(!p||typeof p!=='object'||!p.id)return;const l=m.get(p.id);if(!l){const q=mkP(p);m.set(q.id,q);lastJ[q.id]=pJ(q);ch=true}
+  else if((p.mod||0)>(l.mod||0)){const q=mkP(p);if(mx(q,l))q.mod=Date.now();m.set(q.id,q);lastJ[q.id]=pJ(q);ch=true}
+  else if((p.mod||0)<(l.mod||0)&&mx(l,p)){l.mod=Date.now();lastJ[l.id]=pJ(l);ch=true}});
+ let ps=[...m.values()].filter(p=>!del.has(p.id));if(ps.length!==m.size)ch=true;{const full=ps.filter(p=>p.onb||p.name||p.mod);if(full.length&&full.length!==ps.length){ps.forEach(p=>{if(!full.includes(p))delete lastJ[p.id]});ps=full;ch=true}}if(!ps.length){ps=[st];del.delete(st.id)}
+ root.profiles=ps.slice(0,4);root.del=[...del].slice(-40);
+ if(ch){let i=root.profiles.findIndex(p=>p.id===curId);if(i<0)i=0;useProfile(i);try{if(scr==='who')who();else if(scr==='home')home();else if(scr==='par')parents()}catch(e){}}
+ return ch}
+const syErr=e=>e===401?"Der Zugangsschlüssel ist ungültig oder abgelaufen.":e===403||e===404?"Kein Zugriff auf das Repository. Bitte Namen und Rechte des Zugangsschlüssels prüfen.":e==='pub'?"Das Repository ist öffentlich. Die Daten der Kinder werden nur in ein privates Repository übertragen.":"Keine Verbindung zu GitHub. Die App versucht es später noch einmal.";
+async function syNow(){if(!syOn())return false;if(syBusy){syAgain=true;return false}syBusy=true;clearTimeout(syT);let ok=false;
+ try{for(let n=0;;n++){const g=await syGet();if(g.data)syMerge(g.data);if(g.data&&sySig(g.data)===sySig(root))break;
+   const r=await syApi(SYF,{method:'PUT',body:JSON.stringify(Object.assign({message:'Saitenzoo Abgleich',content:b64e(JSON.stringify({app:'saitenzoo',v:4,saved:new Date().toISOString(),data:{profiles:root.profiles,del:root.del||[]}}))},g.sha?{sha:g.sha}:{}))});
+   if(r.ok)break;if((r.status===409||r.status===422)&&n<2)continue;throw r.status}
+  SY.last=Date.now();delete SY.err;ok=true;try{localStorage.setItem('saitenzoo-v4',JSON.stringify(root))}catch(e){}}
+ catch(e){SY.err=typeof e==='number'||e==='pub'?e:0}
+ sySave();syBusy=false;if(typeof syShow==='function')syShow();if(syAgain){syAgain=false;syDirty()}return ok}
+function syDirty(){if(!syOn())return;clearTimeout(syT);syT=setTimeout(syNow,8000)}
+document.addEventListener('visibilitychange',()=>{if(!syOn())return;if(document.hidden){if(syT){clearTimeout(syT);syT=0;syNow()}}else if(Date.now()-(SY.last||0)>120000)syNow()});
+let syShow=null;
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pname=i=>(root.profiles[i].name||'').trim()||('Kind '+(i+1));
 /* Vornamen, die Thorsten sprechen kann: Name → [Start, Dauer] für „Mia!“ und „Hallo Mia!“ in names.mp3 */
@@ -1070,17 +1114,26 @@ function stickers(){show('stick','Mein Stickerheft');$('book').innerHTML=STK.map
 /* ---------- eltern ---------- */
 function parents(){show('par',isBig()?'Einstellungen':'Eltern');const s=st.set;
  $('pGrp').innerHTML=GRP.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');$('pGrp').value=grpOf();$('pGrp').onchange=()=>{setGrp($('pGrp').value);parents()};
+ syShow=()=>{const b=$('syBox');if(!b||scr!=='par')return;const dt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return z(d.getDate())+'.'+z(d.getMonth()+1)+'. um '+z(d.getHours())+':'+z(d.getMinutes())+' Uhr'};
+  if(syOn()){b.innerHTML=`<p style="font-size:16px;margin:0 0 10px">Verbunden mit <b>${esc(SY.repo)}</b>.</p><div class="row"><button class="big" id="syGo" style="font-size:16px;min-height:48px">Jetzt abgleichen</button><button class="big" id="syOff" style="font-size:16px;min-height:48px">Verbindung trennen</button></div>`;
+   $('syMsg').textContent=syBusy?"Abgleich läuft …":SY.err!==undefined?syErr(SY.err):SY.last?"Zuletzt abgeglichen am "+dt(SY.last)+".":"";
+   $('syGo').onclick=()=>{$('syMsg').textContent="Abgleich läuft …";syNow()};
+   $('syOff').onclick=e=>{const el=e.currentTarget;if(!el.dataset.c){el.dataset.c=1;el.textContent='Wirklich? Nochmal tippen';return}SY=null;sySave();syShow();$('syMsg').textContent="Getrennt. Der Zugangsschlüssel wurde von diesem Gerät gelöscht. Die Profile hier und im Repository bleiben erhalten."}}
+  else{b.innerHTML=`<label>Repository <span class="tiny" style="flex-basis:100%">In der Form benutzername/repository</span><input class="tin" style="font-size:16px;font-weight:400;flex:1 1 220px;width:auto" id="syRepo" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="benutzername/saitenzoo-daten"></label><label>Zugangsschlüssel<input class="tin" style="font-size:16px;font-weight:400;flex:1 1 220px;width:auto" id="syTok" type="password" autocomplete="off" placeholder="github_pat_…"></label><div class="row"><button class="big" id="syCon" style="font-size:16px;min-height:48px">Verbinden</button></div>`;
+   $('syCon').onclick=async()=>{const rp=$('syRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,''),tk=$('syTok').value.trim(),msg=$('syMsg');if(!/^[\w.-]+\/[\w.-]+$/.test(rp)||!tk){msg.textContent="Bitte Repository in der Form benutzername/repository und den Zugangsschlüssel eintragen.";return}
+    msg.textContent="Verbindung wird geprüft …";SY={repo:rp,tok:tk};let e=0;try{const r=await syApi('');if(!r.ok)e=r.status;else{const j=await r.json();if(j.private!==true)e='pub'}}catch(x){e=-1}
+    if(e){SY=null;msg.textContent=e===-1?"Keine Verbindung zu GitHub.":syErr(e);return}sySave();syShow();$('syMsg').textContent="Abgleich läuft …";syNow()}}};syShow();
  $('pXMsg').textContent='';$('pExp').onclick=()=>{try{const d=new Date(),blob=new Blob([JSON.stringify({app:'saitenzoo',v:4,saved:d.toISOString(),data:root})],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='saitenzoo-profile-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);$('pXMsg').textContent='Die Datei „'+a.download+'“ wurde gespeichert ('+root.profiles.length+' Profile). Sie enthält die Namen der Kinder, bitte nur privat weitergeben.'}catch(e){$('pXMsg').textContent='Das Sichern hat nicht geklappt.'}};
  const imp=$('pImp'),impF=$('pImpF');imp.textContent='Profile aus Datei laden';delete imp.dataset.c;imp.onclick=()=>{if(!imp.dataset.c){imp.dataset.c=1;imp.textContent='Ersetzt alle Profile hier. Nochmal tippen';return}impF.value='';impF.click()};
  impF.onchange=()=>{const f=impF.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const j=JSON.parse(fr.result),d=j&&j.app==='saitenzoo'?j.data:null;if(!d||!Array.isArray(d.profiles)||!d.profiles.length||!d.profiles.every(p=>p&&typeof p==='object'))throw 0;
-   root={cur:0,profiles:d.profiles.slice(0,4).map(mkP)};root.cur=Math.min(Math.max(0,d.cur|0),root.profiles.length-1);useProfile(root.cur);parents();$('pXMsg').textContent=root.profiles.length+' Profile geladen'+(j.saved?' (Sicherung vom '+String(j.saved).slice(0,10).split('-').reverse().join('.')+')':'')+'.'}catch(e){delete imp.dataset.c;imp.textContent='Profile aus Datei laden';$('pXMsg').textContent='Das ist keine gültige Saitenzoo-Sicherung.'}};fr.readAsText(f)};
+   root={cur:0,profiles:d.profiles.slice(0,4).map(mkP)};root.profiles.forEach(p=>{p.mod=Date.now();lastJ[p.id]=pJ(p)});syDirty();root.cur=Math.min(Math.max(0,d.cur|0),root.profiles.length-1);useProfile(root.cur);parents();$('pXMsg').textContent=root.profiles.length+' Profile geladen'+(j.saved?' (Sicherung vom '+String(j.saved).slice(0,10).split('-').reverse().join('.')+')':'')+'.'}catch(e){delete imp.dataset.c;imp.textContent='Profile aus Datei laden';$('pXMsg').textContent='Das ist keine gültige Saitenzoo-Sicherung.'}};fr.readAsText(f)};
  const prof=()=>{$('pSetH').textContent='Einstellungen für '+pname(root.cur);const n=(st.name||'').trim(),known=!!nameKey(),many=root.profiles.length>1;
   $('pProf').innerHTML=root.profiles.map((p,i)=>`<div class="prow${i===root.cur?' cur':''}"><span class="pav">${ani(p.avatar??i,'happy')}</span><input class="tin" data-n="${i}" maxlength="20" autocomplete="off" placeholder="Vorname" aria-label="Vorname Kind ${i+1}" value="${esc(p.name||'')}"><button class="big" data-u="${i}" ${i===root.cur?'disabled':''}>${i===root.cur?'Aktiv':'Wechseln'}</button>${many?`<button class="big" data-x="${i}">Löschen</button>`:''}</div>`).join('')
    +`<p class="tiny" id="pNameMsg" style="margin:6px 0 10px">${!n?'Tragen Sie einen Vornamen ein, dann spricht die App Ihr Kind direkt an, vor allem beim Lob.':known?`Die Stimme spricht „${esc(n)}“ direkt an, zum Beispiel beim Lob.`:st.nameRec?`Ihre Aufnahme von „${esc(n)}“ wird vor dem Lob abgespielt.`:`Den Namen „${esc(n)}“ kann die eingebaute Stimme noch nicht sprechen. Sprechen Sie ihn einmal ein, dann wird Ihre Aufnahme vor dem Lob abgespielt.`}</p><div class="row">${n&&!known?`<button class="big" id="pNameRec">${st.nameRec?'Namen neu einsprechen':'Namen einsprechen'}</button>`:''}${n?'<button class="big" id="pNameTry">Ansprache probehören</button>':''}${root.profiles.length<4?'<button class="big" id="pAdd">Kind hinzufügen</button>':''}</div>`;
   if(known&&nLoad)nLoad.then(()=>{const m=$('pNameMsg');if(m&&scr==='par'&&nDone&&!NB)m.textContent=`Die Aufnahme für „${n}“ konnte in diesem Browser nicht geladen werden. Der Name wird deshalb nicht gesprochen.`});
   $('pProf').querySelectorAll('[data-n]').forEach(el=>el.onchange=()=>{const p=root.profiles[+el.dataset.n],v=fixName(el.value);if(v!==(p.name||'')){p.name=v;delete p.nameRec;if(p===st)loadNameRec()}save();prof()});
   $('pProf').querySelectorAll('[data-u]').forEach(el=>el.onclick=()=>{useProfile(+el.dataset.u);parents()});
-  $('pProf').querySelectorAll('[data-x]').forEach(el=>el.onclick=()=>{const i=+el.dataset.x;if(!el.dataset.c){el.dataset.c=1;el.textContent='Wirklich? Nochmal tippen';return}root.profiles.splice(i,1);useProfile(i<root.cur?root.cur-1:Math.min(root.cur,root.profiles.length-1));parents()});
+  $('pProf').querySelectorAll('[data-x]').forEach(el=>el.onclick=()=>{const i=+el.dataset.x;if(!el.dataset.c){el.dataset.c=1;el.textContent='Wirklich? Nochmal tippen';return}{const x=root.profiles.splice(i,1)[0];if(x&&x.id){root.del=(root.del||[]).concat(x.id).slice(-40);delete lastJ[x.id]}}save();syDirty();useProfile(i<root.cur?root.cur-1:Math.min(root.cur,root.profiles.length-1));parents()});
   if($('pAdd'))$('pAdd').onclick=()=>{const p=mkP({set:JSON.parse(JSON.stringify(st.set))});delete p.set.age;delete p.set.grp;root.profiles.push(p);useProfile(root.profiles.length-1);onboard()};
   if($('pNameTry'))$('pNameTry').onclick=()=>{const o=st.set.voice;st.set.voice=true;say(nE('Das hast du toll gemacht'),false);st.set.voice=o};
   if($('pNameRec'))$('pNameRec').onclick=async()=>{const b=$('pNameRec');if(!(await mic.start())||!window.MediaRecorder){$('pNameMsg').textContent='Das Mikrofon ist nicht verfügbar. Bitte im Browser den Zugriff auf das Mikrofon erlauben.';return}
@@ -1123,7 +1176,7 @@ g.onpointerdown=e=>{e.preventDefault();if(isBig())return parents();g.classList.a
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>g.addEventListener(ev,()=>{clearTimeout(gT);g.classList.remove('hold')}));
 document.body.classList.toggle('lefty',st.set.lefty);
 loadVoice();loadNameRec();
-splash(()=>{if(root.profiles.length>1)who();else if(!st.onb)onboard();else if(st.set.start==='play')map();else home();});
+syNow();splash(()=>{if(root.profiles.length>1)who();else if(!st.onb)onboard();else if(st.set.start==='play')map();else home();});
 }
 </script>
 </body>
