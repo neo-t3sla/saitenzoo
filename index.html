@@ -330,6 +330,11 @@ main{max-width:960px;margin:0 auto;padding:0 14px 90px}
     <div id="pProf"></div>
   </div>
   <div class="par">
+    <h2>Sichern und übertragen</h2>
+    <p style="font-size:16px;margin:0 0 10px">Alle Profile mit Namen, Fortschritt, Sternen, eigenen Liedern und Einstellungen liegen nur auf diesem Gerät. Mit einer Sicherungsdatei lassen sie sich aufbewahren und auf ein anderes Gerät übertragen: hier sichern, die Datei zum anderen Gerät schicken, dort laden.</p>
+    <div class="row"><button class="big" id="pExp" style="font-size:16px;min-height:48px">Profile als Datei sichern</button><button class="big" id="pImp" style="font-size:16px;min-height:48px">Profile aus Datei laden</button></div><input type="file" id="pImpF" accept=".json,application/json" hidden><p class="tiny" id="pXMsg"></p>
+  </div>
+  <div class="par">
     <h2 id="pSetH">Einstellungen</h2>
     <label>Altersgruppe<select id="pGrp"></select></label>
     <label>Wer dreht beim Stimmen am Wirbel?<select id="pWho"><option value="eltern">Eltern drehen, Kind zupft</option><option value="kind">Kind dreht selbst</option></select></label>
@@ -464,7 +469,7 @@ const $=id=>document.getElementById(id);
 const INK='#1d2b4f';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 /* Versionsnummer: bei jeder Veröffentlichung um eins erhöhen */
-const VER=25;
+const VER=26;
 /* ---------- speicher ---------- */
 const DEF={stars:{},day:{},stk:[],tuned:[],set:{tol:10,start:'home',sens:2,speed:0,who:'eltern',perDay:1,lefty:false,voice:true,unlock:false}};
 const mkP=p=>{p=Object.assign(JSON.parse(JSON.stringify(DEF)),p||{});p.set=Object.assign({},DEF.set,p.set||{});p.day=p.day||{};if(!p.tolV2){if(p.set.tol===5)p.set.tol=10;p.tolV2=1}return p};
@@ -1065,6 +1070,10 @@ function stickers(){show('stick','Mein Stickerheft');$('book').innerHTML=STK.map
 /* ---------- eltern ---------- */
 function parents(){show('par',isBig()?'Einstellungen':'Eltern');const s=st.set;
  $('pGrp').innerHTML=GRP.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');$('pGrp').value=grpOf();$('pGrp').onchange=()=>{setGrp($('pGrp').value);parents()};
+ $('pXMsg').textContent='';$('pExp').onclick=()=>{try{const d=new Date(),blob=new Blob([JSON.stringify({app:'saitenzoo',v:4,saved:d.toISOString(),data:root})],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='saitenzoo-profile-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);$('pXMsg').textContent='Die Datei „'+a.download+'“ wurde gespeichert ('+root.profiles.length+' Profile). Sie enthält die Namen der Kinder, bitte nur privat weitergeben.'}catch(e){$('pXMsg').textContent='Das Sichern hat nicht geklappt.'}};
+ const imp=$('pImp'),impF=$('pImpF');imp.textContent='Profile aus Datei laden';delete imp.dataset.c;imp.onclick=()=>{if(!imp.dataset.c){imp.dataset.c=1;imp.textContent='Ersetzt alle Profile hier. Nochmal tippen';return}impF.value='';impF.click()};
+ impF.onchange=()=>{const f=impF.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const j=JSON.parse(fr.result),d=j&&j.app==='saitenzoo'?j.data:null;if(!d||!Array.isArray(d.profiles)||!d.profiles.length||!d.profiles.every(p=>p&&typeof p==='object'))throw 0;
+   root={cur:0,profiles:d.profiles.slice(0,4).map(mkP)};root.cur=Math.min(Math.max(0,d.cur|0),root.profiles.length-1);useProfile(root.cur);parents();$('pXMsg').textContent=root.profiles.length+' Profile geladen'+(j.saved?' (Sicherung vom '+String(j.saved).slice(0,10).split('-').reverse().join('.')+')':'')+'.'}catch(e){delete imp.dataset.c;imp.textContent='Profile aus Datei laden';$('pXMsg').textContent='Das ist keine gültige Saitenzoo-Sicherung.'}};fr.readAsText(f)};
  const prof=()=>{$('pSetH').textContent='Einstellungen für '+pname(root.cur);const n=(st.name||'').trim(),known=!!nameKey(),many=root.profiles.length>1;
   $('pProf').innerHTML=root.profiles.map((p,i)=>`<div class="prow${i===root.cur?' cur':''}"><span class="pav">${ani(p.avatar??i,'happy')}</span><input class="tin" data-n="${i}" maxlength="20" autocomplete="off" placeholder="Vorname" aria-label="Vorname Kind ${i+1}" value="${esc(p.name||'')}"><button class="big" data-u="${i}" ${i===root.cur?'disabled':''}>${i===root.cur?'Aktiv':'Wechseln'}</button>${many?`<button class="big" data-x="${i}">Löschen</button>`:''}</div>`).join('')
    +`<p class="tiny" id="pNameMsg" style="margin:6px 0 10px">${!n?'Tragen Sie einen Vornamen ein, dann spricht die App Ihr Kind direkt an, vor allem beim Lob.':known?`Die Stimme spricht „${esc(n)}“ direkt an, zum Beispiel beim Lob.`:st.nameRec?`Ihre Aufnahme von „${esc(n)}“ wird vor dem Lob abgespielt.`:`Den Namen „${esc(n)}“ kann die eingebaute Stimme noch nicht sprechen. Sprechen Sie ihn einmal ein, dann wird Ihre Aufnahme vor dem Lob abgespielt.`}</p><div class="row">${n&&!known?`<button class="big" id="pNameRec">${st.nameRec?'Namen neu einsprechen':'Namen einsprechen'}</button>`:''}${n?'<button class="big" id="pNameTry">Ansprache probehören</button>':''}${root.profiles.length<4?'<button class="big" id="pAdd">Kind hinzufügen</button>':''}</div>`;
