@@ -484,7 +484,7 @@ const $=id=>document.getElementById(id);
 const INK='#1d2b4f';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 /* Versionsnummer: bei jeder Veröffentlichung um eins erhöhen */
-const VER=29;
+const VER=30;
 /* ---------- speicher ---------- */
 const DEF={stars:{},day:{},stk:[],tuned:[],set:{tol:10,start:'home',sens:2,speed:0,who:'eltern',perDay:1,lefty:false,voice:true,unlock:false}};
 const mkP=p=>{p=Object.assign(JSON.parse(JSON.stringify(DEF)),p||{});p.set=Object.assign({},DEF.set,p.set||{});p.day=p.day||{};if(!p.tolV2){if(p.set.tol===5)p.set.tol=10;p.tolV2=1}if(!p.id)p.id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);return p};
@@ -590,7 +590,9 @@ const ICON={
 /* ---------- audio ---------- */
 let ac,touched=false,quitted=false,wakeFail=0,lastCT=-1,stall=0;const wake=()=>{try{if(ac&&ac.state!=='running'){const r=ac.resume();if(r&&r.catch)r.catch(()=>{})}}catch(e){}};
 /* iPhone: Ton auch bei Stummschalter und über den Lautsprecher, wenn das Mikrofon läuft */
-const audioMode=m=>{try{if(navigator.audioSession)navigator.audioSession.type=m}catch(e){}};audioMode('playback');
+/* nur auf iPhone und iPad: auf dem Mac kann das Umschalten in Safari die laufende Tonausgabe unterbrechen */
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const audioMode=m=>{if(!isIOS)return;try{if(navigator.audioSession&&navigator.audioSession.type!==m)navigator.audioSession.type=m}catch(e){}};audioMode('playback');
 const A=()=>{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();ac.onstatechange=()=>audioBadge()}wake();return ac};
 /* Ton-Wächter: Browser halten den Ton manchmal an oder die Ausgabe bleibt hängen (Gerätewechsel, Ruhezustand, Mikrofon-Freigabe).
    Jede Berührung weckt ihn. Hilft das nicht oder steht die Ton-Uhr still, wird die Tonausgabe neu aufgebaut. */
