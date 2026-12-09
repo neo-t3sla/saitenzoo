@@ -333,7 +333,10 @@ main{max-width:960px;margin:0 auto;padding:0 14px 90px}
     <h2>Sichern und übertragen</h2>
     <p style="font-size:16px;margin:0 0 10px">Alle Profile mit Namen, Fortschritt, Sternen, eigenen Liedern und Einstellungen liegen nur auf diesem Gerät. Mit einer Sicherungsdatei lassen sie sich aufbewahren und auf ein anderes Gerät übertragen: hier sichern, die Datei zum anderen Gerät schicken, dort laden.</p>
     <div class="row"><button class="big" id="pExp" style="font-size:16px;min-height:48px">Profile als Datei sichern</button><button class="big" id="pImp" style="font-size:16px;min-height:48px">Profile aus Datei laden</button></div><input type="file" id="pImpF" accept=".json,application/json" hidden><p class="tiny" id="pXMsg"></p>
-    <h2 style="margin-top:18px">Automatischer Abgleich</h2>
+    <h2 style="margin-top:18px">Familienkonto</h2>
+    <p style="font-size:16px;margin:0 0 10px">Mit einem Familienkonto gleichen sich alle Profile mit Fortschritt auf jedem Gerät von selbst ab. Dafür auf jedem Gerät mit derselben E-Mail-Adresse anmelden.</p>
+    <div id="acBox"></div><p class="tiny" id="acMsg"></p>
+    <details style="font-size:15px;margin:16px 0 0"><summary style="cursor:pointer;font-weight:700">Alternative: eigenes privates GitHub-Repository</summary>
     <p style="font-size:16px;margin:0 0 10px">Mit einem eigenen <b>privaten</b> GitHub-Repository gleichen sich die Profile auf allen Geräten von selbst ab. Der Zugangsschlüssel bleibt nur auf diesem Gerät gespeichert.</p>
     <details style="font-size:15px;margin:0 0 10px"><summary style="cursor:pointer;font-weight:700">So wird es eingerichtet</summary>
       <ol style="margin:8px 0;padding-left:22px;line-height:1.45">
@@ -344,6 +347,7 @@ main{max-width:960px;margin:0 auto;padding:0 14px 90px}
       <p class="tiny" style="margin:0">Am besten zuerst das Gerät verbinden, auf dem schon gespielt wurde. Der Schlüssel gibt Zugriff auf dieses eine Repository, bitte nicht weitergeben.</p>
     </details>
     <div id="syBox"></div><p class="tiny" id="syMsg"></p>
+    </details>
   </div>
   <div class="par">
     <h2 id="pSetH">Einstellungen</h2>
@@ -480,7 +484,7 @@ const $=id=>document.getElementById(id);
 const INK='#1d2b4f';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 /* Versionsnummer: bei jeder Veröffentlichung um eins erhöhen */
-const VER=27;
+const VER=28;
 /* ---------- speicher ---------- */
 const DEF={stars:{},day:{},stk:[],tuned:[],set:{tol:10,start:'home',sens:2,speed:0,who:'eltern',perDay:1,lefty:false,voice:true,unlock:false}};
 const mkP=p=>{p=Object.assign(JSON.parse(JSON.stringify(DEF)),p||{});p.set=Object.assign({},DEF.set,p.set||{});p.day=p.day||{};if(!p.tolV2){if(p.set.tol===5)p.set.tol=10;p.tolV2=1}if(!p.id)p.id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);return p};
@@ -499,7 +503,7 @@ const save=()=>{try{if(st&&st.id){const j=pJ(st);if(j!==lastJ[st.id]){if(lastJ[s
 save();
 let SY=null;try{SY=JSON.parse(localStorage.getItem('saitenzoo-sync'))}catch(e){}
 let syBusy=false,syT=0,syAgain=false;
-const syOn=()=>!!(SY&&SY.repo&&SY.tok),sySave=()=>{try{SY?localStorage.setItem('saitenzoo-sync',JSON.stringify(SY)):localStorage.removeItem('saitenzoo-sync')}catch(e){}};
+const ghOn=()=>!!(SY&&SY.repo&&SY.tok),sySave=()=>{try{SY?localStorage.setItem('saitenzoo-sync',JSON.stringify(SY)):localStorage.removeItem('saitenzoo-sync')}catch(e){}};
 const SYF='/contents/saitenzoo-profile.json';
 const syApi=(p,o)=>fetch('https://api.github.com/repos/'+SY.repo+p,Object.assign({cache:'no-store'},o,{headers:Object.assign({Accept:'application/vnd.github+json',Authorization:'Bearer '+SY.tok,'X-GitHub-Api-Version':'2022-11-28'},o&&o.headers)}));
 const b64e=t=>{const b=new TextEncoder().encode(t);let r='';for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(r)};
@@ -516,16 +520,37 @@ function syMerge(rem){const del=new Set([...(root.del||[]),...(Array.isArray(rem
  root.profiles=ps.slice(0,4);root.del=[...del].slice(-40);
  if(ch){let i=root.profiles.findIndex(p=>p.id===curId);if(i<0)i=0;useProfile(i);try{if(scr==='who')who();else if(scr==='home')home();else if(scr==='par')parents()}catch(e){}}
  return ch}
+/* Familienkonto auf einem eigenen Supabase-Server. Adresse und öffentlicher Schlüssel (publishable key) dürfen im Programm stehen, der Zugriff ist durch Zeilenschutz auf das eigene Konto begrenzt. */
+const SBC={url:'',key:''};
+let SBX=null,AU=null,sbRec=false;try{SBX=JSON.parse(localStorage.getItem('saitenzoo-server'))}catch(e){}try{AU=JSON.parse(localStorage.getItem('saitenzoo-auth'))}catch(e){}
+const auSave=()=>{try{AU?localStorage.setItem('saitenzoo-auth',JSON.stringify(AU)):localStorage.removeItem('saitenzoo-auth')}catch(e){}};
+const sbBase=()=>SBC.url?SBC:SBX&&SBX.url&&SBX.key?SBX:null,sbHome=()=>location.origin+location.pathname;
+async function sbAuth(path,body,tok,method){const c=sbBase();let r;try{r=await fetch(c.url+'/auth/v1/'+path,{method:method||'POST',cache:'no-store',headers:Object.assign({apikey:c.key,'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:body?JSON.stringify(body):undefined})}catch(e){throw{st:0}}
+ let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw{st:r.status,code:String(j.error_code||j.code||j.error||''),msg:String(j.msg||j.error_description||j.message||'')};return j}
+const sbSess=j=>{if(!j||!j.access_token)return false;AU=Object.assign({},AU||{},{email:j.user&&j.user.email||AU&&AU.email||'',at:j.access_token,rt:j.refresh_token,exp:Date.now()+((+j.expires_in||3600)-60)*1000});delete AU.err;auSave();return true};
+async function sbTok(){if(!AU||!AU.rt)throw 401;if(Date.now()<AU.exp)return AU.at;try{sbSess(await sbAuth('token?grant_type=refresh_token',{refresh_token:AU.rt}))}catch(e){if(e.st>=400&&e.st<500){AU.at=AU.rt=null;auSave();throw 401}throw 0}return AU.at}
+async function sbRest(q,o){const c=sbBase(),t=await sbTok();let r;try{r=await fetch(c.url+'/rest/v1/saitenzoo_familie'+q,Object.assign({cache:'no-store'},o,{headers:{apikey:c.key,Authorization:'Bearer '+t,'Content-Type':'application/json',Prefer:'return=representation'}}))}catch(e){throw 0}
+ if(r.status===401){AU.exp=0;auSave()}if(r.status===404)throw 'tab';return r}
+const BK={
+ sb:{get:async()=>{const r=await sbRest('?select=data,rev');if(!r.ok)throw r.status;const a=await r.json();if(!a.length)return{sha:null,data:null};const d=a[0].data;return{sha:a[0].rev|0,data:d&&Array.isArray(d.profiles)?d:null}},
+  put:async(d,sha)=>{const r=sha==null?await sbRest('',{method:'POST',body:JSON.stringify({data:d,rev:1})}):await sbRest('?rev=eq.'+sha,{method:'PATCH',body:JSON.stringify({data:d,rev:sha+1})});if(r.status===409)return 'again';if(!r.ok)throw r.status;const a=await r.json();return a.length?true:'again'}},
+ gh:{get:()=>syGet(),put:async(d,sha)=>{const r=await syApi(SYF,{method:'PUT',body:JSON.stringify(Object.assign({message:'Saitenzoo Abgleich',content:b64e(JSON.stringify({app:'saitenzoo',v:4,saved:new Date().toISOString(),data:d}))},sha?{sha}:{}))});if(r.ok)return true;if(r.status===409||r.status===422)return 'again';throw r.status}}};
+const syMode=()=>sbBase()&&AU&&AU.rt?'sb':ghOn()?'gh':null,syOn=()=>!!syMode(),syS=md=>md==='sb'?AU:SY;
 const syErr=e=>e===401?"Der Zugangsschlüssel ist ungültig oder abgelaufen.":e===403||e===404?"Kein Zugriff auf das Repository. Bitte Namen und Rechte des Zugangsschlüssels prüfen.":e==='pub'?"Das Repository ist öffentlich. Die Daten der Kinder werden nur in ein privates Repository übertragen.":"Keine Verbindung zu GitHub. Die App versucht es später noch einmal.";
-async function syNow(){if(!syOn())return false;if(syBusy){syAgain=true;return false}syBusy=true;clearTimeout(syT);let ok=false;
- try{for(let n=0;;n++){const g=await syGet();if(g.data)syMerge(g.data);if(g.data&&sySig(g.data)===sySig(root))break;
-   const r=await syApi(SYF,{method:'PUT',body:JSON.stringify(Object.assign({message:'Saitenzoo Abgleich',content:b64e(JSON.stringify({app:'saitenzoo',v:4,saved:new Date().toISOString(),data:{profiles:root.profiles,del:root.del||[]}}))},g.sha?{sha:g.sha}:{}))});
-   if(r.ok)break;if((r.status===409||r.status===422)&&n<2)continue;throw r.status}
-  SY.last=Date.now();delete SY.err;ok=true;try{localStorage.setItem('saitenzoo-v4',JSON.stringify(root))}catch(e){}}
- catch(e){SY.err=typeof e==='number'||e==='pub'?e:0}
- sySave();syBusy=false;if(typeof syShow==='function')syShow();if(syAgain){syAgain=false;syDirty()}return ok}
+const acErr=e=>e===401?"Die Anmeldung ist abgelaufen. Bitte neu anmelden.":e==='tab'?"Die Datenbank ist noch nicht eingerichtet. Bitte das Skript aus der Anleitung im Supabase-SQL-Editor ausführen.":e===413||e===400?"Die Daten sind zu groß für den Server.":e===403?"Der Server erlaubt den Zugriff nicht. Bitte das Skript aus der Anleitung prüfen.":"Keine Verbindung zum Server. Die App versucht es später noch einmal.";
+async function syNow(){const md=syMode();if(!md)return false;if(syBusy){syAgain=true;return false}syBusy=true;clearTimeout(syT);syT=0;const S=syS(md);let ok=false;
+ try{for(let n=0;;n++){const g=await BK[md].get();if(g.data)syMerge(g.data);if(g.data&&sySig(g.data)===sySig(root))break;
+   if(await BK[md].put({profiles:root.profiles,del:root.del||[]},g.sha)===true)break;if(n>=2)throw 0}
+  S.last=Date.now();delete S.err;ok=true;try{localStorage.setItem('saitenzoo-v4',JSON.stringify(root))}catch(e){}}
+ catch(e){S.err=typeof e==='number'||e==='pub'||e==='tab'?e:0}
+ md==='sb'?auSave():sySave();syBusy=false;if(typeof syShow==='function')syShow();if(syAgain){syAgain=false;syDirty()}return ok}
 function syDirty(){if(!syOn())return;clearTimeout(syT);syT=setTimeout(syNow,8000)}
-document.addEventListener('visibilitychange',()=>{if(!syOn())return;if(document.hidden){if(syT){clearTimeout(syT);syT=0;syNow()}}else if(Date.now()-(SY.last||0)>120000)syNow()});
+document.addEventListener('visibilitychange',()=>{const md=syMode();if(!md)return;if(document.hidden){if(syT){clearTimeout(syT);syT=0;syNow()}}else if(Date.now()-(syS(md).last||0)>120000)syNow()});
+/* Rückkehr aus einer E-Mail (Bestätigung oder neues Passwort): Anmeldedaten stehen hinter dem # der Adresse */
+async function sbHash(){const h=location.hash;if(!/access_token=|error_code=/.test(h)||!sbBase())return;const q=new URLSearchParams(h.slice(1));try{history.replaceState(null,'',sbHome())}catch(e){}
+ if(q.get('error_code')){AU=Object.assign({},AU||{},{note:q.get('error_code')==='otp_expired'?"Der Link aus der E-Mail ist abgelaufen oder wurde schon benutzt. Bitte neu anfordern.":"Der Link aus der E-Mail hat nicht funktioniert."});auSave();return}
+ sbSess({access_token:q.get('access_token'),refresh_token:q.get('refresh_token'),expires_in:q.get('expires_in')});try{const u=await sbAuth('user',null,AU.at,'GET');AU.email=u.email||AU.email;auSave()}catch(e){}
+ if(q.get('type')==='recovery')sbRec=true;else AU.note="Die E-Mail-Adresse ist bestätigt und das Gerät ist angemeldet.";auSave()}
 let syShow=null;
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pname=i=>(root.profiles[i].name||'').trim()||('Kind '+(i+1));
@@ -1114,9 +1139,27 @@ function stickers(){show('stick','Mein Stickerheft');$('book').innerHTML=STK.map
 /* ---------- eltern ---------- */
 function parents(){show('par',isBig()?'Einstellungen':'Eltern');const s=st.set;
  $('pGrp').innerHTML=GRP.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');$('pGrp').value=grpOf();$('pGrp').onchange=()=>{setGrp($('pGrp').value);parents()};
+ const acShow=dt=>{const b=$('acBox'),m=$('acMsg');if(!b)return;const note=()=>{if(AU&&AU.note){const t=AU.note;delete AU.note;auSave();return t}return ''};
+  if(!sbBase()){b.innerHTML=`<p class="tiny" style="margin:0 0 6px">Einmalige Einrichtung: Adresse und öffentlichen Schlüssel des Supabase-Projekts eintragen (siehe Anleitung).</p><label>Server-Adresse<input class="tin" style="font-size:16px;font-weight:400;flex:1 1 220px;width:auto" id="acUrl" type="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://….supabase.co"></label><label>Öffentlicher Schlüssel<input class="tin" style="font-size:16px;font-weight:400;flex:1 1 220px;width:auto" id="acKey" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sb_publishable_…"></label><div class="row"><button class="big" id="acSet" style="font-size:16px;min-height:48px">Server übernehmen</button></div>`;
+   $('acSet').onclick=()=>{const u=$('acUrl').value.trim().replace(/\/+$/,''),k=$('acKey').value.trim();if(!/^https:\/\/[\w.-]+$/.test(u)||!k){m.textContent="Bitte die Adresse (beginnt mit https://) und den Schlüssel eintragen.";return}if(/^sb_secret_/.test(k)||/service_role/.test(k)){m.textContent="Das ist der geheime Schlüssel. Hier gehört nur der öffentliche Schlüssel (publishable) hin.";return}SBX={url:u,key:k};try{localStorage.setItem('saitenzoo-server',JSON.stringify(SBX))}catch(e){}m.textContent='';acShow(dt)};return}
+  if(sbRec&&AU&&AU.at){b.innerHTML=`<p style="font-size:16px;margin:0 0 10px">Bitte ein neues Passwort für <b>${esc(AU.email||'das Familienkonto')}</b> festlegen.</p><label>Neues Passwort<input class="tin" style="font-size:16px;font-weight:400;flex:1 1 220px;width:auto" id="acNew" type="password" autocomplete="new-password" minlength="8"></label><div class="row"><button class="big" id="acNewGo" style="font-size:16px;min-height:48px">Passwort speichern</button></div>`;
+   $('acNewGo').onclick=async()=>{const p=$('acNew').value;if(p.length<8){m.textContent="Das Passwort braucht mindestens 8 Zeichen.";return}m.textContent="Wird gespeichert …";try{await sbAuth('user',{password:p},await sbTok(),'PUT');sbRec=false;AU.note="Das neue Passwort ist gespeichert.";auSave();acShow(dt);syNow()}catch(e){m.textContent=e&&e.code==='weak_password'?"Das Passwort ist zu schwach.":e&&e.code==='same_password'?"Bitte ein anderes Passwort als bisher wählen.":"Das hat nicht geklappt. Bitte den Link aus der E-Mail neu anfordern."}};return}
+  if(AU&&AU.rt){b.innerHTML=`<p style="font-size:16px;margin:0 0 10px">Angemeldet als <b>${esc(AU.email||'')}</b>.</p><div class="row"><button class="big" id="acGo" style="font-size:16px;min-height:48px">Jetzt abgleichen</button><button class="big" id="acOut" style="font-size:16px;min-height:48px">Abmelden</button></div><div class="row" style="margin-top:8px"><button class="big" id="acDel" style="font-size:14px;min-height:40px">Daten auf dem Server löschen</button></div>`;
+   const n=note();m.textContent=n||(syBusy?"Abgleich läuft …":AU.err!==undefined?acErr(AU.err):AU.last?"Zuletzt abgeglichen am "+dt(AU.last)+".":"");
+   $('acGo').onclick=()=>{m.textContent="Abgleich läuft …";syNow()};
+   $('acOut').onclick=async()=>{const t=AU.at;AU=null;auSave();clearTimeout(syT);syT=0;if(t)sbAuth('logout',null,t).catch(()=>{});acShow(dt);m.textContent="Abgemeldet. Die Profile bleiben auf diesem Gerät erhalten."};
+   $('acDel').onclick=async e=>{const el=e.currentTarget;if(!el.dataset.c){el.dataset.c=1;el.textContent='Löscht alle Profile auf dem Server. Nochmal tippen';return}m.textContent="Wird gelöscht …";try{const r=await sbRest('?user_id=not.is.null',{method:'DELETE'});if(!r.ok)throw r.status;AU=null;auSave();acShow(dt);m.textContent="Die Daten auf dem Server sind gelöscht und dieses Gerät ist abgemeldet. Die Profile hier bleiben erhalten."}catch(x){m.textContent=acErr(x)}};return}
+  b.innerHTML=`<label>E-Mail<input class="tin" style="font-size:16px;font-weight:400;flex:1 1 220px;width:auto" id="acMail" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(AU&&AU.email||'')}"></label><label>Passwort<input class="tin" style="font-size:16px;font-weight:400;flex:1 1 220px;width:auto" id="acPw" type="password" autocomplete="current-password"></label><div class="row"><button class="big" id="acIn" style="font-size:16px;min-height:48px">Anmelden</button><button class="big" id="acUp" style="font-size:16px;min-height:48px">Konto anlegen</button></div><div class="row" style="margin-top:8px"><button class="big" id="acFor" style="font-size:14px;min-height:40px">Passwort vergessen</button></div>`;
+  m.textContent=note()||(AU&&AU.email&&!AU.rt?"Die Anmeldung ist abgelaufen. Bitte neu anmelden.":"");
+  const val=pw=>{const e=$('acMail').value.trim(),p=$('acPw').value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){m.textContent="Bitte eine gültige E-Mail-Adresse eintragen.";return null}if(pw&&p.length<8){m.textContent="Das Passwort braucht mindestens 8 Zeichen.";return null}return{email:e,password:p}};
+  const why=e=>e.st===0?"Keine Verbindung zum Server.":e.code==='invalid_credentials'||e.st===400&&/invalid/i.test(e.msg)?"E-Mail oder Passwort stimmen nicht.":e.code==='email_not_confirmed'?"Die E-Mail-Adresse ist noch nicht bestätigt. Bitte den Link in der E-Mail öffnen.":e.code==='user_already_exists'?"Für diese E-Mail gibt es schon ein Konto. Bitte anmelden.":e.code==='weak_password'?"Das Passwort ist zu schwach. Bitte ein längeres wählen.":e.code==='signup_disabled'?"Neue Konten sind auf diesem Server abgeschaltet.":e.st===429||/rate/i.test(e.code)?"Zu viele Versuche. Bitte etwas später noch einmal.":"Das hat nicht geklappt"+(e.msg?" ("+e.msg+")":"")+".";
+  $('acIn').onclick=async()=>{const v=val(true);if(!v)return;m.textContent="Anmeldung läuft …";try{sbSess(await sbAuth('token?grant_type=password',v));AU.email=v.email;auSave();acShow(dt);$('acMsg').textContent="Angemeldet. Abgleich läuft …";syNow()}catch(e){m.textContent=why(e)}};
+  $('acUp').onclick=async()=>{const v=val(true);if(!v)return;m.textContent="Konto wird angelegt …";try{const j=await sbAuth('signup?redirect_to='+encodeURIComponent(sbHome()),v);if(sbSess(j)){AU.email=v.email;auSave();acShow(dt);$('acMsg').textContent="Konto angelegt und angemeldet. Abgleich läuft …";syNow()}else{AU=Object.assign({},AU||{},{email:v.email});auSave();m.textContent="Fast geschafft: Bitte den Bestätigungslink in der E-Mail an "+v.email+" auf diesem Gerät öffnen. Danach ist das Gerät angemeldet."}}catch(e){m.textContent=why(e)}};
+  $('acFor').onclick=async()=>{const v=val(false);if(!v)return;m.textContent="E-Mail wird gesendet …";try{await sbAuth('recover?redirect_to='+encodeURIComponent(sbHome()),{email:v.email});m.textContent="Wenn es ein Konto gibt, kommt gleich eine E-Mail. Den Link darin auf diesem Gerät öffnen und ein neues Passwort festlegen."}catch(e){m.textContent=why(e)}}};
  syShow=()=>{const b=$('syBox');if(!b||scr!=='par')return;const dt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return z(d.getDate())+'.'+z(d.getMonth()+1)+'. um '+z(d.getHours())+':'+z(d.getMinutes())+' Uhr'};
-  if(syOn()){b.innerHTML=`<p style="font-size:16px;margin:0 0 10px">Verbunden mit <b>${esc(SY.repo)}</b>.</p><div class="row"><button class="big" id="syGo" style="font-size:16px;min-height:48px">Jetzt abgleichen</button><button class="big" id="syOff" style="font-size:16px;min-height:48px">Verbindung trennen</button></div>`;
-   $('syMsg').textContent=syBusy?"Abgleich läuft …":SY.err!==undefined?syErr(SY.err):SY.last?"Zuletzt abgeglichen am "+dt(SY.last)+".":"";
+  acShow(dt);
+  if(ghOn()){b.innerHTML=`<p style="font-size:16px;margin:0 0 10px">Verbunden mit <b>${esc(SY.repo)}</b>.</p><div class="row"><button class="big" id="syGo" style="font-size:16px;min-height:48px">Jetzt abgleichen</button><button class="big" id="syOff" style="font-size:16px;min-height:48px">Verbindung trennen</button></div>`;
+   $('syMsg').textContent=syMode()==='sb'?"Nicht aktiv, solange das Familienkonto angemeldet ist.":syBusy?"Abgleich läuft …":SY.err!==undefined?syErr(SY.err):SY.last?"Zuletzt abgeglichen am "+dt(SY.last)+".":"";
    $('syGo').onclick=()=>{$('syMsg').textContent="Abgleich läuft …";syNow()};
    $('syOff').onclick=e=>{const el=e.currentTarget;if(!el.dataset.c){el.dataset.c=1;el.textContent='Wirklich? Nochmal tippen';return}SY=null;sySave();syShow();$('syMsg').textContent="Getrennt. Der Zugangsschlüssel wurde von diesem Gerät gelöscht. Die Profile hier und im Repository bleiben erhalten."}}
   else{b.innerHTML=`<label>Repository <span class="tiny" style="flex-basis:100%">In der Form benutzername/repository</span><input class="tin" style="font-size:16px;font-weight:400;flex:1 1 220px;width:auto" id="syRepo" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="benutzername/saitenzoo-daten"></label><label>Zugangsschlüssel<input class="tin" style="font-size:16px;font-weight:400;flex:1 1 220px;width:auto" id="syTok" type="password" autocomplete="off" placeholder="github_pat_…"></label><div class="row"><button class="big" id="syCon" style="font-size:16px;min-height:48px">Verbinden</button></div>`;
@@ -1176,7 +1219,7 @@ g.onpointerdown=e=>{e.preventDefault();if(isBig())return parents();g.classList.a
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>g.addEventListener(ev,()=>{clearTimeout(gT);g.classList.remove('hold')}));
 document.body.classList.toggle('lefty',st.set.lefty);
 loadVoice();loadNameRec();
-syNow();splash(()=>{if(root.profiles.length>1)who();else if(!st.onb)onboard();else if(st.set.start==='play')map();else home();});
+sbHash().catch(()=>{}).then(syNow);splash(()=>{if(sbRec){parents();return}if(root.profiles.length>1)who();else if(!st.onb)onboard();else if(st.set.start==='play')map();else home();});
 }
 </script>
 </body>
