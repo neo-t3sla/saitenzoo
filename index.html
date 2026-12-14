@@ -479,6 +479,22 @@ body::after{display:none}
  .stone{width:min(70%,480px)}
 }
 @media(max-width:600px){.stone{width:92%}}
+
+/* --- Treffer-Effekte --- */
+.nfly{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;animation:nfly 1.3s cubic-bezier(.2,.7,.3,1) both;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+.nfly svg{width:100%;height:100%}
+@keyframes nfly{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:0}15%{opacity:1;transform:translate(calc(var(--dx)*.2),calc(var(--dy)*.25)) scale(1.15)}100%{transform:translate(var(--dx),var(--dy)) scale(.8) rotate(var(--rt));opacity:0}}
+.lstage.flash{animation:flash .6s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,210,63,.9),var(--hi),var(--sh)}100%{box-shadow:0 0 0 22px rgba(255,210,63,0),var(--hi),var(--sh)}}
+.dots i.spark{animation:spark .6s var(--spring)}
+@keyframes spark{0%{transform:scale(.4)}50%{transform:scale(1.7);box-shadow:0 0 0 8px rgba(255,210,63,.35),0 0 18px rgba(255,210,63,.9)}100%{transform:scale(1)}}
+/* --- Sprechende Tiere --- */
+.ani .tm{opacity:0;transform-box:fill-box;transform-origin:50% 30%}
+.ani .mouth{transform-box:fill-box;transform-origin:50% 0}
+.ani.talk .tm{opacity:1;transform:scaleY(var(--mo,.5))}
+.ani.talk .mouth:not(.trunk):not(.beak){opacity:0}
+.ani.talk .trunk{transform:rotate(calc(var(--mo,.5)*14deg - 4deg))}
+.ani.talk .beak{transform:scaleY(calc(.8 + var(--mo,.5)*.7))}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -807,20 +823,20 @@ const nameKey=()=>{const n=(st.name||'').trim().toLowerCase();return n?NAMEN.fin
 function ani(i,mood='calm'){
  const s=S[i],c=s.c,d=s.d;let back='',pre='',post='',mouth=true;
  if(s.k==='ele'){back=`<ellipse cx="20" cy="62" rx="21" ry="28" fill="${d}"/><ellipse cx="100" cy="62" rx="21" ry="28" fill="${d}"/><ellipse cx="22" cy="62" rx="12" ry="17" fill="#e9c3a5"/><ellipse cx="98" cy="62" rx="12" ry="17" fill="#e9c3a5"/>`;
-  post=`<path d="M53 70 Q52 96 42 104 Q46 112 53 107 Q67 96 67 70Z" fill="${c}" stroke="${d}" stroke-width="3"/>`;mouth=false}
+  post=`<g class="mouth trunk"><path d="M53 70 Q52 96 42 104 Q46 112 53 107 Q67 96 67 70Z" fill="${c}" stroke="${d}" stroke-width="3"/></g>`;mouth=false}
  if(s.k==='affe'){back=`<circle cx="18" cy="60" r="15" fill="${d}"/><circle cx="102" cy="60" r="15" fill="${d}"/><circle cx="18" cy="60" r="8" fill="#ffe3c4"/><circle cx="102" cy="60" r="8" fill="#ffe3c4"/>`;pre=`<ellipse cx="60" cy="80" rx="27" ry="19" fill="#ffe3c4"/>`}
  if(s.k==='dino'){back=`<path d="M38 34 46 8 56 28ZM54 27 62 0 70 27ZM66 28 76 8 84 35Z" fill="${d}"/>`;pre=`<circle cx="34" cy="92" r="4" fill="${d}"/><circle cx="88" cy="90" r="5" fill="${d}"/>`}
  if(s.k==='gir'){back=`<path d="M46 34 40 8M74 34 80 8" stroke="${d}" stroke-width="7" stroke-linecap="round"/><circle cx="40" cy="8" r="7" fill="${d}"/><circle cx="80" cy="8" r="7" fill="${d}"/>`;pre=`<circle cx="34" cy="90" r="6" fill="${d}" opacity=".6"/><circle cx="88" cy="88" r="7" fill="${d}" opacity=".6"/><circle cx="82" cy="38" r="5" fill="${d}" opacity=".6"/><circle cx="36" cy="40" r="4" fill="${d}" opacity=".6"/>`}
  if(s.k==='hase'){back=`<ellipse cx="44" cy="16" rx="11" ry="27" fill="${c}"/><ellipse cx="76" cy="16" rx="11" ry="27" fill="${c}"/><ellipse cx="44" cy="17" rx="5" ry="18" fill="#ffc2d1"/><ellipse cx="76" cy="17" rx="5" ry="18" fill="#ffc2d1"/>`}
  if(s.k==='ente'){back=`<path d="M58 28q-8-16 4-22q-2 10 6 22z" fill="${d}"/>`;mouth=false;
-  post=mood==='happy'?`<ellipse cx="60" cy="78" rx="19" ry="7" fill="#ffb020" stroke="#c97f00" stroke-width="2"/><ellipse cx="60" cy="90" rx="15" ry="6" fill="#ffb020" stroke="#c97f00" stroke-width="2"/>`:`<ellipse cx="60" cy="82" rx="19" ry="8" fill="#ffb020" stroke="#c97f00" stroke-width="2"/>`}
+  post=mood==='happy'?`<g class="mouth beak"><ellipse cx="60" cy="78" rx="19" ry="7" fill="#ffb020" stroke="#c97f00" stroke-width="2"/><ellipse cx="60" cy="90" rx="15" ry="6" fill="#ffb020" stroke="#c97f00" stroke-width="2"/></g>`:`<g class="mouth beak"><ellipse cx="60" cy="82" rx="19" ry="8" fill="#ffb020" stroke="#c97f00" stroke-width="2"/></g>`}
  let eyes='',m='';const E=[46,74];
  if(mood==='happy')eyes=E.map(x=>`<path d="M${x-7} 60q7-10 14 0" stroke="${INK}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`).join('');
  else if(mood==='low')eyes=E.map(x=>`<path d="M${x-7} 56q7 7 14 0" stroke="${INK}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`).join('')+`<text x="96" y="30" font-size="20" font-weight="800" fill="${INK}" font-family="sans-serif">z</text><text x="106" y="16" font-size="14" font-weight="800" fill="${INK}" font-family="sans-serif">z</text>`;
  else if(mood==='high')eyes=`<g class="eye" style="animation-delay:-${i*.7}s">`+E.map(x=>`<circle cx="${x}" cy="56" r="10" fill="#fff" stroke="${INK}" stroke-width="2.5"/><circle cx="${x}" cy="54" r="4.5" fill="${INK}"/>`).join('')+'</g>';
  else eyes=`<g class="eye" style="animation-delay:-${i*.7}s">`+E.map(x=>`<circle cx="${x}" cy="58" r="6.5" fill="${INK}"/><circle cx="${x+2}" cy="56" r="2.2" fill="#fff"/>`).join('')+'</g>';
  if(mouth){m=mood==='happy'?`<path d="M46 78q14 20 28 0z" fill="#6b2a3a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`:mood==='low'?`<path d="M51 86q4-3 9 0t9 0" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`:mood==='high'?`<circle cx="60" cy="84" r="6" fill="#6b2a3a" stroke="${INK}" stroke-width="2.5"/>`:`<path d="M50 80q10 9 20 0" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`}
- return `<svg class="ani" viewBox="0 -12 120 132" role="img" aria-label="${s.name}">${back}<ellipse cx="60" cy="110" rx="34" ry="6" fill="#0002"/><circle cx="60" cy="64" r="40" fill="${c}"/><path d="M30 44a40 40 0 0 1 26-18" stroke="#fff" stroke-opacity=".45" stroke-width="5" fill="none" stroke-linecap="round"/>${pre}<circle cx="34" cy="74" r="6.5" fill="#ff8fa3" opacity=".6"/><circle cx="86" cy="74" r="6.5" fill="#ff8fa3" opacity=".6"/>${eyes}${m}${post}</svg>`}
+ return `<svg class="ani" viewBox="0 -12 120 132" role="img" aria-label="${s.name}">${back}<ellipse cx="60" cy="110" rx="34" ry="6" fill="#0002"/><circle cx="60" cy="64" r="40" fill="${c}"/><path d="M30 44a40 40 0 0 1 26-18" stroke="#fff" stroke-opacity=".45" stroke-width="5" fill="none" stroke-linecap="round"/>${pre}<circle cx="34" cy="74" r="6.5" fill="#ff8fa3" opacity=".6"/><circle cx="86" cy="74" r="6.5" fill="#ff8fa3" opacity=".6"/>${eyes}${m?`<g class="mouth">${m}</g><ellipse class="tm" cx="60" cy="84" rx="9" ry="8" fill="#6b2a3a" stroke="${INK}" stroke-width="2.5"/>`:''}${post}</svg>`}
 const STARP='<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"';
 const STAR=(on=true)=>`<svg viewBox="0 0 24 24">${STARP} fill="${on?'#ffd23f':'none'}" stroke="${on?'#b38600':'#9fb3cc'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 const MOON=`<svg class="moon" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#1d2b4f"/><path d="M24 9a11 11 0 1 0 8 17A9 9 0 0 1 24 9z" fill="#ffd23f"/></svg>`;
@@ -906,17 +922,17 @@ function sayClips(t){const parts=[];t.trim().split(/(?<=[^\d][.!?])\s+/).forEach
  const tok=++sayTok,est=parts.reduce((q,p)=>q+(p==='@H!'?NBhr[1]:p==='@!'?NBr[1]:VIX[p][1])+.45,0);
  speakEnd=performance.now()+est*1000+200;mic.hold=true;clearTimeout(sayT);sayT=setTimeout(()=>{mic.hold=false},est*1000+2500);
  Promise.all(parts.map(p=>p==='@H!'?[NBh,NBhr[0],NBhr[1]]:p==='@!'?[NB,NBr[0],NBr[1]]:getClip(p))).then(cl=>{if(tok!==sayTok)return;
-  const a=A(),g=a.createGain();g.connect(a.destination);vG=g;let w=a.currentTime+.05;
+  const a=A(),g=a.createGain();g.connect(a.destination);vG=g;talkTap(g);let w=a.currentTime+.05;
   /* jeder Satz klingt aus, dann eine hörbare Pause vor dem nächsten */
   parts.forEach((p,k)=>{const own=p[0]==='@',[bf,o,d]=cl[k];const src=a.createBufferSource();src.buffer=bf;src.connect(g);const lead=!own&&p.endsWith(',')&&parts[k+1]==='@!';src.start(w,o,own||lead?d:Math.min(d+.1,bf.duration-o));vSrc.push(src);w+=d+(lead?-.06:k===parts.length-1?.15:p==='@!'&&parts[k-1]&&parts[k-1].endsWith(',')?.45:p==='@!'?.25:.45)});
-  speakEnd=performance.now()+(w-a.currentTime)*1000;clearTimeout(sayT);sayT=setTimeout(()=>{mic.hold=false;mic.mute(a.currentTime+.25)},(w-a.currentTime)*1000)})
+  speakEnd=performance.now()+(w-a.currentTime)*1000;talk();clearTimeout(sayT);sayT=setTimeout(()=>{mic.hold=false;mic.mute(a.currentTime+.25)},(w-a.currentTime)*1000)})
  .catch(()=>{if(tok!==sayTok)return;speakEnd=0;mic.hold=false;saySynth(t)});return true}
 function say(t,keep=true){if(keep)curSay=t;if(!st.set.voice&&performance.now()>sayForce)return;
  /* läuft noch eine Ansage, die gleich fertig ist: ausreden lassen, kurze Pause, dann die neue */
  {const rem=speakEnd-performance.now();if(!cutNow&&rem>0&&rem<2500){clearTimeout(waitT);waitT=setTimeout(()=>say(t,false),rem+350);return}cutNow=false}
  hush();if(useThorsten()&&!vDone&&vLoad&&!vSlow){const my=t;sayWait=my;Promise.race([vLoad,new Promise(r=>setTimeout(()=>{vSlow=true;r()},5000))]).then(()=>{if(sayWait===my)say(t,false)});return}if(useThorsten()&&!nDone&&nLoad&&t.includes('@')){const my=t;sayWait=my;Promise.race([nLoad,new Promise(r=>setTimeout(r,4000))]).then(()=>{nDone=true;if(sayWait===my)say(t,false)});return}sayWait=null;if(useThorsten()&&sayClips(t))return;saySynth(t)}
 function saySynth(t){if(!window.speechSynthesis)return;{const n=(st.name||'').trim();t=t.replace(/@H! /g,n?`Hallo ${n}! `:'Hallo! ').replace(/, @!/g,n?`, ${n}!`:'!').replace(/@! /g,n?n+'! ':'')}speakEnd=performance.now()+t.length*80+400;try{const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=(st.set.age||5)<6?.86:.93;u.pitch=1.03;if(vox)u.voice=vox;mic.hold=true;clearTimeout(sayT);
- u.onend=u.onerror=()=>{speakEnd=0;mic.hold=false;if(ac)mic.mute(ac.currentTime+.25)};speechSynthesis.speak(u);sayT=setTimeout(()=>{mic.hold=false},t.length*110+1500)}catch(e){mic.hold=false}}
+ u.onend=u.onerror=()=>{speakEnd=0;mic.hold=false;if(ac)mic.mute(ac.currentTime+.25)};speechSynthesis.speak(u);vG=null;talk();sayT=setTimeout(()=>{mic.hold=false},t.length*110+1500)}catch(e){mic.hold=false}}
 /* ---------- tonhöhe (YIN, 4096 Samples, halbiert) ---------- */
 function yin(buf,sr,nearF){const h=buf.length>>1,x=new Float32Array(h);for(let k=0;k<h;k++)x[k]=.5*(buf[2*k]+buf[2*k+1]);const r=sr/2;
  const maxT=Math.floor(r/65),minT=Math.floor(r/900),W=h-maxT;const d=new Float32Array(maxT+2);
@@ -1165,8 +1181,26 @@ function gtr(){$('gtr').hidden=false;$('gtr').classList.remove('neck');$('gtr').
  document.body.classList.toggle('lefty',st.set.lefty)}
 function vib(i){const b=document.querySelector(`.str[data-i="${i}"]`);if(!b)return;b.classList.remove('vib');void b.offsetWidth;b.classList.add('vib')}
 function glow(i){document.querySelectorAll('.str').forEach(b=>b.classList.toggle('glow',+b.dataset.i===i))}
-function dots(n,tot){$('lDots').innerHTML=Array.from({length:tot},(_,k)=>`<i class="${k<n?'f':k===n?'nx':''}"></i>`).join('')+(tot?`<span class="dl">${n<tot?`Noch ${tot-n}`:'Geschafft!'}</span>`:'')}
+let dotN=0,dotT=0;
+function dots(n,tot){if(tot===dotT&&n>dotN&&n>0)hitFx();dotN=n;dotT=tot;$('lDots').innerHTML=Array.from({length:tot},(_,k)=>`<i class="${k<n?'f':k===n?'nx':''}"></i>`).join('')+(tot?`<span class="dl">${n<tot?`Noch ${tot-n}`:'Geschafft!'}</span>`:'')}
 function bounce(el){if(!el)return;el.classList.remove('dance');void el.offsetWidth;el.classList.add('dance')}
+/* Treffer spüren: Noten fliegen aus dem Schallloch, die Bühne leuchtet kurz, das Gerät vibriert */
+const NOTE_SVG=c=>`<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3.2" fill="${c}"/><circle cx="17.5" cy="16" r="3.2" fill="${c}"/></svg>`;
+function burst(x,y,n=7,cols){const fx=$('fx');cols=cols||S.map(s=>s.c);for(let k=0;k<n;k++){const d=document.createElement('i');d.className='nfly';d.innerHTML=k%3===2?STAR(true):NOTE_SVG(cols[k%cols.length]);d.style.left=x+'px';d.style.top=y+'px';d.style.setProperty('--dx',(Math.random()*220-110|0)+'px');d.style.setProperty('--dy',-(120+Math.random()*160|0)+'px');d.style.setProperty('--rt',(Math.random()*80-40|0)+'deg');d.style.animationDelay=(k*35)+'ms';fx.appendChild(d);setTimeout(()=>d.remove(),1500)}}
+function buzz(ms=30){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function hitFx(){const g=$('gtr'),ls=$('lStage');let x=innerWidth/2,y=innerHeight/2;
+ if(g&&!g.hidden&&scr==='les'){const r=g.getBoundingClientRect();if(r.height){x=r.left+r.width*(st.set.lefty?.25:.75);y=r.top+r.height/2}}
+ burst(x,y);buzz(35);if(ls){ls.classList.remove('flash');void ls.offsetWidth;ls.classList.add('flash')}
+ const d=document.querySelector('#lDots i.f:last-of-type');if(d){d.classList.remove('spark');void d.offsetWidth;d.classList.add('spark')}}
+/* Sprechende Tiere: das Tier im Bild bewegt den Mund, solange die Stimme spricht (bei Thorsten nach der Lautstärke) */
+let tAn=null,tBuf=null,tEl=null,tRaf=0;
+function talkTap(g){try{const a=A();if(!tAn){tAn=a.createAnalyser();tAn.fftSize=512;tBuf=new Float32Array(tAn.fftSize);const z=a.createGain();z.gain.value=0;tAn.connect(z).connect(a.destination)}g.connect(tAn)}catch(e){tAn=null}}
+function talkWho(){const Q=['#intro:not([hidden]) .ani','#done:not([hidden]) .ani','#quiz .qhero .ani','#warm:not([hidden]) .ani','#story:not([hidden]) .ani','.scr.on #lStage .ani','.scr.on #tHero .ani','.scr.on .who .ani','.scr.on .parade .ani','#ttl .ani'];
+ for(const q of Q){const e=document.querySelector(q);if(e&&e.getClientRects().length)return e}return null}
+function talk(){if(tRaf)return;const loop=()=>{const now=performance.now();if(now>speakEnd+150||!speakEnd){if(tEl)tEl.classList.remove('talk');tEl=null;tRaf=0;return}
+  const w=talkWho();if(w!==tEl){if(tEl)tEl.classList.remove('talk');tEl=w;if(w)w.classList.add('talk')}
+  if(tEl){let v;if(tAn&&vG&&ac&&ac.state==='running'){tAn.getFloatTimeDomainData(tBuf);let q=0;for(let k=0;k<tBuf.length;k++)q+=tBuf[k]*tBuf[k];v=Math.min(1,Math.sqrt(q/tBuf.length)*7)}else v=.5+.5*Math.sin(now/90)*Math.sin(now/37);tEl.style.setProperty('--mo',(.15+v*.85).toFixed(2))}
+  tRaf=requestAnimationFrame(loop)};tRaf=requestAnimationFrame(loop)}
 const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 function lesson(k){const I=INFO[k];if(!I)return runLesson(k);hush();$('iA').innerHTML=ani(L[k].a,'happy');$('iT').textContent=L[k].t;$('iG').textContent=I[1];$('iS').textContent=I[2];$('intro').hidden=false;
  st.dh=(st.dh||0)+1;save();const sp=(k===0?nm(I[1],1):nE('Weiter geht es')+' '+I[0]+' '+I[1])+' '+I[2]+(st.dh<=4?' '+VX[8]+' '+VX[9]+' '+VX[10]:'');say(sp);$('iGo').onclick=()=>{$('intro').hidden=true;hush();runLesson(k)}}
