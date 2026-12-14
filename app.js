@@ -69,7 +69,7 @@ const $=id=>document.getElementById(id);
 const INK='#1d2b4f';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 /* Versionsnummer: bei jeder Veröffentlichung um eins erhöhen */
-const VER=39;
+const VER=40;
 /* ---------- speicher ---------- */
 const DEF={stars:{},day:{},stk:[],tuned:[],set:{tol:10,start:'home',sens:2,speed:0,who:'eltern',perDay:1,lefty:false,voice:true,unlock:false}};
 const mkP=p=>{p=Object.assign(JSON.parse(JSON.stringify(DEF)),p||{});p.set=Object.assign({},DEF.set,p.set||{});p.day=p.day||{};if(!p.tolV2){if(p.set.tol===5)p.set.tol=10;p.tolV2=1}if(!p.id)p.id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);return p};
@@ -1224,7 +1224,7 @@ const patCount=k=>PAT[k].ts===6?['1','2','3','4','5','6']:PAT[k].ts===3?['1','+'
 const arr=c=>c==='D'?'↓':c==='U'?'↑':'·';
 
 /* ---------- Mitspiel-Band: eigene Lautstärke-Leitung, damit sie sich sofort stoppen lässt ---------- */
-function bandOff(g){if(!g)return;try{g.gain.setTargetAtTime(0,A().currentTime,.04)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},400)}
+function bandOff(g){if(!g)return;try{g.gain.setTargetAtTime(0,A().currentTime,.04)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}try{g.gt&&g.gt.disconnect()}catch(e){}g.ring=null},400)}
 function bDrum(g,kind,t,v=1){const a=A(),o2=a.createGain();o2.connect(g);
  if(kind==='k'){const o=a.createOscillator();o.frequency.setValueAtTime(115,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);o2.gain.setValueAtTime(.5*v,t);o2.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(o2);o.start(t);o.stop(t+.32);return}
  if(kind==='c'){const o=a.createOscillator();o.type='sine';o.frequency.value=v>1?1500:1100;o2.gain.setValueAtTime(.22,t);o2.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(o2);o.start(t);o.stop(t+.06);return}
@@ -1294,7 +1294,7 @@ const GTONE={ac:'Akustik',clean:'E-Gitarre clean',drive:'E-Gitarre verzerrt'};
 let dsC=null;const driveCurve=()=>{if(dsC)return dsC;const n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*7)/Math.tanh(7)}return dsC=c};
 function setGtone(g,mode){const a=A();try{if(g.gt)g.gt.disconnect()}catch(e){}const i=a.createGain();g.gt=i;g.gmode=mode;
  const bq=(type,f,gn,q)=>{const b=a.createBiquadFilter();b.type=type;b.frequency.value=f;if(gn!=null)b.gain.value=gn;if(q)b.Q.value=q;return b};
- if(mode==='drive'){const pre=a.createGain();pre.gain.value=5;const hp=bq('highpass',120),ws=a.createWaveShaper();ws.curve=driveCurve();ws.oversample='4x';const mid=bq('peaking',1100,4,.8),cab=bq('lowpass',3600,null,.9),cab2=bq('lowpass',5200),out=a.createGain();out.gain.value=.075;i.connect(hp).connect(pre).connect(ws).connect(mid).connect(cab).connect(cab2).connect(out).connect(g)}
+ if(mode==='drive'){const pre=a.createGain();pre.gain.value=5;const hp=bq('highpass',120),ws=a.createWaveShaper();ws.curve=driveCurve();ws.oversample='4x';const mid=bq('peaking',1100,4,.8),cab=bq('lowpass',3600,null,.9),cab2=bq('lowpass',5200),out=a.createGain();out.gain.value=.065;i.connect(hp).connect(pre).connect(ws).connect(mid).connect(cab).connect(cab2).connect(out).connect(g)}
  else if(mode==='clean'){const lo=bq('lowshelf',200,-5),mid=bq('peaking',2200,3,1),lp=bq('lowpass',5000),out=a.createGain();out.gain.value=1.1;const dl=a.createDelay(),dg=a.createGain();dl.delayTime.value=.018;dg.gain.value=.35;i.connect(lo).connect(mid).connect(lp).connect(out).connect(g);lp.connect(dl).connect(dg).connect(g)}
  else{const hs=bq('highshelf',4200,3),body=bq('peaking',220,2.5,1.2);i.connect(body).connect(hs).connect(g)}}
 const pan=(a,node,p)=>{if(!a.createStereoPanner)return node;const s=a.createStereoPanner();s.pan.value=p;node.connect(s);return s};
@@ -1320,10 +1320,15 @@ function iKeys(g,ms,t,d,v=.5,pad){const a=A(),e=a.createGain();e.gain.setValueAt
  ms.forEach((m,i)=>{const o=a.createOscillator(),o2=a.createOscillator(),og=a.createGain();o.type=pad?'sawtooth':'sine';o2.type='sine';o.frequency.value=mHz(m)*(pad?1.003:1);o2.frequency.value=mHz(m)*(pad?.997:2);og.gain.value=pad?.35:1;
   const g2=a.createGain();g2.gain.value=pad?.35:.18;o.connect(og).connect(f);o2.connect(g2).connect(f);[o,o2].forEach(x=>{x.start(t+i*.004);x.stop(t+d+1.2)})})}
 /* Gitarre: gezupfte Saiten (Karplus-Strong), leicht im Stereobild verteilt */
-function gNote(g,f,t,v,dur,p){const a=A(),src=a.createBufferSource(),e=a.createGain();src.buffer=ksBuf(Math.round(f*100)/100);e.gain.setValueAtTime(v,t);if(dur){e.gain.setTargetAtTime(0,t+dur,.03)}src.connect(e);pan(a,e,p).connect(g.gt||g);src.start(t);src.stop(t+(dur?dur+.25:2.4))}
+function gNote(g,f,t,v,dur,p){const a=A(),src=a.createBufferSource(),e=a.createGain();src.buffer=ksBuf(Math.round(f*100)/100);e.gain.setValueAtTime(v,t);if(dur){e.gain.setTargetAtTime(0,t+dur,.03)}src.connect(e);pan(a,e,p).connect(g.gt||g);src.start(t);src.stop(t+(dur?dur+.25:2.4));return e}
 function gStrum(g,n,t,v,kind,tr,B){const c=ACHM[n];let nt=c?c.nt.map(x=>NF(x)):null;if(!nt){const r=chRoot(n);nt=chTones(n).map(s=>mHz(52+((r-4+12)%12)+s))}
- const k=2**(tr/12),up=kind==='U',mute=kind==='m',pw=g.gmode==='drive',seq=pw?nt.slice(0,Math.min(4,nt.length)):up?[...nt].reverse().slice(0,4):nt,sp=up?.012:mute?.008:.018;
- seq.forEach((f,j)=>gNote(g,f*k,t+j*sp,v*(up?.7:1)*(mute?.9:1),mute?.07:Math.min(2.2,B*3.5),-.35+.7*j/Math.max(1,seq.length-1)));if(mute)dNoise(g,t,.025*v/.2,'bandpass',2500,.03,1)}
+ const k=2**(tr/12),up=kind==='U',mute=kind==='m',pw=g.gmode==='drive';
+ /* E-Gitarre mit Verzerrung: echter Powerchord (Grundton, Quinte, Oktave). Terzen klingen verzerrt schief. */
+ let seq;if(pw){const f0=mHz(40+((chRoot(n)-4+12)%12));seq=[f0,f0*1.4983,f0*2];if(up)seq=seq.slice(1).reverse()}else seq=up?[...nt].reverse().slice(0,4):nt;const sp=pw?(up?.01:.012):up?.012:mute?.008:.018;
+ /* neuer Anschlag dämpft die noch klingenden Saiten (wie auf der echten Gitarre), sonst verschwimmt E-Gitarre */
+ if(g.gmode&&g.gmode!=='ac'&&g.ring)g.ring.forEach(e=>{try{e.gain.setTargetAtTime(0,t-.004,.012)}catch(_){}});g.ring=[];
+ const dur=mute?.07:pw?Math.min(1.8,B*2.2):Math.min(2.2,B*3.5);
+ seq.forEach((f,j)=>{const e=gNote(g,f*k,t+j*sp,v*(up?.7:1)*(mute?.9:1),dur,-.35+.7*j/Math.max(1,seq.length-1));if(e)g.ring.push(e)});if(mute)dNoise(g,t,.025*v/.2,'bandpass',2500,.03,1)}
 function gArp(g,n,t,v,step,tr,B){const c=ACHM[n];let nt=c?c.nt.map(x=>NF(x)):null;if(!nt){const r=chRoot(n);nt=chTones(n).map(s=>mHz(52+((r-4+12)%12)+s))}
  const ord=[0,2,3,4,5,4,3,2,1,3,4,5],i=Math.min(nt.length-1,ord[step%ord.length]*(nt.length-1)/5|0);gNote(g,nt[i]*2**(tr/12),t,v*(step%ord.length===0?1.1:.85),Math.min(1.6,B*2.5),-.3+.6*i/Math.max(1,nt.length-1))}
 /* Melodie: helle, flötenartige Stimme mit sanftem Vibrato */
@@ -1444,8 +1449,8 @@ function abook(){show('abook','Songbuch');applyLook();const w=aw('abook');
 /* ---------- Ein Lied: Akkordblatt, Mitspiel-Band, Tempo-Treppe ---------- */
 function asong(id){const x=psById(id);if(!x)return abook();show('asong',x.t);applyLook();setBack(abook);const w=aw('asong'),bars=songBars(x),cs=songChords(x),ts=x.ts||4,p=apl(x.id);
  const o=st.aopt=Object.assign({style:'song',gtr:true,mic:false,stairs:true,mel:true},st.aopt||{});if(!o.v36){o.v36=1;o.style='song'}let bpm=DEMO?x.bpm:p.cur||Math.min(x.bpm,Math.max(56,(p.best||60)));let tone=p.tone||x.eg||'ac';/* ---- Mitspielen zum Original: YouTube-Video, Akkorde laufen im Takt mit (Takt per Antippen) ---- */
- let yp=null,yraf=0,yloop=false,yrate=1,ytap=[];const ytS=()=>p.yt||(x.yt?(p.yt={id:x.yt,t0:null,bpm:x.bpm,auto:1}):null);
- const ytStop=()=>{cancelAnimationFrame(yraf);yraf=0;try{if(yp&&yp.destroy)yp.destroy()}catch(e){}yp=null};
+ let yp=null,yraf=0,yloop=false,yrate=1,ytap=[],yh=null,yhMsg='';const ytS=()=>p.yt||(x.yt?(p.yt={id:x.yt,t0:null,bpm:x.bpm,auto:1}):null);
+ const ytStop=()=>{cancelAnimationFrame(yraf);yraf=0;if(yh){clearInterval(yh.iv);yh.on=false;yh.fr=[]}try{if(yp&&yp.destroy)yp.destroy()}catch(e){}yp=null};
  const ytSec=()=>{const y=ytS();const sec=[];bars.forEach((b,i)=>{if(b.part||i===0)sec.push(i)});return sec};
  const ytDraw=()=>{const c=$('asYtC');if(!c)return;ytStop();const y=ytS();
   if(!y||!y.id){c.innerHTML=`<h3 class="a-h3" style="margin:0 0 6px">Zum Original mitspielen</h3><p class="a-sub">Füge den Link zu einem YouTube-Video des Lieds ein. Dann laufen die Akkorde im Takt mit, auf Wunsch langsamer und in einer Schleife.</p><input class="a-in" id="ytIn" inputmode="url" placeholder="YouTube-Link einfügen" aria-label="YouTube-Link"><div class="a-row" style="margin-top:0"><button class="a-btn" id="ytOk">Video laden</button><a class="a-btn g" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.t+' '+(x.by||''))}" target="_blank" rel="noopener">Auf YouTube suchen</a></div>`;
@@ -1456,14 +1461,48 @@ function asong(id){const x=psById(id);if(!x)return abook();show('asong',x.t);app
   $('ytX').onclick=()=>{ytStop();p.yt={id:null};save();ytDraw()};
   w.querySelectorAll('[data-yr]').forEach(b=>b.onclick=()=>{yrate=+b.dataset.yr;try{yp.setPlaybackRate(yrate)}catch(e){}w.querySelectorAll('[data-yr]').forEach(e=>e.classList.toggle('on',e===b))});
   $('ytLoop').onchange=e=>{yloop=e.target.checked};
-  ytSyncUI();ytApi().then(()=>{if(!$('asYt'))return;yp=new YT.Player('asYt',{videoId:y.id,playerVars:{playsinline:1,rel:0,modestbranding:1},events:{onStateChange:ev=>{if(ev.data===1){stop(true);if(!yraf)ytTick()}},onError:()=>{const v=w.querySelector('.a-ytv');if(v)v.outerHTML=`<p class="a-sub">Dieses Video lässt sich hier nicht abspielen. Wähle mit „Anderes Video“ einen anderen Link, zum Beispiel aus der <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.t+' '+(x.by||''))}" target="_blank" rel="noopener">YouTube-Suche</a>.</p>`}}})}).catch(()=>{$('asYt').outerHTML='<p class="a-sub">YouTube lässt sich gerade nicht laden. Ohne Internet geht dieser Teil nicht.</p>'})};
- const ytSyncUI=()=>{const e=$('ytSync');if(!e)return;const y=ytS();e.innerHTML=y.t0==null?`<p class="a-sub"><b>Takt einstellen:</b> Starte das Video und tippe genau dann auf „Erster Akkord“, wenn der erste Akkord erklingt. Das Tempo (${Math.round(y.bpm)} BPM) ist schon hinterlegt. Passt es nicht, tippe stattdessen vier Mal im Takt.</p><div class="a-row"><button class="a-btn" id="yt1">Erster Akkord</button><button class="a-btn g" id="ytTap">Vier Mal im Takt tippen</button></div>`
-  :`<p class="a-sub">Takt gesetzt: ${Math.round(y.bpm*10)/10} BPM, erster Akkord bei ${y.t0.toFixed(1)} s.</p><div class="a-row"><button class="a-btn g sm2" data-nd="-.05">Akkorde früher</button><button class="a-btn g sm2" data-nd=".05">Akkorde später</button><button class="a-btn g sm2" data-nb="-1">Tempo −1</button><button class="a-btn g sm2" data-nb="1">Tempo +1</button><button class="a-btn g sm2" id="ytRe">Neu tippen</button></div>`;
-  if($('yt1'))$('yt1').onclick=()=>{let vt;try{vt=yp.getCurrentTime();if(yp.getPlayerState()!==1){toast('Starte zuerst das Video.');return}}catch(er){return}p.yt.t0=vt;save();ytSyncUI();toast('Takt gesetzt')};
+  ytSyncUI();ytApi().then(()=>{if(!$('asYt'))return;yp=new YT.Player('asYt',{videoId:y.id,playerVars:{playsinline:1,rel:0,modestbranding:1},events:{onStateChange:ev=>{if(ev.data===1){stop(true);if(!yraf)ytTick();if(o.ytMic!==false)yhStart()}},onError:()=>{const v=w.querySelector('.a-ytv');if(v)v.outerHTML=`<p class="a-sub">Dieses Video lässt sich hier nicht abspielen. Wähle mit „Anderes Video“ einen anderen Link, zum Beispiel aus der <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.t+' '+(x.by||''))}" target="_blank" rel="noopener">YouTube-Suche</a>.</p>`}}})}).catch(()=>{const e=$('asYt');if(e)e.outerHTML='<p class="a-sub">YouTube lässt sich gerade nicht laden. Ohne Internet geht dieser Teil nicht.</p>'})};
+ const ytSyncUI=()=>{const e=$('ytSync');if(!e)return;const y=ytS();const au=`<div class="a-ytau"><label class="a-tgl"><input type="checkbox" id="ytAu" ${o.ytMic!==false?'checked':''}> Automatisch mithören</label><span class="a-sub" id="ytAuS">${yhMsg}</span></div>`;
+  e.innerHTML=(y.t0==null?`<p class="a-sub"><b>Takt finden:</b> Starte einfach das Video. Mit „Automatisch mithören“ hört die App über das Mikrofon mit, erkennt die Akkorde im Video und stellt den Takt selbst ein, auch wenn du mitten im Lied startest. Mit Kopfhörern geht das nicht, dann tippe auf „Erster Akkord“, sobald er erklingt.</p>${au}<div class="a-row"><button class="a-btn g" id="yt1">Erster Akkord</button><button class="a-btn g" id="ytTap">Vier Mal im Takt tippen</button></div>`
+  :`<p class="a-sub">Takt ${y.au?'erkannt':'gesetzt'}: ${Math.round(y.bpm*10)/10} BPM, erster Akkord bei ${y.t0.toFixed(1)} s.${o.ytMic!==false?' Die App hört weiter mit und gleicht kleine Abweichungen selbst aus.':''}</p>${au}<div class="a-row"><button class="a-btn g sm2" data-nd="-.05">Akkorde früher</button><button class="a-btn g sm2" data-nd=".05">Akkorde später</button><button class="a-btn g sm2" data-nb="-1">Tempo −1</button><button class="a-btn g sm2" data-nb="1">Tempo +1</button><button class="a-btn g sm2" id="ytRe">Neu einstellen</button></div>`);
+  $('ytAu').onchange=ev=>{o.ytMic=ev.target.checked;save();if(o.ytMic){let pl=false;try{pl=yp&&yp.getPlayerState()===1}catch(er){}if(pl)yhStart()}else yhStop()};
+  if($('yt1'))$('yt1').onclick=()=>{let vt;try{vt=yp.getCurrentTime();if(yp.getPlayerState()!==1){toast('Starte zuerst das Video.');return}}catch(er){return}p.yt.t0=vt;p.yt.au=0;save();ytSyncUI();toast('Takt gesetzt')};
   if($('ytTap'))$('ytTap').onclick=()=>{let vt;try{vt=yp.getCurrentTime()}catch(er){return}if(!yp||yp.getPlayerState()!==1){toast('Starte zuerst das Video.');return}ytap.push(vt);if(ytap.length>1&&vt-ytap[ytap.length-2]>3)ytap=[vt];$('ytTap').textContent=`Im Takt tippen (${ytap.length}/4)`;
    if(ytap.length>=4){const d=[];for(let i=1;i<ytap.length;i++)d.push(ytap[i]-ytap[i-1]);const iv=d.sort((a,b)=>a-b)[d.length>>1];let bpm=60/iv;if(Math.abs(bpm-x.bpm)/x.bpm<.12)bpm=x.bpm;else if(Math.abs(bpm*2-x.bpm)/x.bpm<.12)bpm=x.bpm;
-    p.yt.bpm=bpm;p.yt.t0=ytap[0];ytap=[];save();ytSyncUI();toast('Takt gesetzt')}};
-  w.querySelectorAll('[data-nd]').forEach(b=>b.onclick=()=>{p.yt.t0=Math.max(0,p.yt.t0+ +b.dataset.nd);save();ytSyncUI()});w.querySelectorAll('[data-nb]').forEach(b=>b.onclick=()=>{let vt=null;try{vt=yp.getCurrentTime()}catch(e){}const y=p.yt,ob=y.bpm,nb=ob+ +b.dataset.nb;if(vt!=null&&vt>y.t0){const beats=(vt-y.t0)*ob/60;y.t0=vt-beats*60/nb}y.bpm=nb;save();ytSyncUI()});if($('ytRe'))$('ytRe').onclick=()=>{p.yt.t0=null;save();ytSyncUI()}};
+    p.yt.bpm=bpm;p.yt.t0=ytap[0];p.yt.au=0;ytap=[];save();ytSyncUI();toast('Takt gesetzt')}};
+  w.querySelectorAll('[data-nd]').forEach(b=>b.onclick=()=>{p.yt.t0=Math.max(0,p.yt.t0+ +b.dataset.nd);save();ytSyncUI()});w.querySelectorAll('[data-nb]').forEach(b=>b.onclick=()=>{let vt=null;try{vt=yp.getCurrentTime()}catch(e){}const y=p.yt,ob=y.bpm,nb=ob+ +b.dataset.nb;if(vt!=null&&vt>y.t0){const beats=(vt-y.t0)*ob/60;y.t0=vt-beats*60/nb}y.bpm=nb;save();ytSyncUI()});if($('ytRe'))$('ytRe').onclick=()=>{p.yt.t0=null;if(yh)yh.fr=[];save();ytSyncUI()}};
+ /* ---- Automatisch mithören: Das Mikrofon hört das Video, die App legt das Akkord-Raster darauf.
+   Klangbild (12 Tonklassen) je 0,1 s, verglichen mit dem erwarteten Akkord; gesucht wird der Zeitpunkt des ersten Akkords, der am besten passt. ---- */
+ const YLAT=.3;
+ const ySay=t=>{yhMsg=t;const e=$('ytAuS');if(e)e.textContent=t};
+ const yTplC={},yTpl=c=>{if(yTplC[c])return yTplC[c];const r=chRoot(c),v=new Float32Array(12);chTones(c).forEach((t,i)=>{v[(r+t)%12]+=i===0?1.3:i>2?.6:1});let m=0;for(const q of v)m+=q;m/=12;let n=0;for(let i=0;i<12;i++){v[i]-=m;n+=v[i]*v[i]}n=Math.sqrt(n)||1;for(let i=0;i<12;i++)v[i]/=n;return yTplC[c]=v};
+ const yChAt=pos=>{const L=bars.length*ts;const pr=((pos%L)+L)%L,bi=Math.floor(pr/ts),bar=bars[bi];if(!bar)return null;const per=ts/bar.c.length;return bar.c[Math.min(bar.c.length-1,Math.floor((pr-bi*ts)/per))]};
+ const yChroma=()=>{mic.snap();const v=new Float32Array(12);let e=0;for(let m=40;m<=84;m++){const q=mic.peak(mHz(m));v[m%12]+=Math.sqrt(q);e+=q}const so=[...v].sort((p,q)=>q-p),tot=so.reduce((p,q)=>p+q,0)||1,hm=(so[0]+so[1]+so[2])/tot;let mu=0;for(const q of v)mu+=q;mu/=12;let n=0;for(let i=0;i<12;i++){v[i]-=mu;n+=v[i]*v[i]}n=Math.sqrt(n)||1;for(let i=0;i<12;i++)v[i]/=n;return [v,e,hm]};
+ /* Güte eines Startzeitpunkts t0: mittlere Übereinstimmung der gehörten Klangbilder mit den Akkorden, die dann gerade dran wären */
+ const yScore=(fr,t0,bpm)=>{const k=bpm/60;let s=0,n=0;for(const f of fr){const pos=(f.t-t0)*k;if(pos<0){n++;continue}const c=yChAt(pos);if(!c)continue;const T=yTpl(c),v=f.c;let d=0;for(let i=0;i<12;i++)d+=v[i]*T[i];s+=d;n++}return n?s/n:0};
+ const yBest=(fr,lo,hi,step,bpm,pref)=>{let best=-9,bt=lo;const sc=[];for(let t0=lo;t0<=hi;t0+=step){const q=yScore(fr,t0,bpm);sc.push([t0,q]);if(q>best){best=q;bt=t0}}
+  /* Wiederholungen klingen gleich gut: dann den Zeitpunkt nehmen, der am nächsten am erwarteten liegt */
+  if(pref!=null){let bd=1e9;sc.forEach(([t,q])=>{if(q>=best-.012&&Math.abs(t-pref)<bd){bd=Math.abs(t-pref);bt=t}})}return [bt,best]};
+ const yhStop=()=>{if(yh){clearInterval(yh.iv);yh.on=false}ySay(o.ytMic===false?'':'Bereit, sobald das Video läuft.')};
+ const yhStart=async()=>{if(DEMO||o.ytMic===false)return;if(yh&&yh.on)return;if(!(await mic.start())){ySay('Kein Mikrofon verfügbar. Tippe stattdessen auf „Erster Akkord“.');return}if(scr!=='asong')return;
+  yh=yh||{fr:[],last:0,quiet:0};yh.on=true;ySay(p.yt&&p.yt.t0!=null?'Ich höre mit und halte den Takt.':'Ich höre zu und suche den Takt …');let tick=0;
+  yh.iv=setInterval(()=>{if(!$('asYt')){clearInterval(yh.iv);yh.on=false;return}const y=ytS();let vt;try{if(yp.getPlayerState()!==1)return;vt=yp.getCurrentTime()}catch(er){return}
+   const [c,e,hm]=yChroma(),rt=yrate||1,ft=vt-YLAT*rt;if(yh.lastVt!=null&&(vt<yh.lastVt-.5||vt>yh.lastVt+3))yh.fr=yh.fr.filter(f=>Math.abs(f.t-vt)<1);yh.lastVt=vt;
+   const loud=e>.02&&hm>.33;if(loud){yh.fr.push({t:ft,c});yh.quiet=0}else yh.quiet++;while(yh.fr.length&&yh.fr[0].t<ft-24)yh.fr.shift();if(yh.fr.length>260)yh.fr.shift();
+   if(yh.quiet===40)ySay('Ich höre das Video nicht. Lautsprecher etwas lauter stellen, mit Kopfhörern geht es nicht.');
+   if(++tick%(y.t0==null?10:30))return;const fr=yh.fr;if(fr.length<40)return;const Bv=60/y.bpm,L=bars.length*ts*Bv,tA=fr[0].t,tB=fr[fr.length-1].t;
+   if(y.t0==null){/* erster Fund: über eine ganze Liedlänge suchen, grob, dann fein */
+    const [g1,q1]=yBest(fr,tA-L,tB-2*Bv,.1,y.bpm,tA);const [g2,q2]=yBest(fr,g1-.12,g1+.12,.02,y.bpm,null);
+    let alt=-9;[2,ts,2*ts,4*ts].forEach(k=>{alt=Math.max(alt,yScore(fr,g2+k*Bv,y.bpm),yScore(fr,g2-k*Bv,y.bpm))});
+    const same=yh.cand!=null&&Math.abs(((g2-yh.cand)%L+L+L/2)%L-L/2)<.15;yh.cand=g2;
+    if(q2>.22&&(q2-alt>.05||same&&q2-alt>.02)){let t0=g2;while(t0-L>=0)t0-=L;/* klingt ein früherer Durchgang gleich, den frühesten nehmen (dann passt es auch beim Zurückspulen) */for(let k=1;t0-k*ts*Bv>=-.05;k++){const c=t0-k*ts*Bv;if(yScore(fr,c,y.bpm)>=q2-.01){t0=c;k=0}}y.t0=Math.max(0,+t0.toFixed(2));y.au=1;save();ytSyncUI();ySay('Takt erkannt. Ich höre weiter mit.');toast('Takt automatisch erkannt')}
+    else ySay('Ich höre zu und suche den Takt …')}
+   else{/* nachführen: nur die letzten Sekunden, kleine Schritte; liegt es ganz daneben (verpasst, gesprungen), neu suchen */
+    const rec=fr.filter(f=>f.t>tB-10);if(rec.length<50)return;const cur=yScore(rec,y.t0,y.bpm);
+    const [n1,q1]=yBest(rec,y.t0-Bv*.6,y.t0+Bv*.6,.02,y.bpm,y.t0),[g1,qg]=yBest(rec,y.t0-ts*Bv*2,y.t0+ts*Bv*2,.05,y.bpm,y.t0);
+    if(qg>.25&&qg>q1+.05&&Math.abs(g1-y.t0)>Bv*.5){const [g2]=yBest(rec,g1-.06,g1+.06,.02,y.bpm,null);y.t0=Math.max(0,+g2.toFixed(3));save();ytSyncUI();ySay('Takt neu gefunden.')}
+    else if(q1>cur+.015&&Math.abs(n1-y.t0)>.03){y.t0=+(y.t0+(n1-y.t0)*.7).toFixed(3);save();ytSyncUI()}}
+  },100)};
  let ylast='';const ytTick=()=>{yraf=requestAnimationFrame(ytTick);const y=ytS();if(!yp||!y||y.t0==null||!yp.getCurrentTime)return;let vt;try{vt=yp.getCurrentTime();if(yp.getPlayerState()!==1)return}catch(e){return}
   const Bv=60/y.bpm,pos=(vt-y.t0)/Bv,L=bars.length*ts;if(pos<0)return;const rep=Math.floor(pos/L),pr=pos-rep*L,bi=Math.floor(pr/ts),bar=bars[bi];if(!bar)return;
   if(yloop){const sec=ytSec();let s0=0;sec.forEach(i=>{if(i<=bi)s0=i});const nx=sec.find(i=>i>s0),s1=nx==null?bars.length:nx;if(!y.lp||y.lp[0]!==s0){y.lp=[s0,s1,rep]}const end=y.t0+(y.lp[2]*L+y.lp[1]*ts)*Bv;if(vt>=end-.03){try{yp.seekTo(y.t0+(y.lp[2]*L+y.lp[0]*ts)*Bv,true)}catch(e){}}}else y.lp=null;
@@ -1492,7 +1531,7 @@ function asong(id){const x=psById(id);if(!x)return abook();show('asong',x.t);app
   $('asG').onchange=e=>{o.gtr=e.target.checked;save()};if($('asMel'))$('asMel').onchange=e=>{o.mel=e.target.checked;save()};$('asHear').onclick=()=>{A();if(run){const pv=run.pv;stop(true);if(pv)return}start(true)};$('asMic').onchange=e=>{o.mic=e.target.checked;save()};$('asStair').onchange=e=>{o.stairs=e.target.checked;save()};
   $('asWish').onclick=()=>{st.wish=st.wish===x.id?null:x.id;save();draw()};if($('asEdit'))$('asEdit').onclick=()=>aedit(myPS().findIndex(y=>y.id===x.id));
   $('asGo').onclick=()=>{A();run?stop(true):start()}};
- const stop=(manual)=>{if(!run)return;const r=run;run=null;cancelAnimationFrame(r.raf);r.tm.forEach(clearTimeout);bandOff(r.g);if(r.sub)mic.subs.delete(r.sub);const b=$('asGo');if(b)b.innerHTML=ic('play')+'Mitspielen';const h=$('asHear');if(h)h.innerHTML=ic('play')+'Anhören';w.querySelectorAll('.a-bar.on').forEach(e=>e.classList.remove('on'));if(manual||r.pv)return;after(r)};
+ const stop=(manual)=>{if(!run)return;const r=run;run=null;cancelAnimationFrame(r.raf);r.tm.forEach(clearTimeout);clearInterval(r.iv);bandOff(r.g);if(r.sub)mic.subs.delete(r.sub);const b=$('asGo');if(b)b.innerHTML=ic('play')+'Mitspielen';const h=$('asHear');if(h)h.innerHTML=ic('play')+'Anhören';w.querySelectorAll('.a-bar.on').forEach(e=>e.classList.remove('on'));if(manual||r.pv)return;after(r)};
  const after=r=>{p.plays=(p.plays||0)+1;p.last=today();save();const clean=r.mic?r.ok.filter(Boolean).length:null,tot=bars.length,good=clean==null?null:clean/tot>=.75;
   const box=$('asAfter');box.innerHTML=`<div class="a-after"><b>Runde bei ${r.bpm} BPM geschafft.</b>${clean!=null?`<p class="a-sub">Das Mikrofon hat in ${clean} von ${tot} Takten den richtigen Griff gehört${good?'. Das war sauber.':'. Ab drei Vierteln zählt die Runde als sauber.'}</p>`:`<p class="a-sub">Hat jeder Akkord geklungen und kam der Wechsel rechtzeitig?</p>`}
    <div class="a-row">${o.stairs?`<button class="a-btn" id="aaUp">Sauber: ${Math.min(200,r.bpm+5)} BPM</button>`:''}<button class="a-btn g" id="aaAgain">Nochmal gleich</button><button class="a-btn g" id="aaDown">Langsamer</button></div></div>`;
@@ -1505,10 +1544,14 @@ function asong(id){const x=psById(id);if(!x)return abook();show('asong',x.t);app
   const tb=pv?x.bpm:bpm,a=A(),B=60/tb,g=bandOut();setGtone(g,tone);const t0=a.currentTime+.25,s0=t0+ts*B,r={g,bpm:tb,tm:[],raf:0,mic:useMic,ok:bars.map(()=>false),s0,B,pv};run=r;$(pv?'asHear':'asGo').innerHTML=ic('stop')+'Stopp';
   for(let b=0;b<ts;b++)bDrum(g,'c',t0+b*B,b===0?2:1);
   const slot=patSlot(pat,B),ps=PAT[pat].s;
-  if(pv||o.style==='song'){bars.forEach((bar,i)=>grvBar(g,gk,bar,s0+i*ts*B,B,ts,{tr,mic:useMic,gtr:pv||(o.gtr&&!useMic),crash:i>0&&!!bar.part&&/^Refrain/.test(bar.part)}));
-   if(mel&&(pv||o.mel))mel.forEach(n=>iLead(g,n.m+tr,s0+n.at*B,n.d*B*.96,.9))}
-  else bars.forEach((bar,i)=>{const tb=s0+i*ts*B,per=ts/bar.c.length;bar.c.forEach((c,j)=>{bandSeg(g,o.style,c,tb+j*per*B,j*per,per,B,ts,useMic)});
-   if(o.gtr&&!useMic)[...ps].forEach((ch,k)=>{if(ch==='-')return;const tt=tb+k*slot;if(tt>=tb+ts*B-1e-3)return;const cc=bar.c[Math.min(bar.c.length-1,Math.floor((k*slot/B)/per))];bStrum(g,cc,tt,ch==='U'?.18:.24,ch==='U')})});
+  /* Takt für Takt kurz vorher einplanen (statt das ganze Lied auf einmal): Stopp ist sofort still, Neustart belastet das Gerät nicht doppelt */
+  const songSty=pv||o.style==='song',melOn=mel&&(pv||o.mel);
+  const schedBar=i=>{const bar=bars[i],tb=s0+i*ts*B;
+   if(songSty){grvBar(g,gk,bar,tb,B,ts,{tr,mic:useMic,gtr:pv||(o.gtr&&!useMic),crash:i>0&&!!bar.part&&/^Refrain/.test(bar.part)});
+    if(melOn)mel.forEach(n=>{if(n.at>=i*ts&&n.at<(i+1)*ts)iLead(g,n.m+tr,s0+n.at*B,n.d*B*.96,.9)})}
+   else{const per=ts/bar.c.length;bar.c.forEach((c,j)=>{bandSeg(g,o.style,c,tb+j*per*B,j*per,per,B,ts,useMic)});
+    if(o.gtr&&!useMic)[...ps].forEach((ch,k)=>{if(ch==='-')return;const tt=tb+k*slot;if(tt>=tb+ts*B-1e-3)return;const cc=bar.c[Math.min(bar.c.length-1,Math.floor((k*slot/B)/per))];bStrum(g,cc,tt,ch==='U'?.18:.24,ch==='U')})}};
+  let nextBar=0;const pump=()=>{if(run!==r)return;const ahead=A().currentTime+Math.max(1.6,ts*B*.6);while(nextBar<bars.length&&s0+nextBar*ts*B<ahead)schedBar(nextBar++)};pump();r.iv=setInterval(pump,200);
   const endT=s0+bars.length*ts*B;
   if(useMic){const CSx={};cs.forEach(c=>{if(ACHM[c])CSx[c]={nt:ACHM[c].nt}});r.sub=e=>{if(e.type!=='onset'||!run)return;const bi=Math.floor((e.t-s0)/(ts*B));if(bi<0||bi>=bars.length)return;r.tm.push(setTimeout(()=>{if(!run)return;const h=chordHeard(CSx),mx=Math.max(...Object.values(h));const bar=bars[bi];if(bar.c.some(c=>h[c]!=null&&h[c]>=mx*.92))r.ok[bi]=true},150))};mic.subs.add(r.sub)}
   let lastB=-1,lastBt=-1;const loop=()=>{if(run!==r)return;r.raf=requestAnimationFrame(loop);const now=a.currentTime,pos=(now-s0)/B;if(now>=endT+.1){stop(false);return}

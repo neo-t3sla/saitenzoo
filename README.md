@@ -42,3 +42,6 @@ Eigenes, ruhiges Erscheinungsbild ohne Tiere, hell und dunkel. Die Startseite ze
 - **Griff-Bibliothek** mit leichten Varianten, Septakkorden und Barré in vier Stufen.
 - **Rhythmus-Werkstatt**, **Akkordwechsel pro Minute**, **Theorie in Häppchen**, **Fingerpicking-Kurs** (6 Lektionen), **Familien-Jam**.
 - **Fortschritt:** Kennzahlen, 17 Meilensteine, Aufnahmen für Vorher und Nachher (bleiben im Browser, teilbar als Audiodatei).
+
+## Automatisch mithören (Version 40)
+Beim Mitspielen zum YouTube-Video hört die App über das Mikrofon mit. Sie berechnet alle 0,1 s ein Klangbild aus 12 Tonklassen und sucht den Zeitpunkt des ersten Akkords, bei dem die erwarteten Akkorde am besten passen. Danach führt sie den Takt laufend nach: kleine Abweichungen werden sanft ausgeglichen, liegt das Raster einen Takt daneben, wird neu gesucht. Mit Kopfhörern hört das Mikrofon nichts; dann bleiben „Erster Akkord“ und „Vier Mal im Takt tippen“.
