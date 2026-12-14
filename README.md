@@ -20,3 +20,12 @@ Im Kern eine einzige Datei (`index.html`) plus `sw.js` für den Offline-Betrieb,
 ## Stimme
 
 Die Ansagen stammen aus `voice.mp3`: vorab erzeugt mit [Piper](https://github.com/rhasspy/piper) und dem Modell `de_DE-thorsten-high`, das auf den Aufnahmen von [Thorsten-Voice](https://github.com/thorstenMueller/Thorsten-Voice) (CC0) beruht. Die Satzpositionen stehen in `index.html` (`VIX`). Fehlt ein Satz, nutzt die App die Gerätestimme. Neue Sätze werden mit `--length-scale 1.1` erzeugt, um den Faktor 0,88 leiser gestellt, mit 0,35 s Pause hintereinander gelegt, als MP3 (48 kbit/s, 22 050 Hz, mono) hinten an `voice.mp3` angehängt und mit ihrer Position in `VIX` eingetragen; der Kopf der Datei (Info-Rahmen) bekommt dabei die neue Länge.
+
+## Erwachsenen-Modus (ab 11 Jahren)
+
+Eigenes, ruhiges Erscheinungsbild ohne Tiere, hell und dunkel. Die Startseite zeigt einen Übungsplan (5, 10 oder 20 Minuten mit Aufwärmen, Neuem, Wiederholen und Lied), das Wochenziel (Tage pro Woche statt Serie) und das Wunschlied mit den fehlenden Griffen.
+
+- **Songbuch:** 30 bekannte und aktuelle Lieder nur mit Titel und Akkorden (keine Liedtexte), eigene Akkordfolgen, Mitspiel-Band (Pop, Folk, Blues, Klick), Anschlagmuster, Tempo-Treppe und auf Wunsch Prüfung über das Mikrofon.
+- **Griff-Bibliothek** mit leichten Varianten, Septakkorden und Barré in vier Stufen.
+- **Rhythmus-Werkstatt**, **Akkordwechsel pro Minute**, **Theorie in Häppchen**, **Fingerpicking-Kurs** (6 Lektionen), **Familien-Jam**.
+- **Fortschritt:** Kennzahlen, 17 Meilensteine, Aufnahmen für Vorher und Nachher (bleiben im Browser, teilbar als Audiodatei).
