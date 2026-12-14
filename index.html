@@ -902,6 +902,8 @@ html.adult #s-ahome .a-wrap{padding-top:10px}
 .a-stage .a-part{color:var(--ssoft)}
 .a-stage .a-bar{background:var(--sink);color:var(--stxt);border-left:0;border-radius:12px;font-family:var(--serif);font-weight:600;font-size:19px}
 .a-stage .a-bar.on{background:var(--a1);color:#fff;box-shadow:0 8px 20px -10px var(--a1)}
+.a-yth .a-btn{white-space:nowrap}.a-yth{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.a-ytv{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}.a-ytv iframe,.a-ytv>div{position:absolute;inset:0;width:100%;height:100%;border:0}.a-ytsync{margin-top:10px}.a-tgl{display:flex;gap:8px;align-items:center;font-size:15px}.a-tgl input{width:20px;height:20px;accent-color:var(--a1)}
+.a-pat span.on{background:var(--a1);color:#fff}.a-pat span.on small{color:#fff}
 .a-ctlc .a-tempo button{border-radius:50%;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
 .a-ch{border-radius:18px;background:var(--card);box-shadow:var(--sh-s)}
 .a-kpi b{font-family:var(--serif);font-weight:600;font-size:30px}.a-num{font-family:var(--serif);font-weight:600}
@@ -1172,7 +1174,7 @@ const $=id=>document.getElementById(id);
 const INK='#1d2b4f';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 /* Versionsnummer: bei jeder Veröffentlichung um eins erhöhen */
-const VER=37;
+const VER=38;
 /* ---------- speicher ---------- */
 const DEF={stars:{},day:{},stk:[],tuned:[],set:{tol:10,start:'home',sens:2,speed:0,who:'eltern',perDay:1,lefty:false,voice:true,unlock:false}};
 const mkP=p=>{p=Object.assign(JSON.parse(JSON.stringify(DEF)),p||{});p.set=Object.assign({},DEF.set,p.set||{});p.day=p.day||{};if(!p.tolV2){if(p.set.tol===5)p.set.tol=10;p.tolV2=1}if(!p.id)p.id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);return p};
@@ -2450,6 +2452,8 @@ function greet(){const h=new Date().getHours();return h<11?'Guten Morgen':h<18?'
 function coverHue(x){let h=0;const k=String(x.id||x.t);for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;return [h%360,(h>>9)%360]}
 function cover(x,cls=''){const [h1,h2]=coverHue(x),ini=String(x.t||'?').replace(/[^A-Za-zÄÖÜäöü0-9 ]/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
  return `<span class="a-cover ${cls}" style="--h1:${h1};--h2:${(h1+40+h2%80)%360}" aria-hidden="true"><i>${esc(ini)}</i></span>`}
+function ytId(u){u=String(u||'').trim();let m=/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/.exec(u);if(m)return m[1];return /^[A-Za-z0-9_-]{11}$/.test(u)?u:null}
+let ytP=null;function ytApi(){if(window.YT&&YT.Player)return Promise.resolve();if(ytP)return ytP;ytP=new Promise((res,rej)=>{const pr=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{if(pr)pr();res()};const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytP=null;rej()};document.head.appendChild(sc);setTimeout(()=>{if(!(window.YT&&YT.Player)){ytP=null;rej()}},12000)});return ytP}
 const deDate=()=>new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
 function ahome(){show('ahome',(st.name||'').trim()||'Saitenzoo');applyLook();const n=(st.name||'').trim(),W=weekStat(),w=aw('ahome'),wid=st.wish&&psById(st.wish);
  const PLM=st.set.plan||10,steps=planSteps(PLM);
@@ -2525,12 +2529,39 @@ function abook(){show('abook','Songbuch');applyLook();const w=aw('abook');
 
 /* ---------- Ein Lied: Akkordblatt, Mitspiel-Band, Tempo-Treppe ---------- */
 function asong(id){const x=psById(id);if(!x)return abook();show('asong',x.t);applyLook();setBack(abook);const w=aw('asong'),bars=songBars(x),cs=songChords(x),ts=x.ts||4,p=apl(x.id);
- const o=st.aopt=Object.assign({style:'song',gtr:true,mic:false,stairs:true,mel:true},st.aopt||{});if(!o.v36){o.v36=1;o.style='song'}let bpm=DEMO?x.bpm:p.cur||Math.min(x.bpm,Math.max(56,(p.best||60)));let tone=p.tone||x.eg||'ac';const strumCh2=()=>{if(run)return;const g=bandOut();setGtone(g,tone);const t=A().currentTime+.05;gStrum(g,bars[0].c[0],t,.34,'D',x.cap||0,.6);gStrum(g,bars[0].c[0],t+.45,.27,'U',x.cap||0,.6);setTimeout(()=>bandOff(g),2600)};const gk=grvOf(x),tr=x.cap||0,mel=x.mel?melParse(x.mel):null,meter=x.tri?'12/8':ts===6?'6/8':ts===3?'3/4':'4/4';let pat=x.pat&&patTs(x.pat)===ts?x.pat:ts===3?'waltz':'folk';
+ const o=st.aopt=Object.assign({style:'song',gtr:true,mic:false,stairs:true,mel:true},st.aopt||{});if(!o.v36){o.v36=1;o.style='song'}let bpm=DEMO?x.bpm:p.cur||Math.min(x.bpm,Math.max(56,(p.best||60)));let tone=p.tone||x.eg||'ac';/* ---- Mitspielen zum Original: YouTube-Video, Akkorde laufen im Takt mit (Takt per Antippen) ---- */
+ let yp=null,yraf=0,yloop=false,yrate=1,ytap=[];const ytS=()=>p.yt||null;
+ const ytStop=()=>{cancelAnimationFrame(yraf);yraf=0;try{if(yp&&yp.destroy)yp.destroy()}catch(e){}yp=null};
+ const ytSec=()=>{const y=ytS();const sec=[];bars.forEach((b,i)=>{if(b.part||i===0)sec.push(i)});return sec};
+ const ytDraw=()=>{const c=$('asYtC');if(!c)return;ytStop();const y=ytS();
+  if(!y||!y.id){c.innerHTML=`<h3 class="a-h3" style="margin:0 0 6px">Zum Original mitspielen</h3><p class="a-sub">Füge den Link zu einem YouTube-Video des Lieds ein. Dann laufen die Akkorde im Takt mit, auf Wunsch langsamer und in einer Schleife.</p><input class="a-in" id="ytIn" inputmode="url" placeholder="YouTube-Link einfügen" aria-label="YouTube-Link"><div class="a-row" style="margin-top:0"><button class="a-btn" id="ytOk">Video laden</button><a class="a-btn g" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.t+' '+(x.by||''))}" target="_blank" rel="noopener">Auf YouTube suchen</a></div>`;
+   $('ytOk').onclick=()=>{const id=ytId($('ytIn').value);if(!id){toast('Das sieht nicht nach einem YouTube-Link aus.');return}p.yt={id,t0:null,bpm:x.bpm};save();ytDraw()};return}
+  c.innerHTML=`<div class="a-yth"><h3 class="a-h3" style="margin:0">Zum Original mitspielen</h3><button class="a-btn g sm2" id="ytX">Anderes Video</button></div><div class="a-ytv"><div id="asYt"></div></div>
+   <div class="a-ytsync" id="ytSync"></div>
+   <div class="a-row"><div class="a-seg sm" role="group" aria-label="Abspieltempo">${[.5,.75,1].map(r=>`<button data-yr="${r}" class="${yrate===r?'on':''}">${String(r).replace('.',',')}×</button>`).join('')}</div><label class="a-tgl"><input type="checkbox" id="ytLoop" ${yloop?'checked':''}> Liedteil in Schleife</label></div>`;
+  $('ytX').onclick=()=>{ytStop();p.yt=null;save();ytDraw()};
+  w.querySelectorAll('[data-yr]').forEach(b=>b.onclick=()=>{yrate=+b.dataset.yr;try{yp.setPlaybackRate(yrate)}catch(e){}w.querySelectorAll('[data-yr]').forEach(e=>e.classList.toggle('on',e===b))});
+  $('ytLoop').onchange=e=>{yloop=e.target.checked};
+  ytSyncUI();ytApi().then(()=>{if(!$('asYt'))return;yp=new YT.Player('asYt',{videoId:y.id,playerVars:{playsinline:1,rel:0,modestbranding:1},events:{onStateChange:ev=>{if(ev.data===1){stop(true);if(!yraf)ytTick()}}}})}).catch(()=>{$('asYt').outerHTML='<p class="a-sub">YouTube lässt sich gerade nicht laden. Ohne Internet geht dieser Teil nicht.</p>'})};
+ const ytSyncUI=()=>{const e=$('ytSync');if(!e)return;const y=ytS();e.innerHTML=y.t0==null?`<p class="a-sub"><b>Takt einstellen:</b> Starte das Video und tippe ab dem ersten Akkord vier Mal im Takt auf den Knopf.</p><button class="a-btn big1" id="ytTap">Im Takt tippen</button>`
+  :`<p class="a-sub">Takt gesetzt: ${Math.round(y.bpm)} BPM, Start bei ${y.t0.toFixed(1)} s.</p><div class="a-row"><button class="a-btn g sm2" data-nd="-.05">Akkorde früher</button><button class="a-btn g sm2" data-nd=".05">Akkorde später</button><button class="a-btn g sm2" id="ytRe">Neu tippen</button></div>`;
+  if($('ytTap'))$('ytTap').onclick=()=>{let vt;try{vt=yp.getCurrentTime()}catch(er){return}if(!yp||yp.getPlayerState()!==1){toast('Starte zuerst das Video.');return}ytap.push(vt);if(ytap.length>1&&vt-ytap[ytap.length-2]>3)ytap=[vt];$('ytTap').textContent=`Im Takt tippen (${ytap.length}/4)`;
+   if(ytap.length>=4){const d=[];for(let i=1;i<ytap.length;i++)d.push(ytap[i]-ytap[i-1]);const iv=d.sort((a,b)=>a-b)[d.length>>1];let bpm=60/iv;if(Math.abs(bpm-x.bpm)/x.bpm<.12)bpm=x.bpm;else if(Math.abs(bpm*2-x.bpm)/x.bpm<.12)bpm=x.bpm;
+    p.yt.bpm=bpm;p.yt.t0=ytap[0];ytap=[];save();ytSyncUI();toast('Takt gesetzt')}};
+  w.querySelectorAll('[data-nd]').forEach(b=>b.onclick=()=>{p.yt.t0=Math.max(0,p.yt.t0+ +b.dataset.nd);save();ytSyncUI()});if($('ytRe'))$('ytRe').onclick=()=>{p.yt.t0=null;save();ytSyncUI()}};
+ let ylast='';const ytTick=()=>{yraf=requestAnimationFrame(ytTick);const y=ytS();if(!yp||!y||y.t0==null||!yp.getCurrentTime)return;let vt;try{vt=yp.getCurrentTime();if(yp.getPlayerState()!==1)return}catch(e){return}
+  const Bv=60/y.bpm,pos=(vt-y.t0)/Bv,L=bars.length*ts;if(pos<0)return;const rep=Math.floor(pos/L),pr=pos-rep*L,bi=Math.floor(pr/ts),bar=bars[bi];if(!bar)return;
+  if(yloop){const sec=ytSec();let s0=0;sec.forEach(i=>{if(i<=bi)s0=i});const nx=sec.find(i=>i>s0),s1=nx==null?bars.length:nx;if(!y.lp||y.lp[0]!==s0){y.lp=[s0,s1,rep]}const end=y.t0+(y.lp[2]*L+y.lp[1]*ts)*Bv;if(vt>=end-.03){try{yp.seekTo(y.t0+(y.lp[2]*L+y.lp[0]*ts)*Bv,true)}catch(e){}}}else y.lp=null;
+  const per=ts/bar.c.length,ci=Math.min(bar.c.length-1,Math.floor((pr-bi*ts)/per)),cur=bar.c[ci],key=bi+':'+ci,bt=Math.floor(pr-bi*ts);
+  w.querySelectorAll('#asBeats i').forEach((e,j)=>e.classList.toggle('on',j===bt));
+  if(key!==ylast){ylast=key;const nx=ci<bar.c.length-1?bar.c[ci+1]:(bars[bi+1]||bars[0]).c[0];$('asNow').innerHTML=achSvg(cur);$('asNowT').textContent=chLabel(cur);$('asNext').textContent=chLabel(nx);w.querySelectorAll('.a-bar').forEach(e=>e.classList.toggle('on',+e.dataset.b===bi))}};
+ const strumCh2=()=>{if(run)return;const g=bandOut();setGtone(g,tone);const t=A().currentTime+.05;gStrum(g,bars[0].c[0],t,.34,'D',x.cap||0,.6);gStrum(g,bars[0].c[0],t+.45,.27,'U',x.cap||0,.6);setTimeout(()=>bandOff(g),2600)};const gk=grvOf(x),tr=x.cap||0,mel=x.mel?melParse(x.mel):null,meter=x.tri?'12/8':ts===6?'6/8':ts===3?'3/4':'4/4';let pat=x.pat&&patTs(x.pat)===ts?x.pat:ts===3?'waltz':'folk';
  let run=null;
  const own=myPS().some(y=>y.id===x.id);
  const [h1]=coverHue(x);const draw=()=>{w.innerHTML=`<section class="a-shero" style="--h1:${h1};--h2:${(h1+40+coverHue(x)[1]%80)%360}">${cover(x,'lg')}<div class="a-shero-t"><div class="a-kick">${esc(x.g||'Eigene Akkordfolge')}</div><h1 class="a-disp">${esc(x.t)}</h1><p>${esc(x.by||'Eigene Akkordfolge')}</p>
   <div class="a-pills">${x.cap?`<span>Kapo ${x.cap}</span>`:''}<span>${meter}</span><span>${x.bpm} BPM</span>${p.best?`<span>Rekord ${p.best}</span>`:''}</div>
   <div class="a-row"><button class="a-btn a-btn-w" id="asHear">${ic('play')}Anhören</button><button class="a-btn a-btn-gl ${st.wish===x.id?'on':''}" id="asWish">${ic('star')}${st.wish===x.id?'Mein Wunschlied':'Wunschlied'}</button>${own?`<button class="a-btn a-btn-gl" id="asEdit">Bearbeiten</button>`:''}</div></div></section>${x.by&&x.g!=='Volkslied'?`<p class="a-sub a-orig">Die App spielt Akkorde und Groove, aber nicht den geschützten Gesang. Zum Wiedererkennen: Original bei <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.t+' '+x.by)}" target="_blank" rel="noopener">YouTube</a> oder <a href="https://open.spotify.com/search/${encodeURIComponent(x.t+' '+x.by)}" target="_blank" rel="noopener">Spotify</a> anhören.</p>`:x.mel?`<p class="a-sub a-orig">Gemeinfreies Lied: Die App spielt auch die Melodie.</p>`:''}
+  ${own?'':`<div class="a-card a-yt" id="asYtC"></div>`}
   <div class="a-card a-player a-stage"><div class="a-now"><div id="asNow" class="a-nowc">${achSvg(bars[0].c[0])}</div><div><div class="a-k">Jetzt</div><div class="a-nowt" id="asNowT">${esc(chLabel(bars[0].c[0]))}</div><div class="a-k" style="margin-top:6px">Danach</div><div class="a-nowx" id="asNext">${esc(chLabel((bars[1]||bars[0]).c[0]))}</div><div class="a-beats" id="asBeats">${[...Array(ts)].map((_,i)=>`<i>${i+1}</i>`).join('')}</div></div></div>
   <div class="a-sheet" style="--ts:${ts}">${bars.map((b,i)=>`${b.part?`<div class="a-part">${esc(b.part)}</div>`:''}<div class="a-bar" data-b="${i}">${b.c.map(c=>`<span>${esc(chLabel(c))}</span>`).join('')}</div>`).join('')}</div>
   </div><div class="a-card a-player a-ctlc"><h3 class="a-h3" style="margin:0">Mitspielen</h3><div class="a-ctl"><div><div class="a-k">Tempo</div><div class="a-tempo"><button data-dt="-5" aria-label="5 BPM langsamer">−5</button><button data-dt="-1" aria-label="1 BPM langsamer">−1</button><b id="asBpm">${bpm}</b><span>BPM</span><button data-dt="1" aria-label="1 BPM schneller">+1</button><button data-dt="5" aria-label="5 BPM schneller">+5</button></div></div><div><div class="a-k">Gitarrenklang</div><div class="a-seg sm">${Object.keys(GTONE).map(k=>`<button data-gt="${k}" class="${tone===k?'on':''}">${GTONE[k]}</button>`).join('')}</div></div>
@@ -2541,7 +2572,7 @@ function asong(id){const x=psById(id);if(!x)return abook();show('asong',x.t);app
   <div class="a-card"><div class="a-k">Griffe in diesem Lied</div><div class="a-chs">${cs.map(c=>`<button class="a-ch" data-c="${esc(c)}">${achSvg(c)}<b>${esc(chLabel(c))}</b>${known(c)?`<small class="ok">${ic('check','s')}sicher</small>`:`<small>noch üben</small>`}</button>`).join('')}</div></div>
   <p class="a-sub" style="text-align:center">Akkorde vereinfacht zum Üben. Takte mit zwei Akkorden teilen sich die Schläge.</p>`;
   const q=(s,f)=>w.querySelectorAll(s).forEach(b=>b.onclick=()=>{A();f(b)});
-  q('[data-c]',b=>strumCh(b.dataset.c));q('[data-st]',b=>{o.style=b.dataset.st;save();if(!run)draw()});q('[data-pt]',b=>{pat=b.dataset.pt;if(!run)draw()});
+  q('[data-c]',b=>strumCh(b.dataset.c));ytDraw();q('[data-st]',b=>{o.style=b.dataset.st;save();if(!run)draw()});q('[data-pt]',b=>{pat=b.dataset.pt;if(!run)draw()});
   w.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{bpm=Math.max(40,Math.min(220,bpm+ +b.dataset.dt));p.cur=bpm;save();$('asBpm').textContent=bpm});q('[data-gt]',b=>{tone=b.dataset.gt;p.tone=tone;save();if(run)setGtone(run.g,tone);w.querySelectorAll('[data-gt]').forEach(e=>e.classList.toggle('on',e===b));strumCh2()});
   $('asG').onchange=e=>{o.gtr=e.target.checked;save()};if($('asMel'))$('asMel').onchange=e=>{o.mel=e.target.checked;save()};$('asHear').onclick=()=>{A();if(run){const pv=run.pv;stop(true);if(pv)return}start(true)};$('asMic').onchange=e=>{o.mic=e.target.checked;save()};$('asStair').onchange=e=>{o.stairs=e.target.checked;save()};
   $('asWish').onclick=()=>{st.wish=st.wish===x.id?null:x.id;save();draw()};if($('asEdit'))$('asEdit').onclick=()=>aedit(myPS().findIndex(y=>y.id===x.id));
@@ -2567,11 +2598,11 @@ function asong(id){const x=psById(id);if(!x)return abook();show('asong',x.t);app
   if(useMic){const CSx={};cs.forEach(c=>{if(ACHM[c])CSx[c]={nt:ACHM[c].nt}});r.sub=e=>{if(e.type!=='onset'||!run)return;const bi=Math.floor((e.t-s0)/(ts*B));if(bi<0||bi>=bars.length)return;r.tm.push(setTimeout(()=>{if(!run)return;const h=chordHeard(CSx),mx=Math.max(...Object.values(h));const bar=bars[bi];if(bar.c.some(c=>h[c]!=null&&h[c]>=mx*.92))r.ok[bi]=true},150))};mic.subs.add(r.sub)}
   let lastB=-1,lastBt=-1;const loop=()=>{if(run!==r)return;r.raf=requestAnimationFrame(loop);const now=a.currentTime,pos=(now-s0)/B;if(now>=endT+.1){stop(false);return}
    const bi=Math.floor(pos/ts),bt=Math.floor(pos-bi*ts);if(pos<0){const k=Math.floor((now-t0)/B);if(k!==lastBt){lastBt=k;w.querySelectorAll('#asBeats i').forEach((e,j)=>e.classList.toggle('on',j===k));$('asNowT').textContent=`Einzählen ${k+1}`}return}
-   if(bt!==lastBt){lastBt=bt;w.querySelectorAll('#asBeats i').forEach((e,j)=>e.classList.toggle('on',j===bt))}
+   if(bt!==lastBt){lastBt=bt;w.querySelectorAll('#asBeats i').forEach((e,j)=>e.classList.toggle('on',j===bt))}{const ps=w.querySelectorAll('.a-pat span'),k=Math.floor((pos-bi*ts)*B/patSlot(pat,B));if(k!==r.pk){r.pk=k;ps.forEach((e,j)=>e.classList.toggle('on',j===k))}}
    const bar=bars[bi];if(!bar)return;const per=ts/bar.c.length,ci=Math.min(bar.c.length-1,Math.floor((pos-bi*ts)/per)),cur=bar.c[ci],nx=ci<bar.c.length-1?bar.c[ci+1]:(bars[bi+1]||bar).c[0];
    const key=bi+':'+ci;if(key!==lastB){lastB=key;$('asNow').innerHTML=achSvg(cur);$('asNowT').textContent=chLabel(cur);$('asNext').textContent=bars[bi+1]||ci<bar.c.length-1?chLabel(nx):'Ende';w.querySelectorAll('.a-bar').forEach(e=>e.classList.toggle('on',+e.dataset.b===bi));const el=w.querySelector(`.a-bar[data-b="${bi}"]`);if(el&&el.getBoundingClientRect().bottom>innerHeight-90)el.scrollIntoView({block:'center',behavior:'smooth'})}};
   r.raf=requestAnimationFrame(loop)};
- cleanup=()=>stop(true);draw();say('Spiel mit, wenn die Band einzählt.',false)}
+ cleanup=()=>{stop(true);ytStop()};draw();say('Spiel mit, wenn die Band einzählt.',false)}
 
 /* ---------- Eigene Akkordfolge ---------- */
 function aedit(i){const my=myPS(),x=i>=0?JSON.parse(JSON.stringify(my[i])):{id:'c'+Date.now(),t:'',by:'',bpm:80,ts:4,cap:0,p:[['Strophe','G D Em C',2],['Refrain','C G D G',1]]};show('aedit',i>=0?'Akkordfolge bearbeiten':'Eigene Akkordfolge');applyLook();setBack(i>=0?()=>asong(x.id):abook);const w=aw('aedit');

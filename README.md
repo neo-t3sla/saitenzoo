@@ -28,6 +28,7 @@ Die Stimme liegt im Browser in einem eigenen Speicher (`saitenzoo-stimme`), den 
 Eigenes, ruhiges Erscheinungsbild ohne Tiere, hell und dunkel. Die Startseite zeigt einen Übungsplan (5, 10 oder 20 Minuten mit Aufwärmen, Neuem, Wiederholen und Lied), das Wochenziel (Tage pro Woche statt Serie) und das Wunschlied mit den fehlenden Griffen.
 
 - **Songbuch:** 30 bekannte und aktuelle Lieder nur mit Titel und Akkorden (keine Liedtexte) plus vier gemeinfreie Lieder mit Melodie. Jedes Lied lässt sich im Originaltempo anhören: Die Band spielt einen liedtypischen Groove (Schlagzeug, Bass, Klavier, Gitarre mit Raumhall) und klingt mit dem Kapodaster in der Tonart der Aufnahme. Den geschützten Gesang spielt die App nicht, dafür gibt es Links zum Original. Dazu eigene Akkordfolgen, Anschlagmuster, Tempo-Treppe und auf Wunsch Prüfung über das Mikrofon.
+- **Zum Original mitspielen:** YouTube-Link einfügen, viermal im Takt tippen, dann laufen die Akkorde synchron zum Video. Auf Wunsch mit 0,5× oder 0,75× Tempo und mit dem aktuellen Liedteil in Schleife. Gitarrenklang (Akustik, E-Gitarre clean oder verzerrt) und Tempo in 1er-Schritten wählbar.
 - **Griff-Bibliothek** mit leichten Varianten, Septakkorden und Barré in vier Stufen.
 - **Rhythmus-Werkstatt**, **Akkordwechsel pro Minute**, **Theorie in Häppchen**, **Fingerpicking-Kurs** (6 Lektionen), **Familien-Jam**.
 - **Fortschritt:** Kennzahlen, 17 Meilensteine, Aufnahmen für Vorher und Nachher (bleiben im Browser, teilbar als Audiodatei).
