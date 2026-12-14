@@ -1071,7 +1071,7 @@ const $=id=>document.getElementById(id);
 const INK='#1d2b4f';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 /* Versionsnummer: bei jeder Veröffentlichung um eins erhöhen */
-const VER=34;
+const VER=35;
 /* ---------- speicher ---------- */
 const DEF={stars:{},day:{},stk:[],tuned:[],set:{tol:10,start:'home',sens:2,speed:0,who:'eltern',perDay:1,lefty:false,voice:true,unlock:false}};
 const mkP=p=>{p=Object.assign(JSON.parse(JSON.stringify(DEF)),p||{});p.set=Object.assign({},DEF.set,p.set||{});p.day=p.day||{};if(!p.tolV2){if(p.set.tol===5)p.set.tol=10;p.tolV2=1}if(!p.id)p.id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);return p};
@@ -1232,9 +1232,24 @@ function cutClip(b){const x=b.getChannelData(0),sr=b.sampleRate;let i=Math.floor
 function getClip(k){let p=clipC.get(k);if(p)return p;const [o,d]=VIX[k];
  p=VALL?Promise.resolve([VALL,o+.02,d+.08]):decA(VBY.slice(mp3Sync(VU,Math.max(0,Math.floor((o-.3)*vbps))),Math.ceil((o+d+.3)*vbps))).then(b=>{if(!b)throw 0;const r=cutClip(b);return [b,r[0],r[1]]});
  clipC.set(k,p);p.catch(()=>clipC.delete(k));if(clipC.size>60)clipC.delete(clipC.keys().next().value);return p}
-function loadVoice(){if(!vLoad)vLoad=fetch('voice.mp3?v='+Object.keys(VIX).length+'-'+Math.round(Object.values(VIX).pop()[0])).then(async r=>{if(!r.ok)throw 0;const tot=+r.headers.get('content-length')||5.4e6;if(!r.body||!r.body.getReader)return r.arrayBuffer();
+/* Die Stimme wird nur angehängt, ältere Sätze bleiben an derselben Stelle. Nach einem Update spricht deshalb sofort
+   die gespeicherte vorige Stimme, während die neue im Hintergrund lädt. Klappt das Laden nicht, wird es später noch einmal versucht. */
+let VLIM=Infinity,vTry=0;
+const vUrl=()=>'voice.mp3?v='+Object.keys(VIX).length+'-'+Math.round(Object.values(VIX).pop()[0]);
+const vOk=p=>p[0]==='@'||(VIX[p]&&(VIX[p][0]+VIX[p][1]+.3)*vbps<=VLIM);
+function useVoice(b){VBY=b;VU=new Uint8Array(b);VALL=null;clipC.clear();return getClip(Object.keys(VIX)[5]).then(()=>true,()=>false)}
+async function oldVoice(url){try{if(!window.caches)return null;if(await caches.match(url))return null;
+ for(const n of (await caches.keys()).filter(n=>/^saitenzoo/.test(n)).sort((x,y)=>(y==='saitenzoo-stimme')-(x==='saitenzoo-stimme'))){const c=await caches.open(n);
+  for(const q of await c.keys())if(/\/voice\.mp3$/.test(new URL(q.url).pathname)){const r=await c.match(q);if(r)return await r.arrayBuffer()}}}catch(e){}return null}
+/* auch ohne aktiven Service Worker (erster Besuch) dauerhaft ablegen, ältere Fassungen dann wegräumen */
+function keepV(url,b){if(!window.caches)return;const abs=new URL(url,location.href).href;caches.open('saitenzoo-stimme').then(async c=>{if(!await c.match(abs))await c.put(abs,new Response(b.slice(0),{headers:{'content-type':'audio/mpeg'}}));
+ for(const q of await c.keys())if(/\/voice\.mp3$/.test(new URL(q.url).pathname)&&q.url!==abs)await c.delete(q)}).catch(()=>{})}
+function loadVoice(){if(vLoad)return vLoad;const url=vUrl();let full=false;
+ oldVoice(url).then(async b=>{if(!b||full||b.byteLength<1e5)return;VLIM=b.byteLength;const ok=await useVoice(b);if(full)return;if(ok){VB=true;vDone=true}else{VBY=VU=null;VLIM=Infinity;clipC.clear()}});
+ vLoad=fetch(url).then(async r=>{if(!r.ok)throw 0;const tot=+r.headers.get('content-length')||8e6;if(!r.body||!r.body.getReader)return r.arrayBuffer();
    const rd=r.body.getReader(),ch=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;vProg=Math.min(.98,n/tot)}const u=new Uint8Array(n);let o=0;ch.forEach(c=>{u.set(c,o);o+=c.length});return u.buffer})
-  .then(async b=>{VBY=b;VU=new Uint8Array(b);const t=await getClip(Object.keys(VIX)[5]).catch(()=>null);if(!t){clipC.clear();VALL=await decA(b.slice(0));if(!VALL)throw 0}VB=true}).catch(()=>{VB=null}).finally(()=>{vDone=true;vProg=1});return vLoad}
+  .then(async b=>{full=true;VLIM=Infinity;if(!await useVoice(b)){clipC.clear();VALL=await decA(b.slice(0));if(!VALL)throw 0}VB=true;keepV(url,b)})
+  .catch(()=>{if(full||VLIM===Infinity)VB=null;if(vTry++<3)setTimeout(()=>{vLoad=null;loadVoice()},15000*vTry)}).finally(()=>{vDone=true;vProg=1});return vLoad}
 const useThorsten=()=>!st.set.voiceName||st.set.voiceName==='thorsten';
 let speakEnd=0,afterT=0,NB=null,NBr=[0,0];
 /* Name des Kindes: Thorsten-Clip, sonst die Aufnahme der Eltern, sonst ohne Namen */
@@ -1255,7 +1270,7 @@ function sayAfter(t,min=500){clearTimeout(afterT);const go=()=>{const w=speakEnd
 let vG=null,waitT=0,cutNow=false;
 /* laufende Ansage weich ausblenden statt hart abschneiden */
 function hush(){speakEnd=0;sayTok++;clearTimeout(waitT);if(vG&&ac){const g=vG,old=vSrc,t=ac.currentTime;try{g.gain.setTargetAtTime(0,t,.03)}catch(e){}old.forEach(x=>{try{x.stop(t+.15)}catch(e){}});vG=null}else vSrc.forEach(x=>{try{x.stop()}catch(e){}});vSrc=[];try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
-function sayClips(t){const parts=[];t.trim().split(/(?<=[^\d][.!?])\s+/).forEach(p=>{if(p==='@H!'){if(NBh)parts.push(p);else{parts.push('Hallo!');if(NB)parts.push('@!')}}else if(p.endsWith(', @!')){const b=p.slice(0,-4);if(NB&&VIX[b+',']){parts.push(b+',');parts.push('@!')}else parts.push(VIX[b+'!']?b+'!':b+'.')}else if(p!=='@!'||NB)parts.push(p)});if(!VB||!parts.every(p=>p[0]==='@'||VIX[p]))return false;
+function sayClips(t){const parts=[];t.trim().split(/(?<=[^\d][.!?])\s+/).forEach(p=>{if(p==='@H!'){if(NBh)parts.push(p);else{parts.push('Hallo!');if(NB)parts.push('@!')}}else if(p.endsWith(', @!')){const b=p.slice(0,-4);if(NB&&VIX[b+',']){parts.push(b+',');parts.push('@!')}else parts.push(VIX[b+'!']?b+'!':b+'.')}else if(p!=='@!'||NB)parts.push(p)});if(!VB||!parts.every(vOk))return false;
  const tok=++sayTok,est=parts.reduce((q,p)=>q+(p==='@H!'?NBhr[1]:p==='@!'?NBr[1]:VIX[p][1])+.45,0);
  speakEnd=performance.now()+est*1000+200;mic.hold=true;clearTimeout(sayT);sayT=setTimeout(()=>{mic.hold=false},est*1000+2500);
  Promise.all(parts.map(p=>p==='@H!'?[NBh,NBhr[0],NBhr[1]]:p==='@!'?[NB,NBr[0],NBr[1]]:getClip(p))).then(cl=>{if(tok!==sayTok)return;

@@ -21,6 +21,8 @@ Im Kern eine einzige Datei (`index.html`) plus `sw.js` für den Offline-Betrieb,
 
 Die Ansagen stammen aus `voice.mp3`: vorab erzeugt mit [Piper](https://github.com/rhasspy/piper) und dem Modell `de_DE-thorsten-high`, das auf den Aufnahmen von [Thorsten-Voice](https://github.com/thorstenMueller/Thorsten-Voice) (CC0) beruht. Die Satzpositionen stehen in `index.html` (`VIX`). Fehlt ein Satz, nutzt die App die Gerätestimme. Neue Sätze werden mit `--length-scale 1.1` erzeugt, um den Faktor 0,88 leiser gestellt, mit 0,35 s Pause hintereinander gelegt, als MP3 (48 kbit/s, 22 050 Hz, mono) hinten an `voice.mp3` angehängt und mit ihrer Position in `VIX` eingetragen; der Kopf der Datei (Info-Rahmen) bekommt dabei die neue Länge.
 
+Die Stimme liegt im Browser in einem eigenen Speicher (`saitenzoo-stimme`), den ein Update nicht löscht. Weil neue Sätze nur hinten angehängt werden, spricht nach einem Update sofort die gespeicherte vorige Fassung; die neue lädt im Hintergrund und ersetzt sie danach. Schlägt das Laden fehl, versucht die App es bis zu dreimal erneut.
+
 ## Erwachsenen-Modus (ab 11 Jahren)
 
 Eigenes, ruhiges Erscheinungsbild ohne Tiere, hell und dunkel. Die Startseite zeigt einen Übungsplan (5, 10 oder 20 Minuten mit Aufwärmen, Neuem, Wiederholen und Lied), das Wochenziel (Tage pro Woche statt Serie) und das Wunschlied mit den fehlenden Griffen.
