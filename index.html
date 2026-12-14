@@ -564,6 +564,25 @@ body::after{display:none}
 @keyframes biHit{40%{transform:scale(1.18) rotate(6deg)}}
 .bch{position:absolute;right:4px;top:0;min-width:44px;padding:2px 10px;border-radius:12px;background:var(--cardg);box-shadow:var(--hi),var(--sh-s);font-weight:800;font-size:16px;text-align:center}
 .bch:empty{display:none}
+
+/* --- Startseite: zweite Reihe --- */
+.home-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.home-row .big{font-size:22px;min-height:76px;gap:10px;padding:10px 14px}
+#goQuiz svg{width:46px;height:46px;padding:5px;border-radius:14px;background:linear-gradient(160deg,#ffe9d2,#dcebff);box-shadow:inset 0 0 0 2px rgba(58,134,255,.15)}
+@media(max-width:420px){.home-row .big{font-size:19px;flex-direction:column;gap:2px;min-height:96px}}
+/* --- Hör-Ratespiel --- */
+.qstage{min-height:300px;align-content:center}
+.qgrid{display:grid;grid-template-columns:repeat(min(var(--n),3),minmax(0,1fr));gap:12px;width:100%}
+.qopt{display:grid;justify-items:center;gap:2px;padding:10px 6px;border-radius:24px;background:var(--cardg);box-shadow:var(--hi),var(--sh-s);transition:transform .3s var(--spring);font-weight:800;font-size:18px}
+.qopt .ani,.qopt .nn{width:min(120px,90%)}
+.qopt:active{transform:scale(.94)}
+.qopt.ok{box-shadow:0 0 0 5px #3ec46d,var(--sh-s);animation:pop .5s var(--spring)}
+.qopt.no{animation:shake .45s}
+.qopt.hint{box-shadow:0 0 0 5px var(--sun),0 0 24px rgba(255,210,63,.8),var(--sh-s);animation:nextB 1s ease-in-out infinite}
+.qear{display:flex;justify-content:center;gap:8px;margin-top:14px;height:30px;align-items:center}
+.qear span{width:10px;height:10px;border-radius:5px;background:var(--line);transition:background .3s}
+.qear.on span{background:var(--acc);animation:eq .5s ease-in-out infinite alternate}.qear.on span:nth-child(2){animation-delay:.15s}.qear.on span:nth-child(3){animation-delay:.3s}
+@keyframes eq{to{height:30px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -584,7 +603,7 @@ body::after{display:none}
     <button class="big sun" id="goTune"><svg viewBox="0 0 64 64"><rect x="22" y="4" width="20" height="40" rx="9" fill="#c98a4b" stroke="#1d2b4f" stroke-width="3"/><circle cx="14" cy="14" r="6" fill="#a0704c" stroke="#1d2b4f" stroke-width="3"/><circle cx="14" cy="30" r="6" fill="#ff9f1c" stroke="#1d2b4f" stroke-width="3"/><circle cx="50" cy="14" r="6" fill="#3a86ff" stroke="#1d2b4f" stroke-width="3"/><circle cx="50" cy="30" r="6" fill="#a35cff" stroke="#1d2b4f" stroke-width="3"/><path d="M28 44v16M36 44v16" stroke="#1d2b4f" stroke-width="3"/></svg>Stimmen</button>
     <button class="big sun" id="goPlay"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#3ec46d" stroke="#1d2b4f" stroke-width="3"/><path d="M26 19l18 13-18 13z" fill="#fff" stroke="#1d2b4f" stroke-width="3" stroke-linejoin="round"/></svg>Spielen</button>
   </div>
-  <button class="big" id="goSongs" style="width:100%;margin-top:16px;font-size:24px;min-height:76px"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M9 18V5l11-2v13" fill="none" stroke="#1d2b4f" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="#a35cff" stroke="#1d2b4f" stroke-width="2"/><circle cx="17.5" cy="16" r="3" fill="#3a86ff" stroke="#1d2b4f" stroke-width="2"/></svg>Liederbuch</button>
+  <div class="home-row"><button class="big" id="goSongs" ><svg viewBox="0 0 24 24" width="40" height="40"><path d="M9 18V5l11-2v13" fill="none" stroke="#1d2b4f" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="#a35cff" stroke="#1d2b4f" stroke-width="2"/><circle cx="17.5" cy="16" r="3" fill="#3a86ff" stroke="#1d2b4f" stroke-width="2"/></svg>Liederbuch</button><button class="big" id="goQuiz"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 0" fill="#ffe3c4" stroke="#1d2b4f" stroke-width="2" stroke-linecap="round"/><path d="M10 10a2 2 0 0 1 4 0c0 1.2-1.4 1.6-1.4 3" fill="none" stroke="#1d2b4f" stroke-width="1.8" stroke-linecap="round"/><path d="M19 5q2 2 0 5M21 3q3.5 4 0 9" fill="none" stroke="#3a86ff" stroke-width="1.8" stroke-linecap="round"/></svg>Wer singt da?</button></div>
   <div class="home-low">
     <button class="big" id="goStick"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="#ffd23f" stroke="#1d2b4f" stroke-width="1.6" stroke-linejoin="round"/></svg>Sticker</button>
     <div style="text-align:center"><button class="ib" id="bGear" aria-label="Elternbereich: 2 Sekunden halten"><span class="ring"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button><div class="tiny" id="gearLbl">Eltern: halten</div></div>
@@ -641,6 +660,7 @@ body::after{display:none}
   <button class="big sun" id="seSave" style="width:100%;margin-top:12px">Speichern</button><button class="skip" id="seDel">Lied löschen</button><p class="tiny" id="seMsg"></p>
 </div></section>
 <section id="s-who" class="scr"><div class="who" id="whoBox"></div></section>
+<section id="s-quiz" class="scr"><div class="dots" id="qDots"></div><div class="lstage qstage" id="qBox"></div><div class="row" style="margin-top:14px"><button class="big sun" id="qAgain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>Nochmal hören</button></div></section>
 <section id="s-stick" class="scr"><div class="book" id="book"></div></section>
 
 <section id="s-par" class="scr">
@@ -1278,7 +1298,7 @@ function hitFx(){const g=$('gtr'),ls=$('lStage');let x=innerWidth/2,y=innerHeigh
 /* Sprechende Tiere: das Tier im Bild bewegt den Mund, solange die Stimme spricht (bei Thorsten nach der Lautstärke) */
 let tAn=null,tBuf=null,tEl=null,tRaf=0;
 function talkTap(g){try{const a=A();if(!tAn){tAn=a.createAnalyser();tAn.fftSize=512;tBuf=new Float32Array(tAn.fftSize);const z=a.createGain();z.gain.value=0;tAn.connect(z).connect(a.destination)}g.connect(tAn)}catch(e){tAn=null}}
-function talkWho(){const Q=['#intro:not([hidden]) .ani','#done:not([hidden]) .ani','#quiz .qhero .ani','#warm:not([hidden]) .ani','#story:not([hidden]) .ani','.scr.on #lStage .ani','.scr.on #tHero .ani','.scr.on .who .ani','.scr.on .parade .ani','#ttl .ani'];
+function talkWho(){const Q=['.scr.on .qopt.say .ani','#intro:not([hidden]) .ani','#done:not([hidden]) .ani','#quiz .qhero .ani','#warm:not([hidden]) .ani','#story:not([hidden]) .ani','.scr.on #lStage .ani','.scr.on #tHero .ani','.scr.on .who .ani','.scr.on .parade .ani','#ttl .ani'];
  for(const q of Q){const e=document.querySelector(q);if(e&&e.getClientRects().length)return e}return null}
 function talk(){if(tRaf)return;const loop=()=>{const now=performance.now();if(now>speakEnd+150||!speakEnd){if(tEl)tEl.classList.remove('talk');tEl=null;tRaf=0;return}
   const w=talkWho();if(w!==tEl){if(tEl)tEl.classList.remove('talk');tEl=w;if(w)w.classList.add('talk')}
@@ -1492,6 +1512,22 @@ function replay(L){if(!L||!L.ev.length)return;hush();const ov=$('rp'),fix=$('rpF
  const close=()=>{pause();if(au){au.src='';au=null}ov.hidden=true};
  $('rpX').onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
  drawList();ov.hidden=false;lastJ=-2;tick(1);play()}
+/* ---------- Hör-Ratespiel „Wer singt da?“: Saite hören, Tier antippen ---------- */
+function quiz(){show('quiz','Wer singt da?');const N=8,g=grpOf(),mx=g==='k1'?3:g==='k2'?4:6,ORDR=[0,5,3,1,4,2];let r=0,first=0,miss=0,t=-1,busy=false,opts=[];
+ const dts=()=>{$('qDots').innerHTML=Array.from({length:N},(_,k)=>`<i class="${k<r?'f':k===r?'nx':''}"></i>`).join('')+`<span class="dl">${r<N?'Noch '+(N-r):'Geschafft!'}</span>`};
+ const play=()=>{if(t>=0)playStr(t,0,.75)};
+ const round=()=>{busy=false;miss=0;const m=Math.min(mx,2+Math.floor(r/(g==='k1'?4:2)));opts=ORDR.slice(0,m).sort((a,b)=>a-b);t=opts[Math.random()*opts.length|0];dts();
+  $('qBox').innerHTML=`<div class="qgrid" style="--n:${opts.length}">${opts.map(i=>`<button class="qopt" data-i="${i}" aria-label="${S[i].name}">${TA(i,'calm')}<b>${isBig()?S[i].n+'-Saite':S[i].name}</b></button>`).join('')}</div><div class="qear"><span></span><span></span><span></span></div>`;
+  $('qBox').querySelectorAll('.qopt').forEach(b=>b.onpointerdown=ev=>{ev.preventDefault();pick(+b.dataset.i,b)});
+  const q=$('qBox').querySelector('.qear');setTimeout(()=>{if(scr==='quiz'&&q)q.classList.add('on');play();setTimeout(()=>q&&q.classList.remove('on'),1600)},r===0?3600:700)};
+ const pick=(i,b)=>{if(busy||t<0)return;A();if(i===t){busy=true;if(!miss)first++;b.innerHTML=TA(i,'happy')+`<b>${isBig()?S[i].n+'-Saite':S[i].name}</b>`;b.classList.add('ok');playStr(i,0,.7);
+   const rc=b.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/3,8,[S[i].c,'#ffd23f']);buzz(35);r++;dts();say(isBig()?`Richtig, die ${S[i].n}-Saite.`:`Richtig! Das war ${S[i].name}.`,false);
+   if(r>=N){setTimeout(()=>{if(scr!=='quiz')return;const n=first>=N-1?3:first>=N-3?2:1;st.quiz=st.quiz||{};st.quiz.ohr=Math.max(st.quiz.ohr||0,n);save();confetti();jingle();over({title:'Super Ohren!',stars:n,stk:'',again:quiz,next:home,nx:''});sayAfter(VX[3-n],400)},1600)}else setTimeout(()=>{if(scr==='quiz')round()},1900)}
+  else{miss++;b.classList.add('say');setTimeout(()=>b.classList.remove('say'),1800);playStr(i,0,.7);b.classList.remove('no');void b.offsetWidth;b.classList.add('no');
+   if(miss>=2){busy=true;const c=$('qBox').querySelector(`[data-i="${t}"]`);if(c)c.classList.add('hint');say(isBig()?`Das war die ${S[i].n}-Saite. Gesucht war die ${S[t].n}-Saite.`:`Das bin ich, ${S[i].name}. Gesungen hat ${S[t].name}. Hör mal.`,false);setTimeout(()=>{play()},1500);setTimeout(()=>{if(scr==='quiz'){r++;dts();if(r>=N){const n=first>=N-1?3:first>=N-3?2:1;st.quiz=st.quiz||{};st.quiz.ohr=Math.max(st.quiz.ohr||0,n);save();over({title:'Gut zugehört!',stars:n,stk:'',again:quiz,next:home,nx:''})}else round()}},3800)}
+   else{say(isBig()?`Das war die ${S[i].n}-Saite. Hör nochmal.`:`Das bin ich, ${S[i].name}. Hör nochmal.`,false);setTimeout(()=>{if(scr==='quiz')play()},1700)}}};
+ $('qAgain').onclick=()=>{A();play()};
+ say(isBig()?'Gehörtraining. Hör den Ton und tipp auf die passende Saite.':'Wer singt da? Hör gut zu und tipp auf das Tier, das singt.');r=0;round()}
 function over(o){$('dNx').textContent=o.nx||'';$('dT').textContent=o.title;$('dStars').innerHTML=[1,2,3].map(n=>STAR(o.stars>=n)).join('');$('dStk').innerHTML=stkArt(o.stk);$('dStk').style.width=(o.stk==='L9'||o.stk==='L14'||o.stk==='L19')?'min(280px,100%)':'';{const L0=lastLog;$('dRec').hidden=!L0;$('dRecT').textContent=o.rec?'Mein Konzert':isBig()?'Aufnahme ansehen':'Anhören und ansehen';$('dRec').onclick=()=>replay(L0)}$('done').hidden=false;$('dAgain').onclick=o.again;$('dNext').onclick=o.next}
 /* ---------- liederbuch: gemeinfreie Lieder und eigene Lieder ---------- */
 const NF=([s,fr])=>S[s].f*2**(fr/12);
@@ -1693,7 +1729,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 $('bBack').onclick=()=>back();$('iBack').onclick=()=>back();$('bQuit').onclick=()=>{A();quit()};
 $('verTxt').textContent='Version '+VER;$('bReload').onclick=()=>{$('bReload').classList.add('spin');const go=()=>location.reload();try{fetch(location.href.split('#')[0],{cache:'reload'}).then(go,go)}catch(e){go()}};
 $('bHome').onclick=()=>home();$('ttl').onclick=()=>{if(scr==='home'&&root.profiles.length>1){A();who()}};$('bSay').onclick=()=>{A();cutNow=true;if(curSay)say(curSay)};
-$('goTune').onclick=()=>{A();tune()};$('goPlay').onclick=()=>{A();map()};$('goStick').onclick=()=>stickers();$('goSongs').onclick=()=>{A();songs()};
+$('goTune').onclick=()=>{A();tune()};$('goPlay').onclick=()=>{A();map()};$('goStick').onclick=()=>stickers();$('goQuiz').onclick=()=>{A();quiz()};$('goSongs').onclick=()=>{A();songs()};
 let gT=0;const g=$('bGear');
 g.onpointerdown=e=>{e.preventDefault();if(isBig())return parents();g.classList.add('hold');gT=setTimeout(()=>{g.classList.remove('hold');parents()},2000)};
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>g.addEventListener(ev,()=>{clearTimeout(gT);g.classList.remove('hold')}));
