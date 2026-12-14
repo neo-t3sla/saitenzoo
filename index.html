@@ -624,6 +624,26 @@ body::after{display:none}
 .zst{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--cardg);box-shadow:var(--hi),var(--sh-s);color:var(--ink);z-index:2}
 .zst svg{width:24px;height:24px}
 .zone .zin>.goal:first-child{margin-right:48px}
+
+/* --- Aufwärmen --- */
+.wcard{padding:16px 18px 18px}
+.wtop{display:flex;justify-content:space-between;align-items:center}
+.wani{width:84px}.wtimer{width:54px;height:54px}
+.whand{width:min(210px,60%);margin:0 auto}
+.hsvg{width:100%;height:auto;overflow:visible}
+.hsvg g{transform-box:fill-box}
+.ex1 .hall{transform-origin:50% 100%;animation:shk .28s ease-in-out infinite alternate}
+@keyframes shk{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.ex2 .fi{transform-origin:50% 100%;animation:fist 1.4s ease-in-out infinite}.ex2 .th{transform-origin:100% 100%;animation:thf 1.4s ease-in-out infinite}
+@keyframes fist{0%,15%,85%,100%{transform:scaleY(1)}40%,60%{transform:scaleY(.32)}}
+@keyframes thf{0%,15%,85%,100%{transform:rotate(0)}40%,60%{transform:rotate(28deg)}}
+.ex3 .fi{transform-origin:50% 100%;animation:tap 2.4s ease-in-out infinite}.ex3 .f1{animation-delay:.6s}.ex3 .f2{animation-delay:1.2s}.ex3 .f3{animation-delay:1.8s}
+.ex3 .th{transform-origin:100% 100%;animation:thT .6s ease-in-out infinite}
+@keyframes tap{0%,30%,100%{transform:none}12%{transform:scaleY(.55) rotate(-8deg)}}
+@keyframes thT{50%{transform:rotate(18deg)}}
+.ex4 .fi{transform-origin:50% 100%;animation:rain .8s ease-in-out infinite}.ex4 .f1{animation-delay:.1s}.ex4 .f2{animation-delay:.2s}.ex4 .f3{animation-delay:.3s}
+@keyframes rain{50%{transform:translateY(10px) scaleY(.85)}}
+#wN{font-size:26px;margin:8px 0 6px;min-height:56px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -783,6 +803,7 @@ body::after{display:none}
   <button class="big sun" id="iGo" style="width:100%;margin-top:14px"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#3ec46d" stroke="#1d2b4f" stroke-width="3"/><path d="M26 19l18 13-18 13z" fill="#fff" stroke="#1d2b4f" stroke-width="3" stroke-linejoin="round"/></svg>Los!</button>
   <button class="skip" id="iBack">Zurück</button>
 </div></div>
+<div class="ov" id="warm" hidden><div class="card wcard"><div class="wtop"><div class="wani" id="wA"></div><svg class="wtimer" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="6"/><circle id="wT" cx="22" cy="22" r="18" fill="none" stroke="var(--sun)" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 22 22)"/></svg></div><div class="whand" id="wH"></div><h2 id="wN"></h2><div class="dots" id="wD"></div><button class="skip" id="wX">Überspringen</button></div></div>
 <div class="ov" id="story" hidden><div class="card scard2"><div class="spanel" id="stP"></div><p class="stx" id="stT"></p><div class="dots" id="stD"></div><button class="big sun" id="stGo" style="width:100%">Weiter</button><button class="skip" id="stX">Überspringen</button></div></div>
 <div class="ov" id="rp" hidden><div class="card rpc">
   <h2 id="rpT" style="margin:0 0 4px">Anhören</h2><p class="tiny" id="rpSum" style="margin:0 0 10px"></p>
@@ -1146,8 +1167,8 @@ let cleanup=null,scr='home',lastRec=null,lastLog=null;
 let backFn=null;
 const setBack=f=>{backFn=f;$('bBack').style.visibility=f?'visible':'hidden'};
 /* Zurück: erst ein offenes Dialogfeld schließen, sonst eine Ebene nach oben */
-function back(){A();if(!$('story').hidden){$('stX').onclick();return}if(!$('intro').hidden){$('intro').hidden=true;cutNow=true;hush();return}if(!$('done').hidden)return $('dNext').onclick();if(backFn){const f=backFn;backFn=null;return f()}({les:map,hold:home}[scr]||home)()}
-function show(id,title){clearTimeout(afterT);{const br=document.getElementById('bandRow');if(br)br.remove()}clearTimeout(waitT);cutNow=true;backFn=null;$('bBack').style.visibility=id==='home'||id==='bye'?'hidden':'visible';$('bHome').style.display=id==='les'||id==='hold'?'':'none';if(cleanup){cleanup();cleanup=null}mic.subs.clear();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));scr=id;$('ttl').textContent=title||'Saitenzoo';$('bHome').style.visibility=id==='home'?'hidden':'visible';$('done').hidden=true;$('intro').hidden=true;$('story').hidden=true;scrollTo(0,0)}
+function back(){A();if(!$('warm').hidden){$('wX').onclick();return}if(!$('story').hidden){$('stX').onclick();return}if(!$('intro').hidden){$('intro').hidden=true;cutNow=true;hush();return}if(!$('done').hidden)return $('dNext').onclick();if(backFn){const f=backFn;backFn=null;return f()}({les:map,hold:home}[scr]||home)()}
+function show(id,title){clearTimeout(afterT);{const br=document.getElementById('bandRow');if(br)br.remove()}clearTimeout(waitT);cutNow=true;backFn=null;$('bBack').style.visibility=id==='home'||id==='bye'?'hidden':'visible';$('bHome').style.display=id==='les'||id==='hold'?'':'none';if(cleanup){cleanup();cleanup=null}mic.subs.clear();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));scr=id;$('ttl').textContent=title||'Saitenzoo';$('bHome').style.visibility=id==='home'?'hidden':'visible';$('done').hidden=true;$('intro').hidden=true;$('story').hidden=true;$('warm').hidden=true;scrollTo(0,0)}
 function confetti(){const fx=$('fx'),cols=S.map(s=>s.c).concat('#ffd23f');for(let k=0;k<40;k++){const d=document.createElement('i');d.className='cf '+['','r','s','b'][k%4];d.style.setProperty('--r',(Math.random()*900-450|0)+'deg');d.style.left=Math.random()*100+'%';d.style.background=cols[k%cols.length];d.style.setProperty('--x',(Math.random()*160-80)+'px');d.style.animationDelay=Math.random()*.4+'s';fx.appendChild(d);setTimeout(()=>d.remove(),2200)}}
 function home(){show('home');$('parade').style.display=isBig()?'none':'';$('goStick').style.visibility=isBig()?'hidden':'';$('gearLbl').textContent=isBig()?'Einstellungen':'Eltern: halten';{const n=Object.values(st.stars).reduce((a,b)=>a+b,0);let c=$('goStick').querySelector('.cnt');if(!c){c=document.createElement('span');c.className='cnt';$('goStick').appendChild(c)}c.textContent='★ '+n}{const many=root.profiles.length>1,n=(st.name||'').trim();if(st.avatar!=null||n||many)$('ttl').innerHTML=`<span class="${many?'sw':''}" style="display:inline-flex;align-items:center;gap:8px">${st.avatar!=null&&!isBig()?`<span style="width:44px;display:inline-block">${ani(st.avatar,'happy')}</span>`:''}${esc(n||'Saitenzoo')}${many?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="Kind wechseln"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>':''}</span>`}$('parade').innerHTML=S.map((s,i)=>`<div data-i="${i}" style="width:${100-i*5}%;justify-self:center">${stageDress(i)}</div>`).join('');bdayParty();
  $('parade').querySelectorAll('[data-i]').forEach(d=>d.onpointerdown=e=>{e.preventDefault();const i=+d.dataset.i;A();playStr(i,0,.6);d.classList.remove('hop');void d.offsetWidth;d.classList.add('hop');d.onanimationend=()=>d.classList.remove('hop');const r=d.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.3,4,[S[i].c])});
@@ -1351,7 +1372,7 @@ function talk(){if(tRaf)return;const loop=()=>{const now=performance.now();if(no
   tRaf=requestAnimationFrame(loop)};tRaf=requestAnimationFrame(loop)}
 const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 function lesson(k){const I=INFO[k];if(!I)return runLesson(k);hush();$('iA').innerHTML=ani(L[k].a,'happy');$('iT').textContent=L[k].t;$('iG').textContent=I[1];$('iS').textContent=I[2];$('intro').hidden=false;
- st.dh=(st.dh||0)+1;save();const sp=(k===0?nm(I[1],1):nE('Weiter geht es')+' '+I[0]+' '+I[1])+' '+I[2]+(st.dh<=4?' '+VX[8]+' '+VX[9]+' '+VX[10]:'');say(sp);$('iGo').onclick=()=>{$('intro').hidden=true;hush();runLesson(k)}}
+ st.dh=(st.dh||0)+1;save();const sp=(k===0?nm(I[1],1):nE('Weiter geht es')+' '+I[0]+' '+I[1])+' '+I[2]+(st.dh<=4?' '+VX[8]+' '+VX[9]+' '+VX[10]:'');say(sp);$('iGo').onclick=()=>{$('intro').hidden=true;hush();warmUp(()=>runLesson(k))}}
 async function runLesson(k){show('les',k.song?k.song.t:k.al!=null?AL[k.al].t:L[k].t);if(k.song)setBack(songs);gtr();glow(-1);dots(0,0);const stage=$('lStage');let timers=[],alive=true,raf=0,iv=0,rec=null;stage.innerHTML='';
  const later=(fn,ms)=>timers.push(setTimeout(()=>alive&&fn(),ms));
  cleanup=()=>{alive=false;timers.forEach(clearTimeout);cancelAnimationFrame(raf);clearInterval(iv);if(rec&&rec.state==='recording')rec.stop()};
@@ -1605,6 +1626,18 @@ function story(lv,after){const S0=STORY[lv];if(!S0)return after&&after();let i=0
   $('stT').textContent=pg.x;$('stD').innerHTML=S0.p.map((_,k)=>`<i class="${k<=i?'f':''}"></i>`).join('');$('stGo').textContent=i<S0.p.length-1?'Weiter':'Los geht’s!';cutNow=true;say(pg.x,false)};
  const close=()=>{ov.hidden=true;hush();st.story=st.story||{};st.story[lv]=1;save();after&&after()};
  $('stGo').onclick=()=>{A();if(i<S0.p.length-1){i++;draw()}else close()};$('stX').onclick=()=>{A();close()};ov.hidden=false;draw()}
+/* ---------- Aufwärmen: 30 Sekunden Finger-Turnen vor der ersten Übung des Tages ---------- */
+const HAND=`<svg viewBox="0 0 120 140" class="hsvg"><g class="hall"><rect x="26" y="62" width="68" height="66" rx="26" fill="#f6c9a0" stroke="#1d2b4f" stroke-width="3"/>
+ <g class="th"><rect x="2" y="70" width="22" height="46" rx="11" transform="rotate(-38 24 108)" fill="#f6c9a0" stroke="#1d2b4f" stroke-width="3"/></g>
+ ${[30,46,62,78].map((x,k)=>`<g class="fi f${k}"><rect x="${x}" y="${[18,8,12,24][k]}" width="14" height="${[56,64,60,48][k]}" rx="7" fill="#f6c9a0" stroke="#1d2b4f" stroke-width="3"/><rect x="${x+3}" y="${[20,10,14,26][k]}" width="8" height="7" rx="3" fill="#fff" opacity=".6"/></g>`).join('')}</g></svg>`;
+const WARM=[['ex1','Hände ausschütteln!'],['ex2','Faust machen, Finger auf!'],['ex3','Jeder Finger tippt den Daumen.'],['ex4','Finger-Regen auf dem Tisch!']];
+function warmUp(next){if(isBig()||st.warmDay===today())return next();const ov=$('warm');let i=0,tm=[];hush();
+ const done=()=>{tm.forEach(clearTimeout);ov.hidden=true;st.warmDay=today();save();hush();next()};
+ const step=()=>{if(i>=WARM.length){$('wN').textContent='Fertig! Jetzt sind die Finger warm.';say('Super! Jetzt sind deine Finger warm. Los geht’s!',false);tm.push(setTimeout(done,2600));return}
+  const [c,t]=WARM[i];$('wH').className='whand '+c;$('wN').textContent=t;$('wD').innerHTML=WARM.map((_,k)=>`<i class="${k<i?'f':k===i?'nx':''}"></i>`).join('');cutNow=true;say(t+(i===0?' Mach mit wie Anni.':''),false);
+  const T=$('wT');T.style.transition='none';T.style.strokeDashoffset=100;void T.getBoundingClientRect();T.style.transition='stroke-dashoffset 7s linear';T.style.strokeDashoffset=0;
+  tm.push(setTimeout(()=>{i++;if(i<=WARM.length)hitFx();step()},7000))};
+ $('wA').innerHTML=dress(1,ani(1,'happy'));$('wH').innerHTML=HAND;$('wX').onclick=()=>{A();done()};ov.hidden=false;say('Erst die Finger aufwärmen. Mach mit!',false);tm.push(setTimeout(step,2600))}
 /* ---------- Hör-Ratespiel „Wer singt da?“: Saite hören, Tier antippen ---------- */
 function quiz(){show('quiz','Wer singt da?');const N=8,g=grpOf(),mx=g==='k1'?3:g==='k2'?4:6,ORDR=[0,5,3,1,4,2];let r=0,first=0,miss=0,t=-1,busy=false,opts=[];
  const dts=()=>{$('qDots').innerHTML=Array.from({length:N},(_,k)=>`<i class="${k<r?'f':k===r?'nx':''}"></i>`).join('')+`<span class="dl">${r<N?'Noch '+(N-r):'Geschafft!'}</span>`};
