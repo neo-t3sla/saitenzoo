@@ -658,6 +658,12 @@ body::after{display:none}
 .dnext{display:grid;justify-items:center;padding:8px 14px;border-radius:18px;background:color-mix(in srgb,var(--line),transparent 40%)}.dnext small{color:var(--soft);font-weight:700}.dnext b{font-size:26px}
 .dbars{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:10px}.dbars span{min-width:34px;padding:2px 6px;border-radius:10px;background:var(--line);font-weight:800;font-size:14px;text-align:center;transition:background .2s,transform .2s}.dbars span.cur{background:var(--sun);color:#1d2b4f;transform:scale(1.15)}
 .dbeat{display:flex;justify-content:center;gap:12px}.dbeat i{width:18px;height:18px;border-radius:50%;background:var(--line);transition:transform .1s,background .1s}.dbeat i.on{background:var(--acc);transform:scale(1.4)}.dbeat i:first-child.on{background:var(--sun)}
+
+/* --- Demo-Modus --- */
+#demoBar{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:999px;background:rgba(29,43,79,.92);color:#fff;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:nowrap;max-width:calc(100vw - 20px)}
+#demoBar button{padding:6px 12px;border-radius:999px;background:var(--sun);color:#1d2b4f;font-weight:800;font-size:13px;min-height:36px}
+.dlive{width:10px;height:10px;border-radius:50%;background:#ff5f7a;animation:pop 1.2s infinite;flex:none}
+.demo-box{margin-top:14px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,var(--sun),transparent 82%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--sun),transparent 50%)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -780,6 +786,7 @@ body::after{display:none}
     <label>Vorlesen (Sprachausgabe)<input type="checkbox" id="pVoice"></label>
     <label>Stimme<select id="pVox"></select><button class="big" id="pVoxTry" type="button" style="font-size:16px;min-height:44px;padding:6px 14px">Probehören</button></label><p class="tiny" id="pVoxMsg" style="margin:4px 0 0"></p>
     <p class="tiny" style="margin:6px 0 0">Standard ist „Thorsten“: eine natürliche deutsche Stimme, die mit der App geladen wird und auf allen Geräten gleich klingt. Erzeugt mit dem freien Sprachsynthese-Programm Piper aus den Aufnahmen des Thorsten-Voice-Projekts (CC0). Alternativ lässt sich eine Stimme des Geräts wählen.</p>
+    <div class="demo-box"><b>Demo-Modus</b><p class="tiny" style="margin:2px 0 8px">Die App spielt alle Stufen einmal selbst durch, mit Geschichten, Band und Belohnungen. Der echte Fortschritt bleibt unverändert; zum Beenden oben auf „Demo beenden“ tippen.</p><div class="row"><button class="big sun" id="pDemo" type="button" style="font-size:17px;min-height:52px">Demo starten</button><button class="big" id="pDemoF" type="button" style="font-size:17px;min-height:52px">Schnelle Demo ohne Stimme</button></div></div>
     <div class="row" style="margin-top:14px"><button class="big" id="pRec" style="font-size:18px;min-height:52px" hidden>Letzte Übung anhören und ansehen</button><button class="big" id="pOnb" style="font-size:18px;min-height:52px">Einrichtung wiederholen</button><button class="big" id="pReset" style="font-size:18px;min-height:52px">Fortschritt löschen</button></div>
   </div>
   <div class="par">
@@ -927,7 +934,8 @@ const grpOf=()=>st.set.grp||((st.set.age||5)<=5?'k1':'k2');
 const isBig=()=>['teen','adult'].includes(grpOf());
 function setGrp(g){const s=st.set;s.grp=g;s.age=GRP.find(x=>x[0]===g)[2];if(g==='k1'||g==='k2'){s.perDay=1;s.speed=0}else if(g==='k3'){s.perDay=2;s.speed=1;s.who='kind'}else{s.perDay=0;s.speed=2;s.who='kind'}save()}
 const pJ=p=>JSON.stringify(p,(k,v)=>k==='mod'?undefined:v),lastJ={};root.profiles.forEach(p=>lastJ[p.id]=pJ(p));
-const save=()=>{try{if(st&&st.id){const j=pJ(st);if(j!==lastJ[st.id]){if(lastJ[st.id]!==undefined||!st.mod)st.mod=Date.now();lastJ[st.id]=j;syDirty()}}localStorage.setItem('saitenzoo-v4',JSON.stringify(root))}catch(e){}};
+let DEMO=null;
+const save=()=>{if(DEMO)return;try{if(st&&st.id){const j=pJ(st);if(j!==lastJ[st.id]){if(lastJ[st.id]!==undefined||!st.mod)st.mod=Date.now();lastJ[st.id]=j;syDirty()}}localStorage.setItem('saitenzoo-v4',JSON.stringify(root))}catch(e){}};
 /* Abgleich mit einem privaten GitHub-Repository. Repository-Name und Zugangsschlüssel liegen nur in diesem Browser, nie im Programm und nie in der Sicherungsdatei. */
 save();
 let SY=null;try{SY=JSON.parse(localStorage.getItem('saitenzoo-sync'))}catch(e){}
@@ -1125,7 +1133,7 @@ function yin(buf,sr,nearF){const h=buf.length>>1,x=new Float32Array(h);for(let k
 const cents=(f,g)=>1200*Math.log2(f/g);
 const near=f=>{let bi=-1,bc=1e9;S.forEach((s,i)=>{const c=Math.abs(cents(f,s.f));if(c<bc){bc=c;bi=i}});return bc<150?bi:-1};
 const match=(f,t)=>f>0&&[0,1200,-1200].some(o=>Math.abs(cents(f,S[t].f)-o)<=50);
-const hit=(t,i,f)=>i===t||match(f,t),hitG=hit;
+const hit=(t,i,f)=>!!DEMO||i===t||match(f,t),hitG=hit;
 const med=a=>{const s=[...a].sort((p,q)=>p-q);return s[s.length>>1]};
 /* Welcher Griff klingt? Anteil der Griff-Töne an allen Tönen, die in einem der Griffe vorkommen */
 function chordHeard(CS){mic.snap();const U={};Object.values(CS).forEach(c=>c.nt.forEach(n=>{const f=S[n[0]].f*2**(n[1]/12);U[Math.round(f)]=mic.peak(f)}));const tot=Object.values(U).reduce((a,b)=>a+b,0)||1,r={};
@@ -1134,7 +1142,7 @@ function chordHeard(CS){mic.snap();const U={};Object.values(CS).forEach(c=>c.nt.
 const mic={on:false,fail:false,hold:false,muteT:0,floor:0,subs:new Set(),stream:null,
  mute(t){this.muteT=Math.max(this.muteT,t)},
  emit(e){this.subs.forEach(f=>f(e))},
- async start(){if(this.on)return true;if(this.fail)return false;
+ async start(){if(DEMO)return false;if(this.on)return true;if(this.fail)return false;
   try{let a=A();if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('kein getUserMedia');
    audioMode('play-and-record');const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
    this.stream=s;let src,an,an2,sr,bw;const F2=new Float32Array(8192);
@@ -1355,7 +1363,7 @@ function map(){if(isBig())return amap();show('map','Spielen');const best=k=>st.s
   const zs=z0?(k?'</div></div>':'')+`<div class="zone z${lvI>=0?lvI:3}"><i class="zdeco zl"></i><i class="zdeco zr"></i><i class="zfl"></i><div class="zin">`:'';
   return zs+hd+`<button class="stone ${s==='open'?'':s==='sleep'?'sleep':'lock'} ${k===nextK?'next':''}" data-k="${k}" ${s==='open'?'':'aria-disabled="true"'}><div class="ph">${ani(l.a,best(k)?'happy':s==='sleep'?'low':'calm')}${s==='sleep'?MOON:''}</div><div><div class="nm">${l.t}</div><div class="stars">${[1,2,3].map(n=>STAR(best(k)>=n)).join('')}</div></div></button>`}).join('')+'</div></div>';
  $('path').querySelectorAll('.zone').forEach((z,zi)=>{if(zi<STORY.length){const b=document.createElement('button');b.className='zst';b.setAttribute('aria-label','Geschichte hören');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z" fill="#fff"/><path d="M12 6v14"/></svg>';b.onclick=()=>{A();story(zi)};z.appendChild(b)}});
- {const lvN=LV.findIndex(v=>nextK>=v.a&&nextK<=v.b);if(nextK>=0&&lvN>=0&&!(st.story||{})[lvN]&&!isBig()){setTimeout(()=>{if(scr==='map'&&$('intro').hidden)story(lvN)},700)}}
+ {const lvN=LV.findIndex(v=>nextK>=v.a&&nextK<=v.b);if(nextK>=0&&lvN>=0&&!(st.story||{})[lvN]&&!isBig()&&!DEMO){setTimeout(()=>{if(scr==='map'&&$('intro').hidden)story(lvN)},700)}}
  {const nx=$('path').querySelector('.stone.next');if(nx&&nx.getBoundingClientRect().top>innerHeight*.7)setTimeout(()=>nx.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'}),600)}
  $('path').querySelectorAll('.stone').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,s=states[k];if(s!=='open'){blip();say(s==='soon'?'Das kommt bald!':s==='sleep'?'Die Gitarre schläft jetzt. Morgen geht es hier weiter! Du kannst alles andere nochmal spielen.':'Spiel zuerst den Stein davor.',false);return}lesson(k)});
  const sl=states.includes('sleep');
@@ -1429,7 +1437,7 @@ async function runLesson(k){show('les',k.song?k.song.t:k.al!=null?AL[k.al].t:L[k
   onPluck=(i,f)=>{if(!wait)return;const t=seq[r];if(hit(t,i,f)||tr.miss()){wait=false;tr.reset();const dd=$('dd');dd.innerHTML=ani(t,'happy');bounce(dd);blip();r++;dots(r,6);glow(-1);
     if(r>=6){cheer();say('Super! Du kennst die dicke und die dünne Saite!',false);end(miss<3?3:2)}else later(ask,1300)}
    else{miss++;glow(t);say(`Das war ${S[i>=0?i:0].name}. Probier die leuchtende Saite!`,false)}}}
- if(k===4||k===9){const fin=k===9,DUR=fin?60:45,P=60/(fin?80:70);let n=0,t1=0;pitchy=false;dots(0,3);
+ if(k===4||k===9){const fin=k===9,DUR=DEMO?(DEMO.fast?14:24):fin?60:45,P=60/(fin?80:70);let n=0,t1=0;pitchy=false;dots(0,3);
   stage.innerHTML=`<div style="width:100%;display:grid;gap:16px"><div class="band">${S.map((s,i)=>`<div id="bd${i}">${ani(i,'calm')}</div>`).join('')}</div><div class="bub" id="cc">Konzert!</div></div>`;
   say(fin?'Das große Konzert! Zeig der Band alles, was du kannst: dicke und dünne Saiten, laut und leise, Regenbogen. Am Ende gibt es eine Urkunde!':'Konzert-Tag! Die Band spielt Musik. Zupf so viele Saiten, wie du magst. Es gibt kein Falsch!');
   later(()=>{const a=A();let bt=a.currentTime+.2,beat=0;t1=bt+DUR;
@@ -1446,7 +1454,7 @@ async function runLesson(k){show('les',k.song?k.song.t:k.al!=null?AL[k.al].t:L[k
   const flash=()=>{const c=$('clap');if(!c)return;c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit')};
   onOnset=t=>{flash();if(!on)return;const b=Math.round((t-t0)/P);if(b<0||b>=N||hits.has(b))return;if(Math.abs(t-(t0+b*P))<Math.min(.3,P*.4)){hits.add(b);dots(hits.size,N)}};
   say('Erst klatschen! Klatsch in die Hände, immer wenn Dodo trommelt. Du kannst auch auf das Bild tippen.',false);
-  later(()=>{const a=A(),s0=a.currentTime+.2;t0=s0+4*P;for(let b=0;b<4;b++)click(s0+b*P,b===0);for(let b=0;b<N;b++)click(t0+b*P,b%4===0);on=true;
+  later(()=>{const a=A(),s0=a.currentTime+.2;t0=s0+4*P;demoBeats(t0,P,N,t=>onOnset(t));for(let b=0;b<4;b++)click(s0+b*P,b===0);for(let b=0;b<N;b++)click(t0+b*P,b%4===0);on=true;
    for(let b=0;b<4;b++)later(()=>{const e=$('cb');if(e)e.textContent=String(b+1)},(.2+b*P)*1000);
    for(let b=0;b<N;b++)later(()=>{const e=$('cb');if(e)e.textContent='Klatsch!';const d=$('cdodo'),r=$('cring');[d,r].forEach(x=>{if(x){x.classList.remove('beat');void x.offsetWidth;x.classList.add('beat')}})},(.2+(4+b)*P)*1000);
    later(()=>{on=false;onOnset=prev;stage.onpointerdown=null;const h=hits.size,e=$('cb');if(e)e.textContent=h+' von '+N;say(h>=6?'Toll geklatscht! Jetzt mit der Gitarre.':'Gut gemacht! Jetzt probieren wir es mit der Gitarre.',false);later(next,3200)},(.2+(4+N)*P+.6)*1000)},5600)};
@@ -1459,7 +1467,7 @@ async function runLesson(k){show('les',k.song?k.song.t:k.al!=null?AL[k.al].t:L[k
    stage.innerHTML=`<div class="hits" id="hits"></div><div class="ball" id="ball"></div><div class="rh" id="rh">${ani(3,'calm')}</div><div class="bub" id="rb" style="position:absolute;top:10px;right:18px">Bereit?</div>`;
    let warm=0;say('Erst üben: Zupf eine Saite, dann hüpft der Ball auf Gina. Zupf viermal, so langsam du willst.',false);
    const drop=()=>{const el=$('ball');el.style.transition='transform .25s ease-in';el.style.transform='translateY(150px)';const r=$('rh');r.innerHTML=ani(3,'happy');later(()=>{el.style.transition='transform .35s ease-out';el.style.transform='translateY(0)';r.innerHTML=ani(3,'calm')},280)};
-   const go=()=>{const a=A();const s0=a.currentTime+.3;t0=s0+4*P;for(let b=0;b<4;b++)click(s0+b*P,b===0);for(let b=0;b<N;b++)click(t0+b*P,false);started=true;
+   const go=()=>{const a=A();const s0=a.currentTime+.3;t0=s0+4*P;demoBeats(t0,P,N,t=>onOnset(t));for(let b=0;b<4;b++)click(s0+b*P,b===0);for(let b=0;b<N;b++)click(t0+b*P,false);started=true;
     ['1','2','3','4'].forEach((x,j)=>later(()=>{const r=$('rb');if(r)r.textContent=x},(.3+j*P)*1000));later(()=>{const r=$('rb');if(r)r.textContent=''},(.3+4*P)*1000);
     const draw=()=>{raf=requestAnimationFrame(draw);const now=A().currentTime,ph=(now-s0)/P;const el=$('ball');if(!el)return;
      const fr=((ph%1)+1)%1;const hgt=1-4*(fr-.5)*(fr-.5);el.style.transform=`translateY(${(1-hgt)*150}px)`;
@@ -1491,7 +1499,7 @@ async function runLesson(k){show('les',k.song?k.song.t:k.al!=null?AL[k.al].t:L[k
     else{miss++;glow(t);say(nE('Fast')+` Hör nochmal: ${S[t].name}.`,false);wait=false;later(()=>{playStr(t,0,.8)},1800);later(()=>{wait=true},2900)}};round()}}
  /* ---------- Stufe 2: gegriffene Töne ---------- */
  const nf=([s,fr])=>S[s].f*2**(fr/12);
- const noteHit=(f,n)=>{const r=f>0&&[0,1200,-1200].some(o=>Math.abs(cents(f,nf(n))-o)<=50);mark(n,r);return r};
+ const noteHit=(f,n)=>{const r=!!DEMO||f>0&&[0,1200,-1200].some(o=>Math.abs(cents(f,nf(n))-o)<=50);mark(n,r);return r};
  const fb=(tg,onNote)=>{const g=$('gtr');g.classList.add('neck');
   g.innerHTML=`<div class="frow fh"><span class="fo"></span><div class="fcells"><span>1</span><span>2</span><span>3</span></div></div>`+S.map((s,i)=>`<div class="frow" style="--c:${s.c};--w:${s.w}px"><button class="fo ${tg&&tg[0]===i&&tg[1]===0?'glow':''}" data-s="${i}" data-f="0" aria-label="Saite ${s.n} leer">${s.n}</button><div class="fcells">${[1,2,3].map(f=>`<button data-s="${i}" data-f="${f}" aria-label="Saite ${s.n}, Feld ${f}">${tg&&tg[0]===i&&tg[1]===f?`<b class="fdot">${f}</b>`:''}</button>`).join('')}</div></div>`).join('');
   g.querySelectorAll('button').forEach(b=>b.onpointerdown=ev=>{ev.preventDefault();if(!alive)return;const n=[+b.dataset.s,+b.dataset.f];playF(nf(n));logP(n[0],nf(n),n,1);onNote(n)})};
@@ -1508,7 +1516,7 @@ async function runLesson(k){show('les',k.song?k.song.t:k.al!=null?AL[k.al].t:L[k
      if(replay){const [tm,te]=playSeq(seq,replay,2600,()=>alive);if(BH)bandReplay(BH,seq,replay,2600);later(()=>{cheer();end(miss<4?3:2)},te+400)}else{cheer();end(miss<4?3:2)}}else{draw();tell()}};
   const tell=()=>{if(r>=seq.length)return;const fr=seq[r][1];if(fr===last&&r>2)return;last=fr;say(isBig()?(fr===0?'Leere Saite.':fr===1?'Finger eins, erstes Feld.':fr===2?'Finger zwei, zweites Feld.':'Finger drei, drittes Feld.'):fr===0?'Jetzt ohne Finger. Zupf die leuchtende Saite.':fr===1?'Finger eins ins erste Feld. Drück fest und zupf!':fr===2?'Finger zwei ins zweite Feld. Drück fest und zupf!':'Finger drei ins dritte Feld. Drück fest und zupf!',false)};
   const draw=()=>{const n=seq[Math.min(r,seq.length-1)],fin=r>=seq.length;stage.innerHTML=`<div style="width:100%;display:grid;gap:10px;justify-items:center"><div class="one" id="ng" style="width:min(150px,42%)">${isBig()?`<div class="nn" style="--c:${S[n[0]].c}">${fin?'✓':NN(n)}</div>`:ani(n[0],fin?'happy':'calm')}</div><div class="bub">${fin?'Geschafft!':(isBig()?`Ton ${NN(n)} · ${S[n[0]].n}-Saite · `:'')+(n[1]?`Finger ${n[1]} · Feld ${n[1]}`:isBig()?'leer':'Ohne Finger')}</div><div class="song">${seq.map((x,j)=>chip(x,j<r?'past':j===r?'cur':'')).join('')}</div></div>`;if(!fin)fb(n,onN)};
-  const onN=n=>{if(r>=seq.length)return;const t=seq[r],g=n[0]===t[0]&&n[1]===t[1];mark(t,g);if(g)adv();else nope()};
+  const onN=n=>{if(r>=seq.length)return;const t=seq[r],g=!!DEMO||n[0]===t[0]&&n[1]===t[1];mark(t,g);if(g)adv();else nope()};
   const nope=()=>{miss++;if(tr.miss())return adv();say(isBig()?'Nicht ganz. Schlag den gezeigten Ton nochmal an.':nE('Fast')+(seq[r][1]?' Drück den Finger fest auf den leuchtenden Punkt und zupf nochmal.':' Nimm den Finger weg und zupf die leuchtende Saite.'),false)};
   onPluck=(i,f)=>{if(r>=seq.length)return;if(noteHit(f,seq[r]))adv();else nope()};
   say(intro);draw();later(tell,5200)};
@@ -1520,13 +1528,13 @@ async function runLesson(k){show('les',k.song?k.song.t:k.al!=null?AL[k.al].t:L[k
   say(l?'Finger-Turnen! Das ist deine rechte Hand. Mit ihr greifst du die Töne. Jeder Finger hat eine Nummer.':'Finger-Turnen! Das ist deine linke Hand. Mit ihr greifst du die Töne. Jeder Finger hat eine Nummer.');draw();later(ask,7500)}
  /* Mitspielen im Takt: Die App gibt das Tempo vor. Ein Ton zählt, wenn er gespielt wird, solange er dran ist. */
  const beatGame=seq=>{if(st.clapDay!==today()){st.clapDay=today();save();return clapPhase(60/[60,80,100][st.set.speed||0],()=>beatGame(seq))}const B=60000/[60,80,100][st.set.speed||0],N=seq.length,at=[];let t=0,i=-1,hits=0,got=false;seq.forEach(n=>{at.push(t);t+=nLen(n)*B});dots(0,N);const BH=harm(seq);bandUI(true);
-  const draw=()=>{const fin=i>=N,n=seq[Math.max(0,Math.min(i,N-1))];stage.innerHTML=`<div style="width:100%;display:grid;gap:10px;justify-items:center"><div class="one" id="ng" style="width:min(150px,42%)">${isBig()?`<div class="nn" style="--c:${S[n[0]].c}">${fin?'✓':NN(n)}</div>`:ani(n[0],fin?'happy':'calm')}</div><div class="bub" id="bgB">${fin?`${hits} von ${N} Tönen im Takt`:i<0?'Gleich geht es los …':n[1]?`Finger ${n[1]} · Feld ${n[1]}`:'Ohne Finger'}</div><div class="song">${seq.map((x,j)=>chip(x,j<i?'past':j===i?'cur':'')).join('')}</div></div>`;fb(fin||i<0?null:n,n2=>{if(i>=0&&i<N&&!got){const g=n2[0]===seq[i][0]&&n2[1]===seq[i][1];mark(seq[i],g);if(g)ok()}})};
+  const draw=()=>{const fin=i>=N,n=seq[Math.max(0,Math.min(i,N-1))];stage.innerHTML=`<div style="width:100%;display:grid;gap:10px;justify-items:center"><div class="one" id="ng" style="width:min(150px,42%)">${isBig()?`<div class="nn" style="--c:${S[n[0]].c}">${fin?'✓':NN(n)}</div>`:ani(n[0],fin?'happy':'calm')}</div><div class="bub" id="bgB">${fin?`${hits} von ${N} Tönen im Takt`:i<0?'Gleich geht es los …':n[1]?`Finger ${n[1]} · Feld ${n[1]}`:'Ohne Finger'}</div><div class="song">${seq.map((x,j)=>chip(x,j<i?'past':j===i?'cur':'')).join('')}</div></div>`;fb(fin||i<0?null:n,n2=>{if(i>=0&&i<N&&!got){const g=!!DEMO||n2[0]===seq[i][0]&&n2[1]===seq[i][1];mark(seq[i],g);if(g)ok()}})};
   const ok=()=>{if(got)return;got=true;hits++;dots(hits,N);bounce($('ng'))};
   onPluck=(pi,f)=>{if(i>=0&&i<N&&!got&&noteHit(f,seq[i]))ok()};
   say('Jetzt im Takt. Erst zählen wir bis vier, dann spielst du mit.');draw();const lead=5600+4*B;
   for(let c=0;c<4;c++)later(()=>{click(A().currentTime,c===0);const e=$('bgB');if(e)e.textContent=String(4-c)},5600+c*B);
   for(let b2=0;b2*B<t;b2++)later(()=>{const tt=A().currentTime;if(micOn())click(tt,b2%4===0);bandBeat(BH,b2,tt,B)},lead+b2*B);
-  seq.forEach((n,j)=>later(()=>{i=j;got=false;draw()},lead+at[j]-Math.min(160,B*.22)));
+  seq.forEach((n,j)=>later(()=>{i=j;got=false;draw()},lead+at[j]-Math.min(160,B*.22)));if(DEMO)seq.forEach((n,j)=>later(()=>{if(Math.random()<.92)onPluck(n[0],-1,null)},lead+at[j]+60));
   later(()=>{i=N;draw();cheer();end(hits>=N*.8?3:hits>=N*.5?2:1)},lead+t+500)};
  const chordGame=(seq,intro,outro,CS,aI,dly)=>{RL.cs=CS===CH?'CH':'AC';let r=0,miss=0,last='',busy=0;const tr=tries();pitchy=false;dots(0,seq.length);
   const cfb=c=>{const g=$('gtr');g.classList.add('neck');const on=i=>c&&c.nt.some(n=>n[0]===i),fg=(i,f)=>c&&c.fg.find(x=>x[0]===i&&x[1]===f);
@@ -1686,6 +1694,31 @@ function duet(x){const seq=sNotes(x),H=harm(seq),big=isBig();show('duet','Duett:
   seq.forEach((n,j)=>tm.push(setTimeout(()=>{document.querySelectorAll('#dSong .nt').forEach(e=>{const k=+e.dataset.j;e.classList.toggle('past',k<j);e.classList.toggle('cur',k===j)});if(help)playF(NF(n),0,.32);const av=document.querySelector('.dav');if(av){av.classList.remove('dance');void av.offsetWidth;av.classList.add('dance')}},lead+at[j])));
   tm.push(setTimeout(()=>{run=false;confetti();jingle();st.duet=st.duet||{};st.duet[x.id]=(st.duet[x.id]||0)+1;save();over({title:'Tolles Duett!',stars:3,stk:'',again:()=>duet(x),next:songs,nx:'Ihr seid eine richtige Band!'});sayAfter('Was für ein tolles Duett! Ihr seid eine richtige Band.',300)},lead+t+600))};
  draw();say(big?'Duett: Eine Person spielt die Griffe, die andere die Melodie. Die App zählt bis vier und gibt den Takt vor.':'Ein Duett! Mama oder Papa spielt die Griffe, du spielst die Melodie. Tipp auf Los, dann zählen wir bis vier.')}
+/* ---------- Demo-Modus: die App spielt alle Stufen selbst durch (Simulation, ohne Mikrofon, ohne zu speichern) ---------- */
+function demoBeats(t0,P,N,fn){if(!DEMO)return;const a=A();for(let b=0;b<N;b++){if(Math.random()<.1)continue;const ms=(t0+b*P-a.currentTime+.03)*1000;setTimeout(()=>{if(DEMO&&scr==='les')fn(A().currentTime)},Math.max(0,ms))}}
+function demoStart(fast){const base=st,cnt=L.filter(l=>!l.soon).length;
+ const p=mkP({onb:true,holdSeen:false,name:base.name,avatar:base.avatar??3,nameRec:base.nameRec,set:Object.assign({},base.set,{grp:'k2',age:6,unlock:true,perDay:0,voice:!fast,lefty:base.set.lefty,guitar:3})});
+ DEMO={k:0,n:cnt,fast,doneAt:0,stAt:0,rr:0,base};st=p;document.body.classList.add('demo');
+ let bar=$('demoBar');if(!bar){bar=document.createElement('div');bar.id='demoBar';document.body.appendChild(bar)}
+ bar.innerHTML=`<span class="dlive"></span><span id="demoTx">Demo</span><button id="demoX" type="button">Demo beenden</button>`;$('demoX').onclick=()=>demoStop();
+ demoLabel();clearInterval(DEMO.iv);DEMO.iv=setInterval(demoTick,fast?650:1200);home();setTimeout(()=>{if(DEMO)hold(()=>demoNext())},fast?1500:5000)}
+function demoLabel(){const t=$('demoTx');if(!t||!DEMO)return;const k=DEMO.k,lv=LV.findIndex(v=>k>=v.a&&k<=v.b);t.textContent=k>=DEMO.n?'Demo: fertig':`Demo · Stufe ${lv+1} · Lektion ${k+1} von ${DEMO.n}`}
+function demoStop(){DEMO=null;location.reload()}
+function demoNext(){if(!DEMO)return;demoLabel();if(DEMO.k>=DEMO.n){clearInterval(DEMO.iv);DEMO.fin=1;stickers();setTimeout(()=>{if(!DEMO)return;home();say('Das war die Demo. Alle Stufen sind gespielt!',false);const t=$('demoTx');if(t)t.textContent='Demo fertig: alle Stufen gespielt';$('demoX').textContent='Zurück zur App'},DEMO.fast?3000:6000);return}
+ const k=DEMO.k,lvN=LV.findIndex(v=>v.a===k);if(lvN>=0&&!(st.story||{})[lvN]){map();setTimeout(()=>{if(DEMO&&$('story').hidden)story(lvN,()=>{if(DEMO)lesson(k)})},900);return}lesson(k)}
+function demoTick(){if(!DEMO)return;const now=performance.now(),D=DEMO,click=id=>{const e=$(id);if(e)e.click()};
+ if(!$('story').hidden){if(!D.stAt)D.stAt=now;if(now-D.stAt>(D.fast?1400:Math.max(3000,speakEnd-now+900))){D.stAt=0;click('stGo')}return}D.stAt=0;
+ if(!$('warm').hidden){click('wX');return}
+ if(!$('intro').hidden){if(!D.inAt)D.inAt=now;if(now-D.inAt>(D.fast?900:3500)){D.inAt=0;click('iGo')}return}D.inAt=0;
+ if(!$('done').hidden){if(!D.doneAt)D.doneAt=now;if(now-D.doneAt>(D.fast?1600:3200)){D.doneAt=0;$('done').hidden=true;D.k++;demoNext()}return}D.doneAt=0;
+ if(scr==='hold'){if(!D.hAt)D.hAt=now;if(now-D.hAt>(D.fast?2500:9000)){D.hAt=0;click('holdGo')}return}
+ if(scr!=='les')return;
+ const stg=$('lStage'),opt=stg&&stg.querySelector('.speeds .big');if(opt){opt.click();return}
+ const tap=el=>el&&el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));
+ const tg=stg&&stg.querySelectorAll('[data-g]');if(tg&&tg.length){tap([...tg].find(e=>e.querySelector('[fill="#ffe680"],[fill="#ffd23f"]'))||tg[0]);return}
+ const g=$('gtr');if(!g||g.hidden)return;
+ if(g.classList.contains('neck')){const dot=g.querySelector('.fdot'),btn=dot&&dot.closest('button')||g.querySelector('.fo.glow')||g.querySelector('.fcells button,.frow button');if(btn)tap(btn);else tap(g);return}
+ const gl=g.querySelector('.str.glow');if(gl){tap(gl);return}const ss=g.querySelectorAll('.str');if(ss.length){tap(ss[D.rr++%ss.length])}}
 /* ---------- Hör-Ratespiel „Wer singt da?“: Saite hören, Tier antippen ---------- */
 function quiz(){show('quiz','Wer singt da?');const N=8,g=grpOf(),mx=g==='k1'?3:g==='k2'?4:6,ORDR=[0,5,3,1,4,2];let r=0,first=0,miss=0,t=-1,busy=false,opts=[];
  const dts=()=>{$('qDots').innerHTML=Array.from({length:N},(_,k)=>`<i class="${k<r?'f':k===r?'nx':''}"></i>`).join('')+`<span class="dl">${r<N?'Noch '+(N-r):'Geschafft!'}</span>`};
@@ -1869,7 +1902,7 @@ function parents(){show('par',isBig()?'Einstellungen':'Eltern');const s=st.set;
    if(e.rms>e.thr){loud++;mx=Math.max(mx,e.rms)}if(e.f>0){pitched++;const i=near(e.f);$('mtNote').textContent=(i>=0?`${S[i].name} (${S[i].n}) · `:'')+e.f.toFixed(1).replace('.',',')+' Hz'}
    const el=(performance.now()-t0)/1000;$('mtMsg').textContent=loud<8?(el>6?'Es kommt kaum etwas an. Gitarre näher ans Gerät halten oder die Empfindlichkeit auf „Hoch“ stellen. Bleibt der Balken links vom Strich, liegt es am Mikrofon des Geräts.':'Zupfen Sie jetzt eine Saite …'):pitched<loud*.4?'Es kommt Schall an, aber kein klarer Ton. Das Gerät filtert vermutlich: Mikrofonmodus auf „Standard“ stellen (siehe unten) und Nebengeräusche vermeiden.':'Alles gut: Die Töne kommen klar an. Wird trotzdem etwas nicht erkannt, liegt es an der App. Bitte melden, bei welcher Saite.'})};
  const bind=(id,key,num,chk)=>{const el=$(id);if(chk){el.checked=!!s[key];el.onchange=()=>{s[key]=el.checked;save();stand()}}else{el.value=s[key];el.onchange=()=>{s[key]=num?+el.value:el.value;save()}}};
- $('pOnb').onclick=()=>{st.onb=false;save();onboard()};bind('pWho','who');bind('pTol','tol',1);bind('pStart','start');bind('pSpeed','speed',1);bind('pSens','sens',1);bind('pPerDay','perDay',1);bind('pUnlock','unlock',0,1);bind('pLefty','lefty',0,1);bind('pBday','bday');bind('pVoice','voice',0,1);
+ $('pOnb').onclick=()=>{st.onb=false;save();onboard()};bind('pWho','who');bind('pTol','tol',1);bind('pStart','start');bind('pSpeed','speed',1);bind('pSens','sens',1);bind('pPerDay','perDay',1);bind('pUnlock','unlock',0,1);bind('pLefty','lefty',0,1);$('pDemo').onclick=()=>{A();demoStart(false)};$('pDemoF').onclick=()=>{A();demoStart(true)};bind('pBday','bday');bind('pVoice','voice',0,1);
  const pv=$('pVox'),vs=deVoices();pv.innerHTML='<option value="thorsten">Thorsten (natürlich, eingebaut)</option>'+vs.map(v=>`<option>${v.name.replace(/[<&]/g,'')}</option>`).join('');pv.value=useThorsten()?'thorsten':(vox?vox.name:'thorsten');
  pv.onchange=()=>{st.set.voiceName=pv.value;save();pickVoice()};$('pVoxTry').onclick=()=>{const m=$('pVoxMsg');sayForce=performance.now()+15000;cutNow=true;let a=null;try{a=A();if(a.state==='closed')rebuildAudio(),a=A();unlock();tone(523,a.currentTime+.05,.25,'sine',.3);tone(784,a.currentTime+.3,.35,'sine',.3)}catch(e){}
   say('Hallo! Ich bin die Stimme vom Saitenzoo. Zupf mal die dicke Saite!',false);m.textContent='Prüfe die Tonausgabe …';const c0=a?a.currentTime:0;
