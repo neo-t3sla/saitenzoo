@@ -535,6 +535,23 @@ body::after{display:none}
 .wkc rect:hover+path{opacity:.8}
 .wks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px;text-align:center}
 .wkst{display:grid;justify-items:center;gap:2px;font-weight:800;font-size:15px}.wkst .nt{width:32px!important;height:32px;font-size:16px}.wkst small{font-size:11px;font-weight:700;color:var(--soft);line-height:1.1}
+
+/* --- Haltung als Ablauf: hinsetzen, Gitarre aufs Bein, dicke Saite oben, Hände --- */
+#holdpic .hk{animation:hk 12s var(--ease) infinite}
+#holdpic .hg{animation:hg 12s var(--ease) infinite}
+#holdpic .hl{animation:hl 12s ease infinite}
+#holdpic .hh{animation:hh 12s ease infinite}
+#holdpic .ht{animation:ht .5s ease-in-out infinite alternate}
+#holdpic .hs0{animation:hs0 12s ease infinite}
+@keyframes hk{0%{transform:translateY(-34px)}9%,100%{transform:translateY(0)}}
+@keyframes hg{0%,22%{transform:translate(300px,-60px) rotate(18deg);opacity:0}25%{opacity:1}36%,96%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes hl{0%,50%{opacity:0}55%,96%{opacity:1}100%{opacity:0}}
+@keyframes hh{0%,75%{opacity:0}79%,96%{opacity:1}100%{opacity:0}}
+@keyframes ht{to{transform:translate(4px,6px)}}
+@keyframes hs0{0%,52%,75%,100%{stroke-width:4px}58%,64%,70%{stroke-width:9px}61%,67%{stroke-width:4px}}
+.steps.anim div{animation:stepHi 12s infinite}
+.steps.anim div:nth-child(2){animation-delay:3s}.steps.anim div:nth-child(3){animation-delay:6s}.steps.anim div:nth-child(4){animation-delay:9s}
+@keyframes stepHi{0%,24%{transform:translateY(-4px) scale(1.05);box-shadow:0 0 0 4px var(--sun),var(--sh)}26%,100%{transform:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -585,7 +602,7 @@ body::after{display:none}
 
 <section id="s-hold" class="scr">
   <div class="holdpic"><div class="tiny" style="text-align:center">So sieht es von vorne aus</div><div id="holdpic"></div></div>
-  <div class="steps"><div><b>1</b>Hinsetzen</div><div><b>2</b>Gitarre aufs Bein, Hals zur Seite</div><div><b>3</b>Dicke Saite oben</div><div id="stepHand"><b>4</b>Linke Hand am Hals, rechter Daumen zupft</div></div>
+  <div class="steps anim"><div><b>1</b>Hinsetzen</div><div><b>2</b>Gitarre aufs Bein, Hals zur Seite</div><div><b>3</b>Dicke Saite oben</div><div id="stepHand"><b>4</b>Linke Hand am Hals, rechter Daumen zupft</div></div>
   <button class="big sun" id="holdGo" style="width:100%">Los geht's!</button>
 </section>
 
@@ -1084,23 +1101,23 @@ function gcap(i){return `<span class="num" style="background:${S[i].c}">${S[i].n
 function holdPic(){const l=st.set.lefty;const g=`
  <rect x="0" y="236" width="520" height="24" fill="#7dd56f"/>
  <rect x="170" y="190" width="200" height="16" rx="8" fill="#c98a4b"/><rect x="190" y="200" width="12" height="40" fill="#c98a4b"/><rect x="340" y="200" width="12" height="40" fill="#c98a4b"/>
- <rect x="200" y="176" width="44" height="64" rx="18" fill="#2462c6"/><rect x="262" y="176" width="44" height="64" rx="18" fill="#2462c6"/>
+ <g class="hk"><rect x="200" y="176" width="44" height="64" rx="18" fill="#2462c6"/><rect x="262" y="176" width="44" height="64" rx="18" fill="#2462c6"/>
  <rect x="196" y="90" width="114" height="100" rx="40" fill="#ff9f1c"/>
  <circle cx="253" cy="54" r="40" fill="#f6c9a0"/><path d="M213 48q8-38 46-36q36 2 34 40q-14-20-40-20t-40 16z" fill="#6b3f1f"/>
- <circle cx="239" cy="58" r="5" fill="${INK}"/><circle cx="267" cy="58" r="5" fill="${INK}"/><path d="M242 72q11 9 22 0" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
- <g transform="rotate(-8 250 150)">
+ <circle cx="239" cy="58" r="5" fill="${INK}"/><circle cx="267" cy="58" r="5" fill="${INK}"/><path d="M242 72q11 9 22 0" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
+ <g class="hg"><g transform="rotate(-8 250 150)">
   <rect x="270" y="132" width="200" height="30" fill="#8a5a2b" stroke="${INK}" stroke-width="3"/>
   <path d="M470 128 L510 120 L510 172 L470 166Z" fill="#c98a4b" stroke="${INK}" stroke-width="3"/>
   <circle cx="205" cy="148" r="58" fill="#d79a58" stroke="${INK}" stroke-width="3"/><circle cx="262" cy="146" r="44" fill="#d79a58" stroke="${INK}" stroke-width="3"/><circle cx="246" cy="147" r="15" fill="#5a3517"/>
-  ${[0,1,2,3,4,5].map(k=>`<line x1="190" y1="${136+k*4.4}" x2="472" y2="${136+k*4.4}" stroke="${k===0?S[0].c:k===5?S[5].c:'#efe7da'}" stroke-width="${k===0?4:k===5?1.6:1.4}"/>`).join('')}
-  <circle cx="420" cy="152" r="14" fill="#f6c9a0" stroke="${INK}" stroke-width="2.5"/><circle cx="232" cy="160" r="14" fill="#f6c9a0" stroke="${INK}" stroke-width="2.5"/>
- </g>
+  ${[0,1,2,3,4,5].map(k=>`<line x1="190" y1="${136+k*4.4}" x2="472" y2="${136+k*4.4}" stroke="${k===0?S[0].c:k===5?S[5].c:'#efe7da'}" stroke-width="${k===0?4:k===5?1.6:1.4}" ${k===0?'class="hs0"':''}/>`).join('')}
+  <g class="hh"><circle cx="420" cy="152" r="14" fill="#f6c9a0" stroke="${INK}" stroke-width="2.5"/><circle class="ht" cx="232" cy="160" r="14" fill="#f6c9a0" stroke="${INK}" stroke-width="2.5"/></g>
+ </g></g>
 `;
  const lab=(x,y,t,c)=>`<text x="${x}" y="${y}" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="20" fill="${c}" text-anchor="middle">${t}</text>`;
  const X=x=>l?520-x:x;
- return `<svg viewBox="0 0 520 260" role="img" aria-label="So hält man die Gitarre"><g ${l?'transform="translate(520,0) scale(-1,1)"':''}>${g}<path d="M440 92 L432 124" stroke="${S[0].d}" stroke-width="4" marker-end="url(#ar)"/><path d="M426 208 L420 176" stroke="${S[5].d}" stroke-width="4"/></g>
+ return `<svg viewBox="0 0 520 260" role="img" aria-label="So hält man die Gitarre"><g ${l?'transform="translate(520,0) scale(-1,1)"':''}>${g}<g class="hl"><path d="M440 92 L432 124" stroke="${S[0].d}" stroke-width="4" marker-end="url(#ar)"/><path d="M426 208 L420 176" stroke="${S[5].d}" stroke-width="4"/></g></g>
  <defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${S[0].d}"/></marker></defs>
- ${lab(X(444),84,'dicke Saite oben',S[0].d)}${lab(X(430),226,'dünne Saite unten',S[5].d)}</svg>`}
+ <g class="hl">${lab(X(444),84,'dicke Saite oben',S[0].d)}${lab(X(430),226,'dünne Saite unten',S[5].d)}</g></svg>`}
 function hold(after){show('hold','So hältst du die Gitarre');$('stepHand').innerHTML=`<b>4</b>${st.set.lefty?'Rechte':'Linke'} Hand am Hals, ${st.set.lefty?'linker':'rechter'} Daumen zupft`;$('holdpic').innerHTML=holdPic();
  say(nE('So hältst du die Gitarre','.')+(` Setz dich hin. Leg die Gitarre auf dein Bein. Der lange Hals zeigt zur ${st.set.lefty?'rechten':'linken'} Seite. Die dickste Saite ist oben, ganz nah bei deinem Kinn. Die dünnste Saite ist unten. Deine ${st.set.lefty?'rechte':'linke'} Hand hält den Hals. Mit dem Daumen der ${st.set.lefty?'linken':'rechten'} Hand zupfst du über dem runden Loch. Wenn du fertig bist, tipp auf Los geht's.`));
  $('holdGo').onclick=()=>{st.holdSeen=true;save();after()}}
