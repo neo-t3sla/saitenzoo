@@ -611,6 +611,19 @@ body::after{display:none}
 @keyframes cring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.3);opacity:0}}
 .cdodo{position:absolute;right:6px;bottom:6px;width:min(90px,24%)}
 .cdodo.beat{animation:bmHit .3s ease-out}
+
+/* --- Geschichten --- */
+.scard2{padding:14px 14px 18px}
+.spanel{min-height:210px;margin:0 0 12px;padding:12px 10px 34px;display:grid;align-content:center;border-radius:26px}
+.sttl{font-weight:800;font-size:18px;text-align:center;min-height:0;color:var(--ink)}.z3 .sttl{color:#fff}
+.sani{display:flex;justify-content:center;align-items:flex-end;gap:2%;padding:0 10px}
+.sani>div{width:min(130px,40%);animation:rise2 .6s var(--spring) both;animation-delay:calc(var(--j)*.12s)}
+.sani.n6>div{width:15%}.sani.n3>div{width:30%}
+.stx{font-size:20px;font-weight:700;line-height:1.3;margin:0 4px 10px;min-height:78px}
+#stD{margin:0 0 12px}
+.zst{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--cardg);box-shadow:var(--hi),var(--sh-s);color:var(--ink);z-index:2}
+.zst svg{width:24px;height:24px}
+.zone .zin>.goal:first-child{margin-right:48px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -770,6 +783,7 @@ body::after{display:none}
   <button class="big sun" id="iGo" style="width:100%;margin-top:14px"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#3ec46d" stroke="#1d2b4f" stroke-width="3"/><path d="M26 19l18 13-18 13z" fill="#fff" stroke="#1d2b4f" stroke-width="3" stroke-linejoin="round"/></svg>Los!</button>
   <button class="skip" id="iBack">Zurück</button>
 </div></div>
+<div class="ov" id="story" hidden><div class="card scard2"><div class="spanel" id="stP"></div><p class="stx" id="stT"></p><div class="dots" id="stD"></div><button class="big sun" id="stGo" style="width:100%">Weiter</button><button class="skip" id="stX">Überspringen</button></div></div>
 <div class="ov" id="rp" hidden><div class="card rpc">
   <h2 id="rpT" style="margin:0 0 4px">Anhören</h2><p class="tiny" id="rpSum" style="margin:0 0 10px"></p>
   <div id="rpB" class="rpb"></div>
@@ -1132,8 +1146,8 @@ let cleanup=null,scr='home',lastRec=null,lastLog=null;
 let backFn=null;
 const setBack=f=>{backFn=f;$('bBack').style.visibility=f?'visible':'hidden'};
 /* Zurück: erst ein offenes Dialogfeld schließen, sonst eine Ebene nach oben */
-function back(){A();if(!$('intro').hidden){$('intro').hidden=true;cutNow=true;hush();return}if(!$('done').hidden)return $('dNext').onclick();if(backFn){const f=backFn;backFn=null;return f()}({les:map,hold:home}[scr]||home)()}
-function show(id,title){clearTimeout(afterT);{const br=document.getElementById('bandRow');if(br)br.remove()}clearTimeout(waitT);cutNow=true;backFn=null;$('bBack').style.visibility=id==='home'||id==='bye'?'hidden':'visible';$('bHome').style.display=id==='les'||id==='hold'?'':'none';if(cleanup){cleanup();cleanup=null}mic.subs.clear();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));scr=id;$('ttl').textContent=title||'Saitenzoo';$('bHome').style.visibility=id==='home'?'hidden':'visible';$('done').hidden=true;$('intro').hidden=true;scrollTo(0,0)}
+function back(){A();if(!$('story').hidden){$('stX').onclick();return}if(!$('intro').hidden){$('intro').hidden=true;cutNow=true;hush();return}if(!$('done').hidden)return $('dNext').onclick();if(backFn){const f=backFn;backFn=null;return f()}({les:map,hold:home}[scr]||home)()}
+function show(id,title){clearTimeout(afterT);{const br=document.getElementById('bandRow');if(br)br.remove()}clearTimeout(waitT);cutNow=true;backFn=null;$('bBack').style.visibility=id==='home'||id==='bye'?'hidden':'visible';$('bHome').style.display=id==='les'||id==='hold'?'':'none';if(cleanup){cleanup();cleanup=null}mic.subs.clear();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));scr=id;$('ttl').textContent=title||'Saitenzoo';$('bHome').style.visibility=id==='home'?'hidden':'visible';$('done').hidden=true;$('intro').hidden=true;$('story').hidden=true;scrollTo(0,0)}
 function confetti(){const fx=$('fx'),cols=S.map(s=>s.c).concat('#ffd23f');for(let k=0;k<40;k++){const d=document.createElement('i');d.className='cf '+['','r','s','b'][k%4];d.style.setProperty('--r',(Math.random()*900-450|0)+'deg');d.style.left=Math.random()*100+'%';d.style.background=cols[k%cols.length];d.style.setProperty('--x',(Math.random()*160-80)+'px');d.style.animationDelay=Math.random()*.4+'s';fx.appendChild(d);setTimeout(()=>d.remove(),2200)}}
 function home(){show('home');$('parade').style.display=isBig()?'none':'';$('goStick').style.visibility=isBig()?'hidden':'';$('gearLbl').textContent=isBig()?'Einstellungen':'Eltern: halten';{const n=Object.values(st.stars).reduce((a,b)=>a+b,0);let c=$('goStick').querySelector('.cnt');if(!c){c=document.createElement('span');c.className='cnt';$('goStick').appendChild(c)}c.textContent='★ '+n}{const many=root.profiles.length>1,n=(st.name||'').trim();if(st.avatar!=null||n||many)$('ttl').innerHTML=`<span class="${many?'sw':''}" style="display:inline-flex;align-items:center;gap:8px">${st.avatar!=null&&!isBig()?`<span style="width:44px;display:inline-block">${ani(st.avatar,'happy')}</span>`:''}${esc(n||'Saitenzoo')}${many?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="Kind wechseln"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>':''}</span>`}$('parade').innerHTML=S.map((s,i)=>`<div data-i="${i}" style="width:${100-i*5}%;justify-self:center">${stageDress(i)}</div>`).join('');bdayParty();
  $('parade').querySelectorAll('[data-i]').forEach(d=>d.onpointerdown=e=>{e.preventDefault();const i=+d.dataset.i;A();playStr(i,0,.6);d.classList.remove('hop');void d.offsetWidth;d.classList.add('hop');d.onanimationend=()=>d.classList.remove('hop');const r=d.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.3,4,[S[i].c])});
@@ -1304,6 +1318,8 @@ function map(){if(isBig())return amap();show('map','Spielen');const best=k=>st.s
  $('path').innerHTML=L.map((l,k)=>{const s=states[k];const lvI=LV.findIndex(v=>v.a===k),z0=lvI>=0||(l.soon&&!(L[k-1]||{}).soon),hd=lvI>=0?goalCard(lvI):l.soon?'<div class="lvlh">Stufe 4 · Kleine Lieder<small>Kommt bald</small></div>':'';
   const zs=z0?(k?'</div></div>':'')+`<div class="zone z${lvI>=0?lvI:3}"><i class="zdeco zl"></i><i class="zdeco zr"></i><i class="zfl"></i><div class="zin">`:'';
   return zs+hd+`<button class="stone ${s==='open'?'':s==='sleep'?'sleep':'lock'} ${k===nextK?'next':''}" data-k="${k}" ${s==='open'?'':'aria-disabled="true"'}><div class="ph">${ani(l.a,best(k)?'happy':s==='sleep'?'low':'calm')}${s==='sleep'?MOON:''}</div><div><div class="nm">${l.t}</div><div class="stars">${[1,2,3].map(n=>STAR(best(k)>=n)).join('')}</div></div></button>`}).join('')+'</div></div>';
+ $('path').querySelectorAll('.zone').forEach((z,zi)=>{if(zi<STORY.length){const b=document.createElement('button');b.className='zst';b.setAttribute('aria-label','Geschichte hören');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z" fill="#fff"/><path d="M12 6v14"/></svg>';b.onclick=()=>{A();story(zi)};z.appendChild(b)}});
+ {const lvN=LV.findIndex(v=>nextK>=v.a&&nextK<=v.b);if(nextK>=0&&lvN>=0&&!(st.story||{})[lvN]&&!isBig()){setTimeout(()=>{if(scr==='map'&&$('intro').hidden)story(lvN)},700)}}
  {const nx=$('path').querySelector('.stone.next');if(nx&&nx.getBoundingClientRect().top>innerHeight*.7)setTimeout(()=>nx.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'}),600)}
  $('path').querySelectorAll('.stone').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,s=states[k];if(s!=='open'){blip();say(s==='soon'?'Das kommt bald!':s==='sleep'?'Die Gitarre schläft jetzt. Morgen geht es hier weiter! Du kannst alles andere nochmal spielen.':'Spiel zuerst den Stein davor.',false);return}lesson(k)});
  const sl=states.includes('sleep');
@@ -1571,6 +1587,24 @@ const stageDress=i=>{const own=i<costN()&&[0,3,5].includes(i);if(isBday())return
 function bdayParty(){if(!isBday()||st.bdaySeen===today())return;st.bdaySeen=today();save();const n=(st.name||'').trim();
  setTimeout(()=>{if(scr!=='home')return;confetti();setTimeout(confetti,900);say(`Alles Gute zum Geburtstag${n?', '+n:''}! Die Band spielt dir ein Lied.`,false);
   const x=SONGS.find(z=>z.id==='geb');if(!x)return;const seq=sNotes(x),beat=420;setTimeout(()=>{if(scr!=='home')return;const [tm]=playSeq(seq,beat,0);let t=0;seq.forEach((q,j)=>{const at=t;setTimeout(()=>{const d=$('parade')&&$('parade').querySelector(`[data-i="${j%6}"]`);if(d){d.classList.remove('hop');void d.offsetWidth;d.classList.add('hop')}},at);t+=nLen(q)*beat})},4200)},1400)}
+/* ---------- Kleine Geschichten: jede Stufe beginnt mit einem Kapitel ---------- */
+const STORY=[{t:'Die Band wacht auf',z:0,p:[
+  {a:[[0,'low'],[1,'low'],[2,'low'],[3,'low'],[4,'low'],[5,'low']],x:'Im Saitenzoo ist es ganz still. Die sechs Tiere schlafen noch.'},
+  {a:[[0,'high']],x:'Emil ruft: Morgen ist das große Konzert! Aber ohne Musik wacht niemand auf.'},
+  {a:[[0,'happy'],[5,'calm']],x:'Hilf Emil, die Band zu wecken. Jeder Stein auf dem Weg ist ein Lied für einen Freund.'}]},
+ {t:'Ausflug in den Dschungel',z:1,p:[
+  {a:[[5,'happy'],[4,'happy']],x:'Die Band macht einen Ausflug in den Dschungel. Elli und Hops wollen hoch hinaus.'},
+  {a:[[4,'high']],x:'Hops sagt: Die Bäume sind so hoch! Wie kommen wir da hinauf?'},
+  {a:[[5,'happy'],[4,'happy'],[1,'happy']],x:'Mit deinem Finger auf den Feldern klettern die Töne nach oben. Hilf ihnen beim Klettern!'}]},
+ {t:'Das Fest in der Savanne',z:2,p:[
+  {a:[[3,'happy'],[2,'happy']],x:'In der Savanne gibt es ein großes Fest. Gina und Dodo haben die Band eingeladen.'},
+  {a:[[3,'high']],x:'Gina sagt: Für das Fest brauchen wir Griffe. Viele Saiten klingen dann zusammen, wie ein Chor.'},
+  {a:[[0,'happy'],[1,'happy'],[2,'happy'],[3,'happy'],[4,'happy'],[5,'happy']],x:'Lerne die Griffe, dann tanzt die ganze Savanne mit dir!'}]}];
+function story(lv,after){const S0=STORY[lv];if(!S0)return after&&after();let i=0;const ov=$('story');hush();
+ const draw=()=>{const pg=S0.p[i];$('stP').className='spanel zone z'+S0.z;$('stP').innerHTML=`<i class="zdeco zl"></i><i class="zdeco zr"></i><i class="zfl"></i><div class="sttl">${i===0?'Kapitel '+(lv+1)+': '+S0.t:''}</div><div class="sani n${pg.a.length}">${pg.a.map(([k,m],j)=>`<div style="--j:${j}">${dress(k,ani(k,m))}</div>`).join('')}</div>`;
+  $('stT').textContent=pg.x;$('stD').innerHTML=S0.p.map((_,k)=>`<i class="${k<=i?'f':''}"></i>`).join('');$('stGo').textContent=i<S0.p.length-1?'Weiter':'Los geht’s!';cutNow=true;say(pg.x,false)};
+ const close=()=>{ov.hidden=true;hush();st.story=st.story||{};st.story[lv]=1;save();after&&after()};
+ $('stGo').onclick=()=>{A();if(i<S0.p.length-1){i++;draw()}else close()};$('stX').onclick=()=>{A();close()};ov.hidden=false;draw()}
 /* ---------- Hör-Ratespiel „Wer singt da?“: Saite hören, Tier antippen ---------- */
 function quiz(){show('quiz','Wer singt da?');const N=8,g=grpOf(),mx=g==='k1'?3:g==='k2'?4:6,ORDR=[0,5,3,1,4,2];let r=0,first=0,miss=0,t=-1,busy=false,opts=[];
  const dts=()=>{$('qDots').innerHTML=Array.from({length:N},(_,k)=>`<i class="${k<r?'f':k===r?'nx':''}"></i>`).join('')+`<span class="dl">${r<N?'Noch '+(N-r):'Geschafft!'}</span>`};
