@@ -8,9 +8,14 @@ Prototyp einer Web-App, mit der Kinder von 4 bis 7 Jahren Gitarre lernen: Gitarr
 - Stimmen mit Wippe: zu tief = müdes Tier unten, zu hoch = aufgeregtes Tier oben, gestimmt = ±5 Cent für 1 Sekunde
 - 15 Lektionen in 2 Stufen (offene Saiten, dann gegriffene Töne), 1 neue pro Tag (im Elternbereich auf 2 oder 3 erhöhbar), nie „falsch“, 3-Versuche-Regel
 - Alle Anweisungen werden vorgelesen; Tipp-Modus ohne Mikrofon
-- Elternbereich: Zahnrad 2 Sekunden halten
+- Elternbereich: Zahnrad 2 Sekunden halten, mit Wochenüberblick (Übungsminuten, Treffer pro Saite, nächster Schritt)
+- Zoo-Karte mit einem Gehege pro Stufe und einer kleinen vorgelesenen Geschichte zu Beginn jeder Stufe
+- Die Band spielt mit: Begleitung (Bass, Trommel, Glockenspiel) wird aus der Melodie berechnet; hört das Mikrofon zu, spielt nur das hohe Glockenspiel
+- Hör-Ratespiel „Wer singt da?“, Klatschen vor dem Zupfen, Aufwärmen mit Finger-Turnen, Duett mit Mama oder Papa (Griffbilder)
+- Belohnungen: Kostüme für die Band, Jahreszeiten im Hintergrund, Überraschung am Geburtstag
+- Offline nutzbar über einen Service Worker (`sw.js`)
 
-Eine einzige Datei (`index.html`), keine Abhängigkeiten außer der Schrift von Google Fonts. Das Mikrofon braucht HTTPS oder eine lokal geöffnete Datei.
+Im Kern eine einzige Datei (`index.html`) plus `sw.js` für den Offline-Betrieb, keine Abhängigkeiten außer der Schrift von Google Fonts. Das Mikrofon braucht HTTPS oder eine lokal geöffnete Datei.
 
 ## Stimme
 
