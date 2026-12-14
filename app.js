@@ -69,7 +69,7 @@ const $=id=>document.getElementById(id);
 const INK='#1d2b4f';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 /* Versionsnummer: bei jeder Veröffentlichung um eins erhöhen */
-const VER=40;
+const VER=41;
 /* ---------- speicher ---------- */
 const DEF={stars:{},day:{},stk:[],tuned:[],set:{tol:10,start:'home',sens:2,speed:0,who:'eltern',perDay:1,lefty:false,voice:true,unlock:false}};
 const mkP=p=>{p=Object.assign(JSON.parse(JSON.stringify(DEF)),p||{});p.set=Object.assign({},DEF.set,p.set||{});p.day=p.day||{};if(!p.tolV2){if(p.set.tol===5)p.set.tol=10;p.tolV2=1}if(!p.id)p.id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);return p};
@@ -1450,7 +1450,7 @@ function abook(){show('abook','Songbuch');applyLook();const w=aw('abook');
 function asong(id){const x=psById(id);if(!x)return abook();show('asong',x.t);applyLook();setBack(abook);const w=aw('asong'),bars=songBars(x),cs=songChords(x),ts=x.ts||4,p=apl(x.id);
  const o=st.aopt=Object.assign({style:'song',gtr:true,mic:false,stairs:true,mel:true},st.aopt||{});if(!o.v36){o.v36=1;o.style='song'}let bpm=DEMO?x.bpm:p.cur||Math.min(x.bpm,Math.max(56,(p.best||60)));let tone=p.tone||x.eg||'ac';/* ---- Mitspielen zum Original: YouTube-Video, Akkorde laufen im Takt mit (Takt per Antippen) ---- */
  let yp=null,yraf=0,yloop=false,yrate=1,ytap=[],yh=null,yhMsg='';const ytS=()=>p.yt||(x.yt?(p.yt={id:x.yt,t0:null,bpm:x.bpm,auto:1}):null);
- const ytStop=()=>{cancelAnimationFrame(yraf);yraf=0;if(yh){clearInterval(yh.iv);yh.on=false;yh.fr=[]}try{if(yp&&yp.destroy)yp.destroy()}catch(e){}yp=null};
+ const ytStop=()=>{cancelAnimationFrame(yraf);yraf=0;if(yh){yhRel();yh.fr=[]}try{if(yp&&yp.destroy)yp.destroy()}catch(e){}yp=null};
  const ytSec=()=>{const y=ytS();const sec=[];bars.forEach((b,i)=>{if(b.part||i===0)sec.push(i)});return sec};
  const ytDraw=()=>{const c=$('asYtC');if(!c)return;ytStop();const y=ytS();
   if(!y||!y.id){c.innerHTML=`<h3 class="a-h3" style="margin:0 0 6px">Zum Original mitspielen</h3><p class="a-sub">Füge den Link zu einem YouTube-Video des Lieds ein. Dann laufen die Akkorde im Takt mit, auf Wunsch langsamer und in einer Schleife.</p><input class="a-in" id="ytIn" inputmode="url" placeholder="YouTube-Link einfügen" aria-label="YouTube-Link"><div class="a-row" style="margin-top:0"><button class="a-btn" id="ytOk">Video laden</button><a class="a-btn g" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.t+' '+(x.by||''))}" target="_blank" rel="noopener">Auf YouTube suchen</a></div>`;
@@ -1461,10 +1461,10 @@ function asong(id){const x=psById(id);if(!x)return abook();show('asong',x.t);app
   $('ytX').onclick=()=>{ytStop();p.yt={id:null};save();ytDraw()};
   w.querySelectorAll('[data-yr]').forEach(b=>b.onclick=()=>{yrate=+b.dataset.yr;try{yp.setPlaybackRate(yrate)}catch(e){}w.querySelectorAll('[data-yr]').forEach(e=>e.classList.toggle('on',e===b))});
   $('ytLoop').onchange=e=>{yloop=e.target.checked};
-  ytSyncUI();ytApi().then(()=>{if(!$('asYt'))return;yp=new YT.Player('asYt',{videoId:y.id,playerVars:{playsinline:1,rel:0,modestbranding:1},events:{onStateChange:ev=>{if(ev.data===1){stop(true);if(!yraf)ytTick();if(o.ytMic!==false)yhStart()}},onError:()=>{const v=w.querySelector('.a-ytv');if(v)v.outerHTML=`<p class="a-sub">Dieses Video lässt sich hier nicht abspielen. Wähle mit „Anderes Video“ einen anderen Link, zum Beispiel aus der <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.t+' '+(x.by||''))}" target="_blank" rel="noopener">YouTube-Suche</a>.</p>`}}})}).catch(()=>{const e=$('asYt');if(e)e.outerHTML='<p class="a-sub">YouTube lässt sich gerade nicht laden. Ohne Internet geht dieser Teil nicht.</p>'})};
- const ytSyncUI=()=>{const e=$('ytSync');if(!e)return;const y=ytS();const au=`<div class="a-ytau"><label class="a-tgl"><input type="checkbox" id="ytAu" ${o.ytMic!==false?'checked':''}> Automatisch mithören</label><span class="a-sub" id="ytAuS">${yhMsg}</span></div>`;
+  ytSyncUI();ytApi().then(()=>{if(!$('asYt'))return;yp=new YT.Player('asYt',{videoId:y.id,playerVars:{playsinline:1,rel:0,modestbranding:1},events:{onStateChange:ev=>{if(ev.data===1){stop(true);if(!yraf)ytTick();if(o.ytMic===true)yhStart()}},onError:()=>{const v=w.querySelector('.a-ytv');if(v)v.outerHTML=`<p class="a-sub">Dieses Video lässt sich hier nicht abspielen. Wähle mit „Anderes Video“ einen anderen Link, zum Beispiel aus der <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.t+' '+(x.by||''))}" target="_blank" rel="noopener">YouTube-Suche</a>.</p>`}}})}).catch(()=>{const e=$('asYt');if(e)e.outerHTML='<p class="a-sub">YouTube lässt sich gerade nicht laden. Ohne Internet geht dieser Teil nicht.</p>'})};
+ const ytSyncUI=()=>{const e=$('ytSync');if(!e)return;const y=ytS();const au=`<div class="a-ytau"><label class="a-tgl"><input type="checkbox" id="ytAu" ${o.ytMic===true?'checked':''}> Automatisch mithören</label><span class="a-sub" id="ytAuS">${yhMsg}</span></div>`;
   e.innerHTML=(y.t0==null?`<p class="a-sub"><b>Takt finden:</b> Starte einfach das Video. Mit „Automatisch mithören“ hört die App über das Mikrofon mit, erkennt die Akkorde im Video und stellt den Takt selbst ein, auch wenn du mitten im Lied startest. Mit Kopfhörern geht das nicht, dann tippe auf „Erster Akkord“, sobald er erklingt.</p>${au}<div class="a-row"><button class="a-btn g" id="yt1">Erster Akkord</button><button class="a-btn g" id="ytTap">Vier Mal im Takt tippen</button></div>`
-  :`<p class="a-sub">Takt ${y.au?'erkannt':'gesetzt'}: ${Math.round(y.bpm*10)/10} BPM, erster Akkord bei ${y.t0.toFixed(1)} s.${o.ytMic!==false?' Die App hört weiter mit und gleicht kleine Abweichungen selbst aus.':''}</p>${au}<div class="a-row"><button class="a-btn g sm2" data-nd="-.05">Akkorde früher</button><button class="a-btn g sm2" data-nd=".05">Akkorde später</button><button class="a-btn g sm2" data-nb="-1">Tempo −1</button><button class="a-btn g sm2" data-nb="1">Tempo +1</button><button class="a-btn g sm2" id="ytRe">Neu einstellen</button></div>`);
+  :`<p class="a-sub">Takt ${y.au?'erkannt':'gesetzt'}: ${Math.round(y.bpm*10)/10} BPM, erster Akkord bei ${y.t0.toFixed(1)} s.${o.ytMic===true?' Die App hört weiter mit und gleicht kleine Abweichungen selbst aus.':''}</p>${au}<div class="a-row"><button class="a-btn g sm2" data-nd="-.05">Akkorde früher</button><button class="a-btn g sm2" data-nd=".05">Akkorde später</button><button class="a-btn g sm2" data-nb="-1">Tempo −1</button><button class="a-btn g sm2" data-nb="1">Tempo +1</button><button class="a-btn g sm2" id="ytRe">Neu einstellen</button></div>`);
   $('ytAu').onchange=ev=>{o.ytMic=ev.target.checked;save();if(o.ytMic){let pl=false;try{pl=yp&&yp.getPlayerState()===1}catch(er){}if(pl)yhStart()}else yhStop()};
   if($('yt1'))$('yt1').onclick=()=>{let vt;try{vt=yp.getCurrentTime();if(yp.getPlayerState()!==1){toast('Starte zuerst das Video.');return}}catch(er){return}p.yt.t0=vt;p.yt.au=0;save();ytSyncUI();toast('Takt gesetzt')};
   if($('ytTap'))$('ytTap').onclick=()=>{let vt;try{vt=yp.getCurrentTime()}catch(er){return}if(!yp||yp.getPlayerState()!==1){toast('Starte zuerst das Video.');return}ytap.push(vt);if(ytap.length>1&&vt-ytap[ytap.length-2]>3)ytap=[vt];$('ytTap').textContent=`Im Takt tippen (${ytap.length}/4)`;
@@ -1483,10 +1483,14 @@ function asong(id){const x=psById(id);if(!x)return abook();show('asong',x.t);app
  const yBest=(fr,lo,hi,step,bpm,pref)=>{let best=-9,bt=lo;const sc=[];for(let t0=lo;t0<=hi;t0+=step){const q=yScore(fr,t0,bpm);sc.push([t0,q]);if(q>best){best=q;bt=t0}}
   /* Wiederholungen klingen gleich gut: dann den Zeitpunkt nehmen, der am nächsten am erwarteten liegt */
   if(pref!=null){let bd=1e9;sc.forEach(([t,q])=>{if(q>=best-.012&&Math.abs(t-pref)<bd){bd=Math.abs(t-pref);bt=t}})}return [bt,best]};
- const yhStop=()=>{if(yh){clearInterval(yh.iv);yh.on=false}ySay(o.ytMic===false?'':'Bereit, sobald das Video läuft.')};
- const yhStart=async()=>{if(DEMO||o.ytMic===false)return;if(yh&&yh.on)return;if(!(await mic.start())){ySay('Kein Mikrofon verfügbar. Tippe stattdessen auf „Erster Akkord“.');return}if(scr!=='asong')return;
-  yh=yh||{fr:[],last:0,quiet:0};yh.on=true;ySay(p.yt&&p.yt.t0!=null?'Ich höre mit und halte den Takt.':'Ich höre zu und suche den Takt …');let tick=0;
-  yh.iv=setInterval(()=>{if(!$('asYt')){clearInterval(yh.iv);yh.on=false;return}const y=ytS();let vt;try{if(yp.getPlayerState()!==1)return;vt=yp.getCurrentTime()}catch(er){return}
+ /* Mikrofon wieder freigeben, wenn das Mithören es eingeschaltet hat und gerade nichts anderes zuhört */
+ const yhRel=()=>{if(!yh)return;clearInterval(yh.iv);yh.on=false;let busy=false;try{busy=!!(run&&run.mic)}catch(e){}if(yh.own&&!busy){mic.stop();yh.own=false}};
+ const yhStop=()=>{yhRel();ySay(o.ytMic!==true?'':'Bereit, sobald das Video läuft.')};
+ const yhStart=async()=>{if(DEMO||o.ytMic!==true)return;if(yh&&(yh.on||yh.wait))return;yh=yh||{fr:[],last:0,quiet:0};const was=mic.on;yh.wait=true;const ok=await mic.start();yh.wait=false;
+  /* während der Freigabe-Abfrage ausgeschaltet oder Seite verlassen: Mikrofon sofort wieder abgeben */
+  if(!ok){ySay('Kein Mikrofon verfügbar. Tippe stattdessen auf „Erster Akkord“.');return}if(!was)yh.own=true;if(o.ytMic!==true||scr!=='asong'||!$('asYt')){yhRel();return}
+  yh.on=true;ySay(p.yt&&p.yt.t0!=null?'Ich höre mit und halte den Takt.':'Ich höre zu und suche den Takt …');let tick=0;
+  yh.iv=setInterval(()=>{if(!$('asYt')||scr!=='asong'){yhRel();return}const y=ytS();let vt;try{if(yp.getPlayerState()!==1)return;vt=yp.getCurrentTime()}catch(er){return}
    const [c,e,hm]=yChroma(),rt=yrate||1,ft=vt-YLAT*rt;if(yh.lastVt!=null&&(vt<yh.lastVt-.5||vt>yh.lastVt+3))yh.fr=yh.fr.filter(f=>Math.abs(f.t-vt)<1);yh.lastVt=vt;
    const loud=e>.02&&hm>.33;if(loud){yh.fr.push({t:ft,c});yh.quiet=0}else yh.quiet++;while(yh.fr.length&&yh.fr[0].t<ft-24)yh.fr.shift();if(yh.fr.length>260)yh.fr.shift();
    if(yh.quiet===40)ySay('Ich höre das Video nicht. Lautsprecher etwas lauter stellen, mit Kopfhörern geht es nicht.');
