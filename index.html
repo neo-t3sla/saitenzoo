@@ -1577,6 +1577,9 @@ function quit(){show('bye','Bis bald!');$('bSay').style.visibility='hidden';$('b
  mic.stop();cutNow=true;say(nE('Tschüss')+' Bis bald im Saitenzoo.',false);
  setTimeout(()=>{hush();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}quitted=true;try{ac&&ac.close()}catch(e){}ac=null;$('unmute').hidden=true;
   $('byeMsg').textContent='Mikrofon und Ton sind ausgeschaltet. Du kannst das Fenster jetzt schließen.';$('byeGo').hidden=false;$('byeGo').onclick=()=>location.reload();try{window.close()}catch(e){}},4200)}
+/* Offline: Service Worker hält App, Stimme und Bilder bereit (nur über HTTPS oder localhost) */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{/* beim ersten Besuch: schon geladene Stimme auch in den Offline-Speicher legen */try{performance.getEntriesByType('resource').filter(e=>/\.mp3(\?|$)/.test(e.name)).forEach(e=>fetch(e.name).catch(()=>{}))}catch(e){}},{once:true})}
 /* ---------- bindings ---------- */
 $('bBack').onclick=()=>back();$('iBack').onclick=()=>back();$('bQuit').onclick=()=>{A();quit()};
 $('verTxt').textContent='Version '+VER;$('bReload').onclick=()=>{$('bReload').classList.add('spin');const go=()=>location.reload();try{fetch(location.href.split('#')[0],{cache:'reload'}).then(go,go)}catch(e){go()}};
