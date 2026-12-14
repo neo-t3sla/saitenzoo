@@ -644,6 +644,20 @@ body::after{display:none}
 .ex4 .fi{transform-origin:50% 100%;animation:rain .8s ease-in-out infinite}.ex4 .f1{animation-delay:.1s}.ex4 .f2{animation-delay:.2s}.ex4 .f3{animation-delay:.3s}
 @keyframes rain{50%{transform:translateY(10px) scaleY(.85)}}
 #wN{font-size:26px;margin:8px 0 6px;min-height:56px}
+
+/* --- Duett --- */
+.sacts{display:grid;gap:8px;width:92px;flex:none}.sacts .sbeat{width:100%;min-height:0;flex-direction:row;gap:6px;padding:6px 8px;font-size:13px}.sacts .sbeat span{font-size:12px}.sacts .sbeat{flex-wrap:wrap;justify-content:center;row-gap:0}.sacts .sbeat b{white-space:nowrap}.sacts .sduo svg{width:28px;height:22px}
+.duo{display:grid;gap:12px}
+.dpart{background:var(--cardg);box-shadow:var(--hi),var(--sh);border-radius:28px;padding:12px 14px}
+.dwho{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.dwho b{font-size:20px}.dwho small{color:var(--soft);font-weight:700;font-size:15px}
+.dav{width:40px;display:inline-block}
+.dch{display:flex;align-items:center;justify-content:center;gap:18px}
+.dnow{display:grid;justify-items:center;gap:2px}.dnow .chs{width:min(150px,42vw);height:auto}.dnow b{font-size:34px;line-height:1}
+.dnow.chg{animation:pop .45s var(--spring)}
+.chn{font-size:64px;font-weight:800;line-height:1}
+.dnext{display:grid;justify-items:center;padding:8px 14px;border-radius:18px;background:color-mix(in srgb,var(--line),transparent 40%)}.dnext small{color:var(--soft);font-weight:700}.dnext b{font-size:26px}
+.dbars{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:10px}.dbars span{min-width:34px;padding:2px 6px;border-radius:10px;background:var(--line);font-weight:800;font-size:14px;text-align:center;transition:background .2s,transform .2s}.dbars span.cur{background:var(--sun);color:#1d2b4f;transform:scale(1.15)}
+.dbeat{display:flex;justify-content:center;gap:12px}.dbeat i{width:18px;height:18px;border-radius:50%;background:var(--line);transition:transform .1s,background .1s}.dbeat i.on{background:var(--acc);transform:scale(1.4)}.dbeat i:first-child.on{background:var(--sun)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -721,6 +735,7 @@ body::after{display:none}
   <button class="big sun" id="seSave" style="width:100%;margin-top:12px">Speichern</button><button class="skip" id="seDel">Lied löschen</button><p class="tiny" id="seMsg"></p>
 </div></section>
 <section id="s-who" class="scr"><div class="who" id="whoBox"></div></section>
+<section id="s-duet" class="scr"><div id="duBox"></div></section>
 <section id="s-quiz" class="scr"><div class="dots" id="qDots"></div><div class="lstage qstage" id="qBox"></div><div class="row" style="margin-top:14px"><button class="big sun" id="qAgain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>Nochmal hören</button></div></section>
 <section id="s-stick" class="scr"><div class="book" id="book"></div></section>
 
@@ -1638,6 +1653,39 @@ function warmUp(next){if(isBig()||st.warmDay===today())return next();const ov=$(
   const T=$('wT');T.style.transition='none';T.style.strokeDashoffset=100;void T.getBoundingClientRect();T.style.transition='stroke-dashoffset 7s linear';T.style.strokeDashoffset=0;
   tm.push(setTimeout(()=>{i++;if(i<=WARM.length)hitFx();step()},7000))};
  $('wA').innerHTML=dress(1,ani(1,'happy'));$('wH').innerHTML=HAND;$('wX').onclick=()=>{A();done()};ov.hidden=false;say('Erst die Finger aufwärmen. Mach mit!',false);tm.push(setTimeout(step,2600))}
+/* ---------- Duett: Mama oder Papa spielt die Griffe, das Kind die Melodie, die App gibt den Takt ---------- */
+/* Griffe von der tiefen E-Saite bis zur hohen e-Saite: x = nicht spielen, 0 = leer; dazu die Finger */
+const CHORDS={C:['x32010','-32-1-'],G:['320003','21---3'],D:['xx0232','---132'],A:['x02220','--123-'],E:['022100','-231--'],F:['xx3210','--321-','F (leicht)'],H:['x21202','-213-4','H7'],Am:['x02210','--231-'],Em:['022000','-23---'],Dm:['xx0231','---231']};
+function chordSvg(nm){const c=CHORDS[nm];if(!c)return `<div class="chn">${nm}</div>`;const [fr,fi]=c,X=k=>14+k*16,Y=f=>18+f*20;
+ let g=`<rect x="12" y="16" width="84" height="5" rx="2" fill="#1d2b4f"/>`;for(let f=1;f<=4;f++)g+=`<line x1="14" x2="94" y1="${Y(f)}" y2="${Y(f)}" stroke="#b9a88c" stroke-width="2"/>`;
+ for(let k=0;k<6;k++){g+=`<line x1="${X(k)}" x2="${X(k)}" y1="18" y2="98" stroke="${S[k].c}" stroke-width="${2+S[k].w/3}"/>`;const v=fr[k];
+  if(v==='x')g+=`<path d="M${X(k)-4} 4l8 8M${X(k)+4} 4l-8 8" stroke="#9fb3cc" stroke-width="2.5" stroke-linecap="round"/>`;else if(v==='0')g+=`<circle cx="${X(k)}" cy="8" r="4.5" fill="none" stroke="#1d2b4f" stroke-width="2.2"/>`;
+  else g+=`<circle cx="${X(k)}" cy="${Y(+v)-10}" r="7" fill="#1d2b4f"/><text x="${X(k)}" y="${Y(+v)-6}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="sans-serif">${fi[k]}</text>`}
+ return `<svg viewBox="0 0 108 104" class="chs" role="img" aria-label="Griff ${c[2]||nm}">${g}</svg>`}
+function duet(x){const seq=sNotes(x),H=harm(seq),big=isBig();show('duet','Duett: '+x.t);setBack(songs);let sp=st.set.speed||0,help=!big,tm=[],run=false;
+ const nmOf=c=>{const n=CHN[c[0]];return ({Cis:'Cis',Es:'Es',Fis:'Fis',As:'As',B:'B'})[n]?n:n};
+ const bars=H.bc.map(ci=>nmOf(H.CH3[ci]));
+ const draw=()=>{$('duBox').innerHTML=`<div class="duo">
+  <div class="dpart dpar"><div class="dwho"><svg viewBox="0 0 32 32" width="34"><circle cx="16" cy="11" r="7" fill="#f6c9a0" stroke="#1d2b4f" stroke-width="2"/><path d="M4 31a12 10 0 0 1 24 0" fill="#3a86ff" stroke="#1d2b4f" stroke-width="2"/></svg><b>Mama oder Papa</b><small>spielt die Griffe</small></div>
+   <div class="dch"><div class="dnow" id="dNow">${chordSvg(bars[0])}<b id="dNowT">${(CHORDS[bars[0]]||[])[2]||bars[0]}</b></div><div class="dnext"><small>gleich</small><b id="dNext">${bars[1]||''}</b></div></div>
+   <div class="dbars" id="dBars">${bars.map((b,k)=>`<span data-b="${k}">${b}</span>`).join('')}</div></div>
+  <div class="dpart dkid"><div class="dwho"><span class="dav">${dress(st.avatar??0,ani(st.avatar??0,'happy'))}</span><b>${esc((st.name||'').trim()||'Du')}</b><small>spielst die Melodie</small></div>
+   <div class="song" id="dSong">${seq.map((n,j)=>`<span class="nt ${nLen(n)>=2?'lg':nLen(n)<1?'sh':''}" data-j="${j}" style="--c:${S[n[0]].c}">${big?NN(n):n[1]||'○'}</span>`).join('')}</div></div>
+  <div class="dbeat" id="dBeat"><i></i><i></i><i></i><i></i></div>
+  <div class="row"><button class="big sun" id="dGo">${run?'Stopp':'Los!'}</button><button class="big" id="dSp">${['Schnecke','Hase','Gepard'][sp]}</button></div>
+  <label class="rpsw"><input type="checkbox" id="dHelp" ${help?'checked':''}> Die App spielt die Melodie leise mit</label>
+  <p class="tiny" style="text-align:center;margin:6px 0 0">Griffbilder von der dicken Saite (links) zur dünnen. Zahl = Finger, ○ = leer spielen, × = nicht spielen.</p></div>`;
+  $('dGo').onclick=()=>{A();run?stop():start()};$('dSp').onclick=()=>{sp=(sp+1)%3;if(!run)draw()};$('dHelp').onchange=e=>{help=e.target.checked}};
+ const stop=()=>{tm.forEach(clearTimeout);tm=[];run=false;draw()};
+ cleanup=()=>{tm.forEach(clearTimeout);tm=[]};
+ const start=()=>{run=true;draw();const B=60000/[50,65,80][sp],a=A(),at=[];let t=0;seq.forEach(n=>{at.push(t);t+=nLen(n)*B});const lead=4*B+200,beats=Math.ceil(t/B);
+  const beatUI=b=>{const e=$('dBeat');if(!e)return;[...e.children].forEach((x,k)=>x.classList.toggle('on',k===((b%4)+4)%4))};
+  for(let c=0;c<4;c++)tm.push(setTimeout(()=>{click(A().currentTime,c===0);beatUI(c);const g=$('dNowT');if(g&&c<3)g.dataset.c=4-c},200+c*B));
+  for(let b=0;b<beats;b++)tm.push(setTimeout(()=>{click(A().currentTime,b%4===0);beatUI(b);if(b%4===0){const bi=b>>2,cur=bars[bi],nx=bars[bi+1];$('dNow').innerHTML=chordSvg(cur)+`<b id="dNowT">${(CHORDS[cur]||[])[2]||cur}</b>`;$('dNext').textContent=nx&&nx!==cur?nx:nx?'bleibt':'Ende';
+    document.querySelectorAll('#dBars span').forEach(s2=>s2.classList.toggle('cur',+s2.dataset.b===bi));const dn=$('dNow');dn.classList.remove('chg');void dn.offsetWidth;dn.classList.add('chg')}},lead+b*B));
+  seq.forEach((n,j)=>tm.push(setTimeout(()=>{document.querySelectorAll('#dSong .nt').forEach(e=>{const k=+e.dataset.j;e.classList.toggle('past',k<j);e.classList.toggle('cur',k===j)});if(help)playF(NF(n),0,.32);const av=document.querySelector('.dav');if(av){av.classList.remove('dance');void av.offsetWidth;av.classList.add('dance')}},lead+at[j])));
+  tm.push(setTimeout(()=>{run=false;confetti();jingle();st.duet=st.duet||{};st.duet[x.id]=(st.duet[x.id]||0)+1;save();over({title:'Tolles Duett!',stars:3,stk:'',again:()=>duet(x),next:songs,nx:'Ihr seid eine richtige Band!'});sayAfter('Was für ein tolles Duett! Ihr seid eine richtige Band.',300)},lead+t+600))};
+ draw();say(big?'Duett: Eine Person spielt die Griffe, die andere die Melodie. Die App zählt bis vier und gibt den Takt vor.':'Ein Duett! Mama oder Papa spielt die Griffe, du spielst die Melodie. Tipp auf Los, dann zählen wir bis vier.')}
 /* ---------- Hör-Ratespiel „Wer singt da?“: Saite hören, Tier antippen ---------- */
 function quiz(){show('quiz','Wer singt da?');const N=8,g=grpOf(),mx=g==='k1'?3:g==='k2'?4:6,ORDR=[0,5,3,1,4,2];let r=0,first=0,miss=0,t=-1,busy=false,opts=[];
  const dts=()=>{$('qDots').innerHTML=Array.from({length:N},(_,k)=>`<i class="${k<r?'f':k===r?'nx':''}"></i>`).join('')+`<span class="dl">${r<N?'Noch '+(N-r):'Geschafft!'}</span>`};
@@ -1701,10 +1749,10 @@ const nLen=n=>n[2]||1;
 function playSeq(seq,beat,t0,ok){let t=t0;const tm=[];seq.forEach(n=>{tm.push(setTimeout(()=>(!ok||ok())&&playF(NF(n),0,.6),t));t+=nLen(n)*beat});return [tm,t]}
 function songs(){show('songs','Liederbuch');const my=st.mySongs||[],star=id=>{const n=(st.songs||{})[id]||0;return [1,2,3].map(k=>STAR(n>=k)).join('')};
  const bs=id=>{const n=(st.beat||{})[id]||0;return '★'.repeat(n)+'☆'.repeat(3-n)};
- const card=(x,i,own)=>`<div class="srow"><button class="big scard" data-${own?'m':'s'}="${i}"><span class="sa">${isBig()?'<span class="anum">♪</span>':ani(x.a??(i%6),'happy')}</span><span class="st2"><b>${esc(x.t)}</b><span class="sst">${star(x.id)}</span></span></button><button class="big sbeat" data-b${own?'m':'s'}="${i}" aria-label="${esc(x.t)} im Takt mitspielen"><b>Im Takt</b><span>${bs(x.id)}</span></button></div>`;
+ const card=(x,i,own)=>`<div class="srow"><button class="big scard" data-${own?'m':'s'}="${i}"><span class="sa">${isBig()?'<span class="anum">♪</span>':ani(x.a??(i%6),'happy')}</span><span class="st2"><b>${esc(x.t)}</b><span class="sst">${star(x.id)}</span></span></button><div class="sacts"><button class="big sbeat" data-b${own?'m':'s'}="${i}" aria-label="${esc(x.t)} im Takt mitspielen"><b>Im Takt</b><span>${bs(x.id)}</span></button><button class="big sbeat sduo" data-d${own?'m':'s'}="${i}" aria-label="${esc(x.t)} als Duett mit Mama oder Papa"><svg viewBox="0 0 32 24"><circle cx="10" cy="8" r="5" fill="#f6c9a0" stroke="#1d2b4f" stroke-width="2"/><path d="M2 22a8 7 0 0 1 16 0" fill="#3a86ff" stroke="#1d2b4f" stroke-width="2"/><circle cx="23" cy="11" r="4" fill="#f6c9a0" stroke="#1d2b4f" stroke-width="2"/><path d="M17 22a6 6 0 0 1 12 0" fill="#ff9f1c" stroke="#1d2b4f" stroke-width="2"/></svg><b>Duett</b></button></div></div>`;
  $('songBox').innerHTML=`<div class="slist">${SONGS.map((x,i)=>card(x,i)).join('')}</div><h2 class="sh">Meine Lieder</h2><div class="slist">${my.map((x,i)=>card(x,i,1)+`<button class="skip" data-e="${i}" style="margin:0 auto 6px">„${esc(x.t)}“ bearbeiten</button>`).join('')}</div>${my.length<12?'<button class="big" id="sNew" style="width:100%;margin-top:10px;font-size:20px;min-height:64px">+ Eigenes Lied eingeben</button>':''}<p class="tiny" style="margin-top:10px">Hier kann jede Melodie eingetippt und dann mit der Gitarre nachgespielt werden, auch ein aktuelles Lieblingslied. „Im Takt“ gibt das Tempo vor (Tempo in den Einstellungen: 60, 80 oder 100 Schläge pro Minute).</p>`;
  const q=(sel,f)=>$('songBox').querySelectorAll(sel).forEach(b=>b.onclick=()=>{A();f(b)});
- q('[data-s]',b=>runLesson({song:SONGS[+b.dataset.s]}));q('[data-m]',b=>runLesson({song:my[+b.dataset.m]}));q('[data-e]',b=>songEdit(+b.dataset.e));q('[data-bs]',b=>runLesson({song:SONGS[+b.dataset.bs],beat:1}));q('[data-bm]',b=>runLesson({song:my[+b.dataset.bm],beat:1}));if($('sNew'))$('sNew').onclick=()=>songEdit(-1);
+ q('[data-s]',b=>runLesson({song:SONGS[+b.dataset.s]}));q('[data-m]',b=>runLesson({song:my[+b.dataset.m]}));q('[data-e]',b=>songEdit(+b.dataset.e));q('[data-bs]',b=>runLesson({song:SONGS[+b.dataset.bs],beat:1}));q('[data-bm]',b=>runLesson({song:my[+b.dataset.bm],beat:1}));q('[data-ds]',b=>duet(SONGS[+b.dataset.ds]));q('[data-dm]',b=>duet(my[+b.dataset.dm]));if($('sNew'))$('sNew').onclick=()=>songEdit(-1);
  say('Das Liederbuch! Such dir ein Lied aus.')}
 function finishSong(x,n,beat){const key=beat?'beat':'songs';st[key]=st[key]||{};st[key][x.id]=Math.max(st[key][x.id]||0,n);save();over({title:'Bravo!',stars:n,stk:'',again:()=>runLesson({song:x,beat}),next:()=>songs(),nx:x.t+(beat?' · im Takt':'')});
  sayAfter((isBig()?'':(n===3?nE('Das hast du toll gemacht'):nE('Gut gemacht'))+' ')+VX[3-n]+(n<3?' '+VX[4]:''),500)}
