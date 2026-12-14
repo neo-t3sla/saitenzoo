@@ -526,6 +526,15 @@ body::after{display:none}
 .bh{grid-column:1/-1;margin:14px 4px 0;font-size:24px;display:flex;align-items:center;gap:10px;line-height:1.1}
 .st.cos{background:radial-gradient(ellipse at 50% 100%,rgba(163,92,255,.16),transparent 70%),var(--cardg)}
 .need{display:inline-block;padding:0 10px;border-radius:12px;background:var(--line);font-weight:800;color:var(--soft)}
+
+/* --- Wochenüberblick --- */
+.wk{margin:0 0 16px;padding:14px;border-radius:20px;background:color-mix(in srgb,var(--line),transparent 55%)}
+.wkt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.hero{display:grid;gap:0;line-height:1.1}.hero b{font-size:34px;font-weight:800;color:var(--ink)}.hero span{font-size:14px;color:var(--soft);font-weight:700}
+.wkc{width:100%;height:auto;display:block;max-width:420px}
+.wkc rect:hover+path{opacity:.8}
+.wks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px;text-align:center}
+.wkst{display:grid;justify-items:center;gap:2px;font-weight:800;font-size:15px}.wkst .nt{width:32px!important;height:32px;font-size:16px}.wkst small{font-size:11px;font-weight:700;color:var(--soft);line-height:1.1}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -656,7 +665,7 @@ body::after{display:none}
   </div>
   <div class="par">
     <h2>Lernstand</h2>
-    <div id="pStand" style="font-size:16px"></div>
+    <div id="pWeek"></div><div id="pStand" style="font-size:16px"></div>
   </div>
   <div class="par">
     <h2>So denkt der Saitenzoo</h2>
@@ -1258,7 +1267,7 @@ async function runLesson(k){show('les',k.song?k.song.t:k.al!=null?AL[k.al].t:L[k
  if(ok&&mic.stream&&window.MediaRecorder){try{const ch=[];rec=new MediaRecorder(mic.stream);rec.ondataavailable=e=>ch.push(e.data);rec.onstart=()=>{RL.t0=performance.now()};rec.onstop=()=>{try{if(lastRec)URL.revokeObjectURL(lastRec)}catch(e){}lastRec=RL.audio=URL.createObjectURL(new Blob(ch,{type:rec.mimeType||'audio/webm'}))};rec.start()}catch(e){rec=null}}
  const logP=(i,f,p,tap)=>{if(!alive)return;RL.ev.push({t:Math.max(0,(performance.now()-RL.t0)/1000-(tap?0:.12)),i,f:f>0?f:0,p:p||null,tap:!!tap})};
  const mark=(exp,good)=>{const e=RL.ev[RL.ev.length-1];if(e&&e.exp===undefined&&performance.now()-RL.t0-e.t*1000<2500){e.exp=exp;e.ok=!!good}};
- const hit=(t,i,f)=>{const r=hitG(t,i,f);mark(t,r);return r};
+ const hit=(t,i,f)=>{const r=hitG(t,i,f);mark(t,r);accRec(t,r);return r};
  $('lMode').textContent=st.set.guitar===3?'Bildschirm-Gitarre: Tipp auf die bunten Saiten.':ok?'Ich höre deine Gitarre. Du kannst auch auf die Saiten tippen.':'Tipp-Modus: Tipp auf die bunten Saiten.';
  let onPluck=()=>{},onOnset=()=>{},pitchy=true,lastDeaf=0;
  mic.subs.add(e=>{if(!alive)return;if(e.type==='pluck'){if(e.i>=0)vib(e.i);if(e.f<0&&pitchy){const n=performance.now();if(n-lastDeaf>9000){lastDeaf=n;say('Ich hab dich nicht gut gehört. Nochmal? Halt die Gitarre etwas näher.',false)}return}logP(e.i,e.f);onPluck(e.i,e.f,e.peak)}if(e.type==='onset')onOnset(e.t)});
@@ -1523,6 +1532,22 @@ function stickers(){show('stick','Mein Stickerheft');const cn=costN(),ts=totStar
   +`<h3 class="bh">Kostüme für die Band <span class="cnt">★ ${ts}</span></h3>`+COST.map((c,i)=>{const g=i<cn;return `<div class="st cos ${g?'':'no'}">${g?dress(i,ani(i,'happy')):ani(i,'calm')}<div>${g?c.n:`<span class="need">★ ${c.need}</span>`}</div></div>`}).join('');
  const n=st.stk.length;say(n?`Du hast schon ${n} Sticker gesammelt! `+nE('Toll'):nE('Dein Heft ist noch leer','.')+' Spiel und sammle Sticker!')}
 /* ---------- eltern ---------- */
+/* Übungszeit und Treffsicherheit pro Saite für den Wochenüberblick der Eltern */
+let pracAcc=0;
+setInterval(()=>{if(!st||document.visibilityState!=='visible'||!['les','tune','quiz','warm','duet'].includes(scr))return;pracAcc+=5;if(pracAcc>=30){const d=today();st.prac=st.prac||{};st.prac[d]=(st.prac[d]||0)+pracAcc;pracAcc=0;const ks=Object.keys(st.prac).sort();while(ks.length>60)delete st.prac[ks.shift()];save()}},5000);
+function accRec(t,ok){const i=Array.isArray(t)?t[0]:t;if(typeof i!=='number'||i<0||i>5)return;const a=st.acc=st.acc||{};const v=a[i]=a[i]||[0,0];v[1]++;if(ok)v[0]++;if(v[1]>40){v[0]=Math.round(v[0]/2);v[1]=Math.round(v[1]/2)}}
+function weekCard(){const box=$('pWeek');if(!box)return;const P=st.prac||{},days=[],WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+ for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');days.push({wd:k?WD[d.getDay()]:'Heute',m:Math.round((P[key]||0)/60),d:d.getDate()+'.'+(d.getMonth()+1)+'.'})}
+ const tot=days.reduce((a,b)=>a+b.m,0),act=days.filter(d=>d.m>0).length,mx=Math.max(10,...days.map(d=>d.m)),H=96,bw=26,gap=(320-7*bw)/8;
+ const bars=days.map((d,k)=>{const h=d.m?Math.max(4,d.m/mx*(H-20)):0,x=gap+k*(bw+gap);return `<g><title>${d.wd} (${d.d}): ${d.m} Minuten</title><rect x="${x-gap/2}" y="0" width="${bw+gap}" height="${H+24}" fill="transparent"/>${h?`<path d="M${x} ${H}V${H-h+4}a4 4 0 0 1 4-4h${bw-8}a4 4 0 0 1 4 4V${H}Z" fill="var(--acc)"/>`:''}<text x="${x+bw/2}" y="${H+18}" text-anchor="middle" font-size="12" font-weight="${k===6?800:600}" fill="var(--soft)">${d.wd}</text>${d.m&&d.m===Math.max(...days.map(z=>z.m))?`<text x="${x+bw/2}" y="${H-h-6}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">${d.m}</text>`:''}</g>`}).join('');
+ const A=st.acc||{},ss=S.map((x,i)=>{const v=A[i]||[0,0],p=v[1]?Math.round(v[0]/v[1]*100):null;return {i,p,n:v[1]}});
+ const weak=ss.filter(x=>x.n>=5&&x.p<70).map(x=>S[x.i].name+' ('+S[x.i].n+')');
+ const nx=L.findIndex((l,k)=>!l.soon&&!st.stars[k]),nxt=nx>=0?L[nx].t:'Alle Lektionen gespielt';
+ box.innerHTML=`<div class="wk"><div class="wkt"><div class="hero"><b>${tot}</b><span>Minuten in den letzten 7 Tagen</span></div><div class="hero"><b>${act}</b><span>Tage mit Übung</span></div></div>
+  <svg class="wkc" viewBox="0 0 320 ${H+24}" role="img" aria-label="Übungsminuten pro Tag: ${days.map(d=>d.wd+' '+d.m).join(', ')}"><line x1="0" x2="320" y1="${H}" y2="${H}" stroke="var(--line)" stroke-width="2"/>${bars}</svg>
+  <div class="wks">${ss.map(x=>`<div class="wkst" title="${S[x.i].name}: ${x.n?x.p+' % getroffen bei '+x.n+' Versuchen':'noch keine Versuche'}"><span class="nt" style="--c:${S[x.i].c}">${S[x.i].n}</span><span>${x.n?x.p+' %':'–'}</span><small>${!x.n?'noch offen':x.n<5?'wenig geübt':x.p>=85?'sicher':x.p>=70?'gut':'übt noch'}</small></div>`).join('')}</div>
+  <p class="tiny" style="margin:8px 0 0">Treffer pro Saite, gezählt in den Lektionen. ${weak.length?`Noch wackelig: <b>${weak.join(', ')}</b>. Kurz gemeinsam üben hilft.`:'Keine Saite wackelt gerade.'}</p>
+  <p style="margin:8px 0 0;font-weight:700">Als Nächstes: ${nxt}</p></div>`}
 function parents(){show('par',isBig()?'Einstellungen':'Eltern');const s=st.set;
  $('pGrp').innerHTML=GRP.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');$('pGrp').value=grpOf();$('pGrp').onchange=()=>{setGrp($('pGrp').value);parents()};
  const acShow=dt=>{const b=$('acBox'),m=$('acMsg');if(!b)return;const note=()=>{if(AU&&AU.note){const t=AU.note;delete AU.note;auSave();return t}return ''};
@@ -1579,7 +1604,7 @@ function parents(){show('par',isBig()?'Einstellungen':'Eltern');const s=st.set;
   setTimeout(()=>{const b=ac,run=!!b&&b.state==='running'&&b.currentTime>c0+.5,th=useThorsten(),vx=th?(VB?'Stimme geladen':vDone?'Stimme konnte nicht geladen werden, Ersatzstimme des Geräts':'Stimme lädt noch'):'Gerätestimme';
    if(!run){rebuildAudio();unlock()}
    m.textContent=(run?'Tonausgabe läuft':'Tonausgabe war angehalten ('+(b?b.state:'fehlt')+') und wurde neu gestartet. Bitte noch einmal tippen')+' · '+vx+' · '+(window.speechSynthesis?'Sprachausgabe vorhanden':'keine Sprachausgabe')+' · Version '+VER+'. Wenn trotzdem nichts zu hören ist: Lautstärke und Ausgabegerät des Computers prüfen.'},1500)};
- const stand=()=>{$('pStand').innerHTML=`<p style="margin:0 0 8px">Gestimmte Saiten: ${st.tuned.length} von 6 · Sticker: ${st.stk.length} von ${STK.length}</p>`+L.filter(l=>!l.soon).map((l,k)=>`<div style="display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid var(--line);padding:4px 0"><span>${k+1}. ${l.t}</span><span>${st.stars[k]?`${st.stars[k]} Sterne · ${st.day[k]}`:{lock:'noch zu',sleep:'öffnet morgen',open:'offen'}[lstate(k)]}</span></div>`).join('')};stand();
+ weekCard();const stand=()=>{$('pStand').innerHTML=`<p style="margin:0 0 8px">Gestimmte Saiten: ${st.tuned.length} von 6 · Sticker: ${st.stk.length} von ${STK.length}</p>`+L.filter(l=>!l.soon).map((l,k)=>`<div style="display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid var(--line);padding:4px 0"><span>${k+1}. ${l.t}</span><span>${st.stars[k]?`${st.stars[k]} Sterne · ${st.day[k]}`:{lock:'noch zu',sleep:'öffnet morgen',open:'offen'}[lstate(k)]}</span></div>`).join('')};stand();
  $('pRec').hidden=!lastLog;$('pRec').onclick=()=>replay(lastLog);
  const r=$('pReset');r.textContent='Fortschritt löschen';delete r.dataset.c;r.onclick=()=>{if(r.dataset.c){st.stars={};st.day={};st.stk=[];st.tuned=[];save();stand();r.textContent='Gelöscht';delete r.dataset.c}else{r.dataset.c=1;r.textContent='Wirklich löschen? Nochmal tippen'}};curSay=''}
 /* ---------- start: die Band spielt ein kurzes Lied ---------- */
