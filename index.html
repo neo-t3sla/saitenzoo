@@ -902,7 +902,7 @@ html.adult #s-ahome .a-wrap{padding-top:10px}
 .a-stage .a-part{color:var(--ssoft)}
 .a-stage .a-bar{background:var(--sink);color:var(--stxt);border-left:0;border-radius:12px;font-family:var(--serif);font-weight:600;font-size:19px}
 .a-stage .a-bar.on{background:var(--a1);color:#fff;box-shadow:0 8px 20px -10px var(--a1)}
-.a-ctlc .a-tempo button{border-radius:50%}
+.a-ctlc .a-tempo button{border-radius:50%;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
 .a-ch{border-radius:18px;background:var(--card);box-shadow:var(--sh-s)}
 .a-kpi b{font-family:var(--serif);font-weight:600;font-size:30px}.a-num{font-family:var(--serif);font-weight:600}
 html.adult .chs{border-radius:14px}
@@ -1172,7 +1172,7 @@ const $=id=>document.getElementById(id);
 const INK='#1d2b4f';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 /* Versionsnummer: bei jeder Veröffentlichung um eins erhöhen */
-const VER=36;
+const VER=37;
 /* ---------- speicher ---------- */
 const DEF={stars:{},day:{},stk:[],tuned:[],set:{tol:10,start:'home',sens:2,speed:0,who:'eltern',perDay:1,lefty:false,voice:true,unlock:false}};
 const mkP=p=>{p=Object.assign(JSON.parse(JSON.stringify(DEF)),p||{});p.set=Object.assign({},DEF.set,p.set||{});p.day=p.day||{};if(!p.tolV2){if(p.set.tol===5)p.set.tol=10;p.tolV2=1}if(!p.id)p.id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);return p};
@@ -2267,8 +2267,8 @@ const known=n=>!!(st.aknown||{})[n];
    bpm = Tempo der Aufnahme, gr = typischer Groove der Begleitung, cap = Kapodaster (die App klingt dann in der Tonart der Aufnahme).
    Melodien (mel) nur bei gemeinfreien Liedern: Ton:Dauer in Schlägen, r = Pause. ---------- */
 const PS=[
- {id:'flowers',t:'Flowers',by:'Miley Cyrus',g:'Pop aktuell',bpm:118,gr:'disco',pat:'folk',p:[['Strophe','Am Dm G C Am Dm G C',1],['Vor dem Refrain','Am Dm E E7',2],['Refrain','Am Dm G C',3],['Refrain','F E Am Am',1]]},
- {id:'asitwas',t:'As It Was',by:'Harry Styles',g:'Pop aktuell',cap:2,bpm:174,gr:'drive',pat:'eighth',p:[['Intro','Am D G G',2],['Refrain','C Am D G',4]]},
+ {id:'flowers',eg:'clean',t:'Flowers',by:'Miley Cyrus',g:'Pop aktuell',bpm:118,gr:'disco',pat:'folk',p:[['Strophe','Am Dm G C Am Dm G C',1],['Vor dem Refrain','Am Dm E E7',2],['Refrain','Am Dm G C',3],['Refrain','F E Am Am',1]]},
+ {id:'asitwas',eg:'clean',t:'As It Was',by:'Harry Styles',g:'Pop aktuell',cap:2,bpm:174,gr:'drive',pat:'eighth',p:[['Intro','Am D G G',2],['Refrain','C Am D G',4]]},
  {id:'birds',t:'Birds of a Feather',by:'Billie Eilish',g:'Pop aktuell',cap:2,bpm:105,gr:'softpop',pat:'folk',p:[['Strophe','Cmaj7 Am Dm A7sus4',2],['Vor dem Refrain','C Am Dm G',1],['Refrain','C Am Dm G',2]]},
  {id:'loved',t:'Someone You Loved',by:'Lewis Capaldi',g:'Pop aktuell',cap:1,bpm:110,gr:'piano',pat:'quarter',p:[['Strophe','C G Am F',2],['Refrain','C G Am F',2]]},
  {id:'shape',t:'Shape of You',by:'Ed Sheeran',g:'Pop aktuell',cap:4,bpm:96,gr:'tropical',pat:'off',p:[['Durchgehend','Am Dm Fmaj7 G',4]]},
@@ -2279,23 +2279,23 @@ const PS=[
  {id:'soul',t:'Hey, Soul Sister',by:'Train',g:'Pop aktuell',cap:4,bpm:97,gr:'uke',pat:'folk',p:[['Strophe','C G Am F',4]]},
  {id:'viva',t:'Viva la Vida',by:'Coldplay',g:'Pop aktuell',cap:1,bpm:138,gr:'anthem',pat:'quarter',p:[['Strophe','C D G Em',4]]},
  {id:'staywm',t:'Stay With Me',by:'Sam Smith',g:'Pop aktuell',bpm:84,gr:'gospel',pat:'quarter',p:[['Refrain','Am Fmaj7 C C',4]]},
- {id:'aufuns',t:'Auf uns',by:'Andreas Bourani',g:'Deutsch',bpm:120,gr:'poprock',pat:'eighth',p:[['Strophe','D-Asus4 Hm7-Asus4',4],['Refrain','G Asus4-D D-G Asus4-D',2]]},
+ {id:'aufuns',eg:'clean',t:'Auf uns',by:'Andreas Bourani',g:'Deutsch',bpm:120,gr:'poprock',pat:'eighth',p:[['Strophe','D-Asus4 Hm7-Asus4',4],['Refrain','G Asus4-D D-G Asus4-D',2]]},
  {id:'liebling',t:'Lieblingsmensch',by:'Namika',g:'Deutsch',bpm:92,gr:'softpop',pat:'folk',p:[['Strophe','Am F G Em',4]]},
  {id:'allein',t:'Allein Allein',by:'Polarkreis 18',g:'Deutsch',cap:3,bpm:120,gr:'dance',pat:'eighth',p:[['Refrain','Am C Em D',4]]},
- {id:'heaven',t:"Knockin' on Heaven's Door",by:'Bob Dylan',g:'Klassiker',bpm:69,gr:'folk',pat:'folk',p:[['Strophe','G D Am Am G D C C',2]]},
+ {id:'heaven',t:"Knockin' on Heaven's Door",by:'Bob Dylan',g:'Klassiker',bpm:69,gr:'heaven',pat:'folk',p:[['Intro','G D Am7 Am7 G D C C',1],['Strophe','G D Am7 Am7 G D C C',2],['Refrain','G D Am7 Am7 G D C C',2]]},
  {id:'letitbe',t:'Let It Be',by:'The Beatles',g:'Klassiker',bpm:72,gr:'piano',pat:'quarter',p:[['Strophe','C G Am F C G F-C C',2],['Refrain','Am G F C C G F-C C',1]]},
  {id:'wonder',t:'Wonderwall',by:'Oasis',g:'Klassiker',cap:2,bpm:87,gr:'wonder',pat:'eighth',p:[['Strophe','Em7 G Dsus4 A7sus4',4],['Refrain','Cadd9 Em7 G Em7',2]]},
  {id:'roads',t:'Take Me Home, Country Roads',by:'John Denver',g:'Klassiker',cap:2,bpm:82,gr:'country',pat:'folk',p:[['Strophe','G Em D C G',2],['Refrain','G D Em C G D C G',1]]},
- {id:'standby',t:'Stand By Me',by:'Ben E. King',g:'Klassiker',cap:2,bpm:118,gr:'motown',pat:'rock',p:[['Durchgehend','G G Em Em C D G G',2]]},
- {id:'zombie',t:'Zombie',by:'The Cranberries',g:'Klassiker',bpm:84,gr:'rock',pat:'rock',p:[['Durchgehend','Em C G D',4]]},
+ {id:'standby',eg:'clean',t:'Stand By Me',by:'Ben E. King',g:'Klassiker',cap:2,bpm:118,gr:'motown',pat:'rock',p:[['Durchgehend','G G Em Em C D G G',2]]},
+ {id:'zombie',eg:'drive',t:'Zombie',by:'The Cranberries',g:'Klassiker',bpm:84,gr:'rock',pat:'rock',p:[['Durchgehend','Em C G D',4]]},
  {id:'halle',t:'Hallelujah',by:'Leonard Cohen',g:'Klassiker',bpm:56,tri:1,gr:'arp68',pat:'quarter',p:[['Strophe','C-Am C-Am F-G C-G',2],['Refrain','F Am F C-G C',1]]},
  {id:'imagine',t:'Imagine',by:'John Lennon',g:'Klassiker',bpm:76,gr:'piano',pat:'quarter',p:[['Strophe','C Cmaj7 F F',4]]},
  {id:'wish',t:'Wish You Were Here',by:'Pink Floyd',g:'Klassiker',bpm:60,gr:'pick',pat:'folk',p:[['Strophe','C D Am G D C Am G',2]]},
  {id:'jetplane',t:'Leaving on a Jet Plane',by:'John Denver',g:'Klassiker',bpm:96,gr:'folk',pat:'folk',p:[['Strophe','G C G C G C D D',2]]},
- {id:'alabama',t:'Sweet Home Alabama',by:'Lynyrd Skynyrd',g:'Klassiker',bpm:98,gr:'rock',pat:'rock',p:[['Durchgehend','D-C G D-C G',4]]},
+ {id:'alabama',eg:'clean',t:'Sweet Home Alabama',by:'Lynyrd Skynyrd',g:'Klassiker',bpm:98,gr:'rock',pat:'rock',p:[['Durchgehend','D-C G D-C G',4]]},
  {id:'sunshine',t:"Ain't No Sunshine",by:'Bill Withers',g:'Klassiker',bpm:79,gr:'soul',pat:'quarter',p:[['Strophe','Am Em-G Am Am',4]]},
- {id:'browneyed',t:'Brown Eyed Girl',by:'Van Morrison',g:'Klassiker',bpm:150,gr:'twobeat',pat:'folk',p:[['Durchgehend','G C G D',4]]},
- {id:'badmoon',t:'Bad Moon Rising',by:'Creedence Clearwater Revival',g:'Klassiker',bpm:180,gr:'twobeat',pat:'rock',p:[['Durchgehend','D A-G D D',4]]},
+ {id:'browneyed',eg:'clean',t:'Brown Eyed Girl',by:'Van Morrison',g:'Klassiker',bpm:150,gr:'twobeat',pat:'folk',p:[['Durchgehend','G C G D',4]]},
+ {id:'badmoon',eg:'clean',t:'Bad Moon Rising',by:'Creedence Clearwater Revival',g:'Klassiker',bpm:180,gr:'twobeat',pat:'rock',p:[['Durchgehend','D A-G D D',4]]},
  {id:'weller',t:'Wellerman',by:'Seemannslied, Neuseeland',g:'Volkslied',bpm:100,gr:'shanty',pat:'quarter',p:[['Strophe','Am Am Dm Am Am Am E Am',2]]},
  {id:'jingle',t:'Jingle Bells',by:'James Lord Pierpont, 1857',g:'Volkslied',bpm:120,gr:'jingle',pat:'folk',p:[['Refrain','C C C C F C D7 G',1],['Refrain','C C C C F C G7 C',1]],
   mel:'E4:1 E4:1 E4:2 | E4:1 E4:1 E4:2 | E4:1 G4:1 C4:1.5 D4:.5 | E4:4 | F4:1 F4:1 F4:1.5 F4:.5 | F4:1 E4:1 E4:1 E4:.5 E4:.5 | E4:1 D4:1 D4:1 E4:1 | D4:2 G4:2 | E4:1 E4:1 E4:2 | E4:1 E4:1 E4:2 | E4:1 G4:1 C4:1.5 D4:.5 | E4:4 | F4:1 F4:1 F4:1.5 F4:.5 | F4:1 E4:1 E4:1 E4:.5 E4:.5 | G4:1 G4:1 F4:1 D4:1 | C4:4'},
@@ -2366,6 +2366,8 @@ const GRV={
  gospel:{res:2,k:'X---X---',c:'--X---X-',b:'R-------',p:'K-K-K-K-'},
  poprock:{res:4,k:'X-----X-X-------',s:'----X-------X---',h:'x-x-x-x-x-x-x-x-',b:'R-R-R-R-R-R-R-R-',g:'D-D-D-DUD-D-D-DU',p:'P---------------'},
  folk:{res:2,k:'X---X---',s:'--x---x-',b:'R---5---',g:'D-DU-UDU'},
+ /* Knockin': langsamer Folk-Rock, Akustikgitarre, Orgel, Tamburin auf 2 und 4 */
+ heaven:{res:4,k:'X-------X--x----',s:'----X-------X---',t:'----X-------X---',h:'--x---x---x---x-',b:'R-------R---5---',g:'D---D-DU--UDD-DU',p:'O---------------'},
  wonder:{res:4,k:'X-----X-X-------',s:'----X-------X---',h:'x-x-x-x-x-x-x-x-',b:'R-------R-------',g:'D-DUD-DU-UDUD-DU'},
  country:{res:2,k:'X---X---',s:'--X---X-',b:'R-5-R-5-',g:'-D-D-D-D'},
  motown:{res:2,k:'X---X---',s:'--X---X-',x:'xxxxxxxx',b:'R-RR5-O-',g:'--m---m-',p:'P-------'},
@@ -2386,10 +2388,18 @@ function chTones(n){const q=n.replace(/^[A-H](is|es|s)?/,'');let t=[0,chMinor(n)
 const mHz=m=>440*2**((m-69)/12);
 /* Hall: einmal erzeugte Raumantwort */
 let irB=null;function irBuf(){if(irB)return irB;const a=A(),sr=a.sampleRate,n=Math.floor(sr*1.8),b=a.createBuffer(2,n,sr);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)*(i<sr*.012?i/(sr*.012):1)}return irB=b}
-function bandOut(){const a=A(),g=a.createGain();g.gain.value=.45;let out=a.destination;
- try{const cp=a.createDynamicsCompressor();cp.threshold.value=-16;cp.knee.value=10;cp.ratio.value=3.5;cp.attack.value=.006;cp.release.value=.22;const mg=a.createGain();mg.gain.value=.9;cp.connect(mg).connect(a.destination);out=cp;
+function bandOut(){const a=A(),g=a.createGain();g.gain.value=.36;let out=a.destination;
+ try{const cp=a.createDynamicsCompressor();cp.threshold.value=-16;cp.knee.value=10;cp.ratio.value=3.5;cp.attack.value=.006;cp.release.value=.22;const mg=a.createGain();mg.gain.value=.72;const lim=a.createDynamicsCompressor();lim.threshold.value=-4;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.08;const sc=a.createWaveShaper(),cv2=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/1023*2-1;cv2[i]=Math.tanh(1.6*x)/Math.tanh(1.6)*.97}sc.curve=cv2;const pre=a.createGain();pre.gain.value=.85;cp.connect(mg).connect(lim).connect(pre).connect(sc).connect(a.destination);out=cp;
   const cv=a.createConvolver();cv.buffer=irBuf();const rs=a.createGain();rs.gain.value=.2;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;g.connect(rs).connect(lp).connect(cv).connect(cp)}catch(e){}
  g.connect(out);return g}
+/* Gitarrenklang: Akustik, E-Gitarre clean oder verzerrt. Eigene Leitung je Band, damit alle Saiten durch denselben Verstärker gehen */
+const GTONE={ac:'Akustik',clean:'E-Gitarre clean',drive:'E-Gitarre verzerrt'};
+let dsC=null;const driveCurve=()=>{if(dsC)return dsC;const n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*7)/Math.tanh(7)}return dsC=c};
+function setGtone(g,mode){const a=A();try{if(g.gt)g.gt.disconnect()}catch(e){}const i=a.createGain();g.gt=i;g.gmode=mode;
+ const bq=(type,f,gn,q)=>{const b=a.createBiquadFilter();b.type=type;b.frequency.value=f;if(gn!=null)b.gain.value=gn;if(q)b.Q.value=q;return b};
+ if(mode==='drive'){const pre=a.createGain();pre.gain.value=5;const hp=bq('highpass',120),ws=a.createWaveShaper();ws.curve=driveCurve();ws.oversample='4x';const mid=bq('peaking',1100,4,.8),cab=bq('lowpass',3600,null,.9),cab2=bq('lowpass',5200),out=a.createGain();out.gain.value=.075;i.connect(hp).connect(pre).connect(ws).connect(mid).connect(cab).connect(cab2).connect(out).connect(g)}
+ else if(mode==='clean'){const lo=bq('lowshelf',200,-5),mid=bq('peaking',2200,3,1),lp=bq('lowpass',5000),out=a.createGain();out.gain.value=1.1;const dl=a.createDelay(),dg=a.createGain();dl.delayTime.value=.018;dg.gain.value=.35;i.connect(lo).connect(mid).connect(lp).connect(out).connect(g);lp.connect(dl).connect(dg).connect(g)}
+ else{const hs=bq('highshelf',4200,3),body=bq('peaking',220,2.5,1.2);i.connect(body).connect(hs).connect(g)}}
 const pan=(a,node,p)=>{if(!a.createStereoPanner)return node;const s=a.createStereoPanner();s.pan.value=p;node.connect(s);return s};
 /* Schlagzeug */
 function dKick(g,t,v){const a=A(),o=a.createOscillator(),e=a.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(44,t+.11);e.gain.setValueAtTime(.95*v,t);e.gain.exponentialRampToValueAtTime(.001,t+.38);o.connect(e).connect(g);o.start(t);o.stop(t+.4);
@@ -2399,6 +2409,10 @@ function dSnare(g,t,v){const a=A(),o=a.createOscillator(),e=a.createGain();o.typ
 function dClap(g,t,v){[0,.011,.022].forEach((d,i)=>dNoise(g,t+d,(i===2?.34:.22)*v,'bandpass',1250,i===2?.16:.02,1.4))}
 function dHat(g,t,v,open){dNoise(g,t,(open?.08:.07)*v,'highpass',open?7000:8200,open?.28:.04,.7,.25)}
 function dShaker(g,t,v){dNoise(g,t,.05*v,'bandpass',6400,.07,2,-.25)}
+function dTamb(g,t,v){dNoise(g,t,.09*v,'bandpass',7600,.16,3,.3);dNoise(g,t+.012,.05*v,'highpass',9000,.1,1,.3)}
+/* Orgel: Zugriegel-Klang aus Grundton, Oktave, Quinte darüber, mit leichtem Leslie-Zittern */
+function iOrgan(g,ms,t,d,v=.5){const a=A(),e=a.createGain(),lf=a.createOscillator(),lg=a.createGain();lf.frequency.value=5.8;lg.gain.value=.0025*v;lf.connect(lg).connect(e.gain);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.016*v,t+.06);e.gain.setTargetAtTime(0,t+d,.08);pan(a,e,.2).connect(g);
+ ms.forEach(m=>[[1,1],[2,.6],[3,.35],[4,.2]].forEach(([h,l])=>{const o=a.createOscillator(),og=a.createGain();o.frequency.value=mHz(m)*h;og.gain.value=l;o.connect(og).connect(e);o.start(t);o.stop(t+d+.5)}));lf.start(t);lf.stop(t+d+.5)}
 /* Bass: zwei Oszillatoren hinter einem Tiefpass, klingt auch auf Handylautsprechern */
 function iBass(g,m,t,d,v=.5){const a=A(),e=a.createGain(),f=a.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(380,t+Math.min(d,.4));f.Q.value=2;
  const o1=a.createOscillator(),o2=a.createOscillator(),m2=a.createGain();o1.type='sawtooth';o2.type='sine';o1.frequency.value=mHz(m);o2.frequency.value=mHz(m-12);m2.gain.value=.9;o1.connect(f);o2.connect(m2).connect(f);
@@ -2409,9 +2423,9 @@ function iKeys(g,ms,t,d,v=.5,pad){const a=A(),e=a.createGain();e.gain.setValueAt
  ms.forEach((m,i)=>{const o=a.createOscillator(),o2=a.createOscillator(),og=a.createGain();o.type=pad?'sawtooth':'sine';o2.type='sine';o.frequency.value=mHz(m)*(pad?1.003:1);o2.frequency.value=mHz(m)*(pad?.997:2);og.gain.value=pad?.35:1;
   const g2=a.createGain();g2.gain.value=pad?.35:.18;o.connect(og).connect(f);o2.connect(g2).connect(f);[o,o2].forEach(x=>{x.start(t+i*.004);x.stop(t+d+1.2)})})}
 /* Gitarre: gezupfte Saiten (Karplus-Strong), leicht im Stereobild verteilt */
-function gNote(g,f,t,v,dur,p){const a=A(),src=a.createBufferSource(),e=a.createGain();src.buffer=ksBuf(Math.round(f*100)/100);e.gain.setValueAtTime(v,t);if(dur){e.gain.setTargetAtTime(0,t+dur,.03)}src.connect(e);pan(a,e,p).connect(g);src.start(t);src.stop(t+(dur?dur+.25:2.4))}
+function gNote(g,f,t,v,dur,p){const a=A(),src=a.createBufferSource(),e=a.createGain();src.buffer=ksBuf(Math.round(f*100)/100);e.gain.setValueAtTime(v,t);if(dur){e.gain.setTargetAtTime(0,t+dur,.03)}src.connect(e);pan(a,e,p).connect(g.gt||g);src.start(t);src.stop(t+(dur?dur+.25:2.4))}
 function gStrum(g,n,t,v,kind,tr,B){const c=ACHM[n];let nt=c?c.nt.map(x=>NF(x)):null;if(!nt){const r=chRoot(n);nt=chTones(n).map(s=>mHz(52+((r-4+12)%12)+s))}
- const k=2**(tr/12),up=kind==='U',mute=kind==='m',seq=up?[...nt].reverse().slice(0,4):nt,sp=up?.012:mute?.008:.018;
+ const k=2**(tr/12),up=kind==='U',mute=kind==='m',pw=g.gmode==='drive',seq=pw?nt.slice(0,Math.min(4,nt.length)):up?[...nt].reverse().slice(0,4):nt,sp=up?.012:mute?.008:.018;
  seq.forEach((f,j)=>gNote(g,f*k,t+j*sp,v*(up?.7:1)*(mute?.9:1),mute?.07:Math.min(2.2,B*3.5),-.35+.7*j/Math.max(1,seq.length-1)));if(mute)dNoise(g,t,.025*v/.2,'bandpass',2500,.03,1)}
 function gArp(g,n,t,v,step,tr,B){const c=ACHM[n];let nt=c?c.nt.map(x=>NF(x)):null;if(!nt){const r=chRoot(n);nt=chTones(n).map(s=>mHz(52+((r-4+12)%12)+s))}
  const ord=[0,2,3,4,5,4,3,2,1,3,4,5],i=Math.min(nt.length-1,ord[step%ord.length]*(nt.length-1)/5|0);gNote(g,nt[i]*2**(tr/12),t,v*(step%ord.length===0?1.1:.85),Math.min(1.6,B*2.5),-.3+.6*i/Math.max(1,nt.length-1))}
@@ -2424,10 +2438,10 @@ function melParse(s){const out=[];let pos=0;String(s||'').split(/\s+/).forEach(t
 function grvBar(g,gk,bar,t,B,ts,o){const G=GRV[gk]||GRV.folk,res=G.res,n=Math.round(ts*res),sd=B/res,per=n/bar.c.length,tr=o.tr||0,lv=o.lv||1;
  const at=(pt,i)=>pt&&pt[i%pt.length]!=='-'?pt[i%pt.length]:null,vel=c=>c===c.toUpperCase()?1:.55,chAt=i=>bar.c[Math.min(bar.c.length-1,Math.floor(i/per))];
  for(let i=0;i<n;i++){const tt=t+i*sd,ch=chAt(i);let c;
-  if(o.drums!==false){if((c=at(G.k,i)))dKick(g,tt,vel(c)*lv);if((c=at(G.s,i)))dSnare(g,tt,vel(c)*lv);if((c=at(G.c,i)))dClap(g,tt,vel(c)*lv);if((c=at(G.h,i)))dHat(g,tt,vel(c)*lv);if((c=at(G.o,i)))dHat(g,tt,vel(c)*lv,1);if((c=at(G.x,i)))dShaker(g,tt,vel(c)*lv);
+  if(o.drums!==false){if((c=at(G.k,i)))dKick(g,tt,vel(c)*lv);if((c=at(G.s,i)))dSnare(g,tt,vel(c)*lv);if((c=at(G.c,i)))dClap(g,tt,vel(c)*lv);if((c=at(G.h,i)))dHat(g,tt,vel(c)*lv);if((c=at(G.o,i)))dHat(g,tt,vel(c)*lv,1);if((c=at(G.x,i)))dShaker(g,tt,vel(c)*lv);if((c=at(G.t,i)))dTamb(g,tt,vel(c)*lv);
    if(o.crash&&i===0)dHat(g,tt,1.6,1)}
   if(!o.mic&&(c=at(G.b,i))){let j=i+1;while(j<n&&!at(G.b,j)&&Math.floor(j/per)===Math.floor(i/per))j++;const r=chRoot(ch),bm=40+((r-4+12)%12)+tr,tn=chTones(ch);iBass(g,bm+(c==='5'?7:c==='O'?12:0)+(c==='5'&&tn[2]!==7?tn[2]-7:0),tt,(j-i)*sd,.95*lv)}
-  if(o.keys!==false&&(c=at(G.p,i))){let j=i+1;while(j<n&&!at(G.p,j)&&Math.floor(j/per)===Math.floor(i/per))j++;const r=chRoot(ch),base=55+((r-7+12)%12)+tr;const ms=chTones(ch).map(s=>{let m=base+s;while(m>69)m-=12;return m});iKeys(g,ms,tt,c==='K'?Math.min(sd*res*.9,(j-i)*sd):(j-i)*sd,.9*lv,c==='P')}
+  if(o.keys!==false&&(c=at(G.p,i))){let j=i+1;while(j<n&&!at(G.p,j)&&Math.floor(j/per)===Math.floor(i/per))j++;const r=chRoot(ch),base=55+((r-7+12)%12)+tr;const ms=chTones(ch).map(s=>{let m=base+s;while(m>69)m-=12;return m});if(c==='O')iOrgan(g,ms,tt,(j-i)*sd,.9*lv);else iKeys(g,ms,tt,c==='K'?Math.min(sd*res*.9,(j-i)*sd):(j-i)*sd,.9*lv,c==='P')}
   if(o.gtr&&(c=at(G.g,i))){if(c==='A')gArp(g,ch,tt,.34*lv,i,tr,B);else gStrum(g,ch,tt,(c==='U'?.27:.34)*lv*(c==='m'?1.5:1),c,tr,B)}}}
 
 /* ---------- Startseite ---------- */
@@ -2511,7 +2525,7 @@ function abook(){show('abook','Songbuch');applyLook();const w=aw('abook');
 
 /* ---------- Ein Lied: Akkordblatt, Mitspiel-Band, Tempo-Treppe ---------- */
 function asong(id){const x=psById(id);if(!x)return abook();show('asong',x.t);applyLook();setBack(abook);const w=aw('asong'),bars=songBars(x),cs=songChords(x),ts=x.ts||4,p=apl(x.id);
- const o=st.aopt=Object.assign({style:'song',gtr:true,mic:false,stairs:true,mel:true},st.aopt||{});if(!o.v36){o.v36=1;o.style='song'}let bpm=DEMO?x.bpm:p.cur||Math.min(x.bpm,Math.max(56,(p.best||60)));const gk=grvOf(x),tr=x.cap||0,mel=x.mel?melParse(x.mel):null,meter=x.tri?'12/8':ts===6?'6/8':ts===3?'3/4':'4/4';let pat=x.pat&&patTs(x.pat)===ts?x.pat:ts===3?'waltz':'folk';
+ const o=st.aopt=Object.assign({style:'song',gtr:true,mic:false,stairs:true,mel:true},st.aopt||{});if(!o.v36){o.v36=1;o.style='song'}let bpm=DEMO?x.bpm:p.cur||Math.min(x.bpm,Math.max(56,(p.best||60)));let tone=p.tone||x.eg||'ac';const strumCh2=()=>{if(run)return;const g=bandOut();setGtone(g,tone);const t=A().currentTime+.05;gStrum(g,bars[0].c[0],t,.34,'D',x.cap||0,.6);gStrum(g,bars[0].c[0],t+.45,.27,'U',x.cap||0,.6);setTimeout(()=>bandOff(g),2600)};const gk=grvOf(x),tr=x.cap||0,mel=x.mel?melParse(x.mel):null,meter=x.tri?'12/8':ts===6?'6/8':ts===3?'3/4':'4/4';let pat=x.pat&&patTs(x.pat)===ts?x.pat:ts===3?'waltz':'folk';
  let run=null;
  const own=myPS().some(y=>y.id===x.id);
  const [h1]=coverHue(x);const draw=()=>{w.innerHTML=`<section class="a-shero" style="--h1:${h1};--h2:${(h1+40+coverHue(x)[1]%80)%360}">${cover(x,'lg')}<div class="a-shero-t"><div class="a-kick">${esc(x.g||'Eigene Akkordfolge')}</div><h1 class="a-disp">${esc(x.t)}</h1><p>${esc(x.by||'Eigene Akkordfolge')}</p>
@@ -2519,7 +2533,7 @@ function asong(id){const x=psById(id);if(!x)return abook();show('asong',x.t);app
   <div class="a-row"><button class="a-btn a-btn-w" id="asHear">${ic('play')}Anhören</button><button class="a-btn a-btn-gl ${st.wish===x.id?'on':''}" id="asWish">${ic('star')}${st.wish===x.id?'Mein Wunschlied':'Wunschlied'}</button>${own?`<button class="a-btn a-btn-gl" id="asEdit">Bearbeiten</button>`:''}</div></div></section>${x.by&&x.g!=='Volkslied'?`<p class="a-sub a-orig">Die App spielt Akkorde und Groove, aber nicht den geschützten Gesang. Zum Wiedererkennen: Original bei <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.t+' '+x.by)}" target="_blank" rel="noopener">YouTube</a> oder <a href="https://open.spotify.com/search/${encodeURIComponent(x.t+' '+x.by)}" target="_blank" rel="noopener">Spotify</a> anhören.</p>`:x.mel?`<p class="a-sub a-orig">Gemeinfreies Lied: Die App spielt auch die Melodie.</p>`:''}
   <div class="a-card a-player a-stage"><div class="a-now"><div id="asNow" class="a-nowc">${achSvg(bars[0].c[0])}</div><div><div class="a-k">Jetzt</div><div class="a-nowt" id="asNowT">${esc(chLabel(bars[0].c[0]))}</div><div class="a-k" style="margin-top:6px">Danach</div><div class="a-nowx" id="asNext">${esc(chLabel((bars[1]||bars[0]).c[0]))}</div><div class="a-beats" id="asBeats">${[...Array(ts)].map((_,i)=>`<i>${i+1}</i>`).join('')}</div></div></div>
   <div class="a-sheet" style="--ts:${ts}">${bars.map((b,i)=>`${b.part?`<div class="a-part">${esc(b.part)}</div>`:''}<div class="a-bar" data-b="${i}">${b.c.map(c=>`<span>${esc(chLabel(c))}</span>`).join('')}</div>`).join('')}</div>
-  </div><div class="a-card a-player a-ctlc"><h3 class="a-h3" style="margin:0">Mitspielen</h3><div class="a-ctl"><div><div class="a-k">Tempo</div><div class="a-tempo"><button id="asM" aria-label="Langsamer">−</button><b id="asBpm">${bpm}</b><span>BPM</span><button id="asP" aria-label="Schneller">+</button></div></div>
+  </div><div class="a-card a-player a-ctlc"><h3 class="a-h3" style="margin:0">Mitspielen</h3><div class="a-ctl"><div><div class="a-k">Tempo</div><div class="a-tempo"><button data-dt="-5" aria-label="5 BPM langsamer">−5</button><button data-dt="-1" aria-label="1 BPM langsamer">−1</button><b id="asBpm">${bpm}</b><span>BPM</span><button data-dt="1" aria-label="1 BPM schneller">+1</button><button data-dt="5" aria-label="5 BPM schneller">+5</button></div></div><div><div class="a-k">Gitarrenklang</div><div class="a-seg sm">${Object.keys(GTONE).map(k=>`<button data-gt="${k}" class="${tone===k?'on':''}">${GTONE[k]}</button>`).join('')}</div></div>
    <div><div class="a-k">Band</div><div class="a-seg sm">${Object.keys(STY).map(k=>`<button data-st="${k}" class="${o.style===k?'on':''}">${STY[k]}</button>`).join('')}</div></div>
    <div><div class="a-k">Anschlag</div><div class="a-seg sm">${Object.keys(PAT).filter(k=>patTs(k)===ts).map(k=>`<button data-pt="${k}" class="${pat===k?'on':''}" title="${esc(PAT[k].x)}">${PAT[k].t}</button>`).join('')}</div><div class="a-pat">${[...PAT[pat].s].map((c,i)=>`<span><b>${arr(c)}</b><small>${patCount(pat)[i]}</small></span>`).join('')}</div></div>
    <div class="a-tg"><label><input type="checkbox" id="asG" ${o.gtr?'checked':''}> App-Gitarre spielt mit</label>${mel?`<label><input type="checkbox" id="asMel" ${o.mel?'checked':''}> Melodie spielt mit</label>`:''}<label><input type="checkbox" id="asMic" ${o.mic?'checked':''}> Mit Mikrofon prüfen</label><label><input type="checkbox" id="asStair" ${o.stairs?'checked':''}> Tempo-Treppe: nach jeder sauberen Runde 5 BPM schneller</label></div></div>
@@ -2528,7 +2542,7 @@ function asong(id){const x=psById(id);if(!x)return abook();show('asong',x.t);app
   <p class="a-sub" style="text-align:center">Akkorde vereinfacht zum Üben. Takte mit zwei Akkorden teilen sich die Schläge.</p>`;
   const q=(s,f)=>w.querySelectorAll(s).forEach(b=>b.onclick=()=>{A();f(b)});
   q('[data-c]',b=>strumCh(b.dataset.c));q('[data-st]',b=>{o.style=b.dataset.st;save();if(!run)draw()});q('[data-pt]',b=>{pat=b.dataset.pt;if(!run)draw()});
-  $('asM').onclick=()=>{bpm=Math.max(40,bpm-5);p.cur=bpm;$('asBpm').textContent=bpm};$('asP').onclick=()=>{bpm=Math.min(200,bpm+5);p.cur=bpm;$('asBpm').textContent=bpm};
+  w.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{bpm=Math.max(40,Math.min(220,bpm+ +b.dataset.dt));p.cur=bpm;save();$('asBpm').textContent=bpm});q('[data-gt]',b=>{tone=b.dataset.gt;p.tone=tone;save();if(run)setGtone(run.g,tone);w.querySelectorAll('[data-gt]').forEach(e=>e.classList.toggle('on',e===b));strumCh2()});
   $('asG').onchange=e=>{o.gtr=e.target.checked;save()};if($('asMel'))$('asMel').onchange=e=>{o.mel=e.target.checked;save()};$('asHear').onclick=()=>{A();if(run){const pv=run.pv;stop(true);if(pv)return}start(true)};$('asMic').onchange=e=>{o.mic=e.target.checked;save()};$('asStair').onchange=e=>{o.stairs=e.target.checked;save()};
   $('asWish').onclick=()=>{st.wish=st.wish===x.id?null:x.id;save();draw()};if($('asEdit'))$('asEdit').onclick=()=>aedit(myPS().findIndex(y=>y.id===x.id));
   $('asGo').onclick=()=>{A();run?stop(true):start()}};
@@ -2542,7 +2556,7 @@ function asong(id){const x=psById(id);if(!x)return abook();show('asong',x.t);app
   $('aaAgain').onclick=()=>{if(good)rec();box.innerHTML='';start()};$('aaDown').onclick=()=>{bpm=Math.max(40,r.bpm-5);p.cur=bpm;save();box.innerHTML='';$('asBpm').textContent=bpm};
   if(!o.stairs&&good)rec()};
  const start=async(pv)=>{if(run)return;hush();$('asAfter').innerHTML='';let useMic=false;if(o.mic&&!pv){useMic=await mic.start();if(!useMic)toast('Mikrofon nicht verfügbar, die Runde läuft ohne Prüfung.')}if(scr!=='asong')return;
-  const tb=pv?x.bpm:bpm,a=A(),B=60/tb,g=bandOut(),t0=a.currentTime+.25,s0=t0+ts*B,r={g,bpm:tb,tm:[],raf:0,mic:useMic,ok:bars.map(()=>false),s0,B,pv};run=r;$(pv?'asHear':'asGo').innerHTML=ic('stop')+'Stopp';
+  const tb=pv?x.bpm:bpm,a=A(),B=60/tb,g=bandOut();setGtone(g,tone);const t0=a.currentTime+.25,s0=t0+ts*B,r={g,bpm:tb,tm:[],raf:0,mic:useMic,ok:bars.map(()=>false),s0,B,pv};run=r;$(pv?'asHear':'asGo').innerHTML=ic('stop')+'Stopp';
   for(let b=0;b<ts;b++)bDrum(g,'c',t0+b*B,b===0?2:1);
   const slot=patSlot(pat,B),ps=PAT[pat].s;
   if(pv||o.style==='song'){bars.forEach((bar,i)=>grvBar(g,gk,bar,s0+i*ts*B,B,ts,{tr,mic:useMic,gtr:pv||(o.gtr&&!useMic),crash:i>0&&!!bar.part&&/^Refrain/.test(bar.part)}));
