@@ -1,8 +1,9 @@
 /* Saitenzoo: Offline-Betrieb. Die App-Datei kommt zuerst aus dem Netz (damit Updates sofort da sind),
    ohne Netz aus dem Speicher. Stimme, Bilder und Schrift werden einmal geladen und dann aus dem Speicher genommen. */
-const V='saitenzoo-45',VC='saitenzoo-stimme';
+const V='saitenzoo-0.108',VC='saitenzoo-stimme';
 const CORE=['./','index.html','app.css','app.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','apple-touch-icon.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
+/* 'reload': am Zwischenspeicher des Browsers vorbei, sonst landet die alte Fassung im neuen Offline-Speicher */
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 /* Die Stimme liegt in einem eigenen Speicher, den ein Update nicht löscht. Aus älteren Speichern wird sie vorher umgezogen. */
 async function keepVoice(old){const c=await caches.open(old),vc=await caches.open(VC);for(const q of await c.keys())if(/\/(names-)?grady\.mp3$/.test(new URL(q.url).pathname)&&!(await vc.match(q))){const r=await c.match(q);if(r)await vc.put(q,r)}}
 /* Dateien der früheren Stimme (Thorsten) passen nicht zu den neuen Satzpositionen und werden entfernt. */
