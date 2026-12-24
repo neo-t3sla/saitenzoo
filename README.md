@@ -31,9 +31,11 @@ Bei jeder neuen Version `VER` in `app.js`, die Endung `?v=` der beiden Verweise 
 
 ## Stimme
 
-Die Ansagen stammen aus `voice.mp3`: vorab erzeugt mit [Piper](https://github.com/rhasspy/piper) und dem Modell `de_DE-thorsten-high`, das auf den Aufnahmen von [Thorsten-Voice](https://github.com/thorstenMueller/Thorsten-Voice) (CC0) beruht. Die Satzpositionen stehen in `index.html` (`VIX`). Fehlt ein Satz, nutzt die App die Gerätestimme. Neue Sätze werden mit `--length-scale 1.1` erzeugt, um den Faktor 0,88 leiser gestellt, mit 0,35 s Pause hintereinander gelegt, als MP3 (48 kbit/s, 22 050 Hz, mono) hinten an `voice.mp3` angehängt und mit ihrer Position in `VIX` eingetragen; der Kopf der Datei (Info-Rahmen) bekommt dabei die neue Länge.
+Die Ansagen spricht „Grady“, eine künstliche Männerstimme aus [Higgsfield](https://higgsfield.ai/audio) (Modell ElevenLabs v4, Stabilität 50 %, Ähnlichkeit 75 %). Die Sätze liegen in `grady.mp3`, die Vornamen in `names-grady.mp3`. Die Positionen stehen in `app.js`: `VIX` für die Sätze, `NIX` und `NDUR` für die Namen. Fehlt ein Satz, nutzt die App die Gerätestimme.
 
-Die Stimme liegt im Browser in einem eigenen Speicher (`saitenzoo-stimme`), den ein Update nicht löscht. Weil neue Sätze nur hinten angehängt werden, spricht nach einem Update sofort die gespeicherte vorige Fassung; die neue lädt im Hintergrund und ersetzt sie danach. Schlägt das Laden fehl, versucht die App es bis zu dreimal erneut.
+Neue Sätze werden mit denselben Einstellungen erzeugt, auf die gleiche Lautstärke gebracht, mit 0,5 s Pause (Namen 0,7 s) hintereinander gelegt, als MP3 (48 kbit/s konstant, 22 050 Hz, mono) hinten angehängt und mit ihrer Position in `VIX` eingetragen; der Kopf der Datei (Info-Rahmen) bekommt dabei die neue Länge.
+
+Die Stimme liegt im Browser in einem eigenen Speicher (`saitenzoo-stimme`), den ein Update nicht löscht. Weil neue Sätze nur hinten angehängt werden, spricht nach einem Update sofort die gespeicherte vorige Fassung; die neue lädt im Hintergrund und ersetzt sie danach. Schlägt das Laden fehl, versucht die App es bis zu dreimal erneut. Ändern sich die Positionen vorhandener Sätze, zum Beispiel bei einer neuen Stimme, braucht die Datei einen neuen Namen, sonst spielt die App alte Aufnahmen an falschen Stellen. Deshalb heißt die Datei seit Version 42 nicht mehr `voice.mp3`.
 
 ## Erwachsenen-Modus (ab 11 Jahren)
 

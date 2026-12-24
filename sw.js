@@ -4,8 +4,10 @@ const V='saitenzoo-43',VC='saitenzoo-stimme';
 const CORE=['./','index.html','app.css','app.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 /* Die Stimme liegt in einem eigenen Speicher, den ein Update nicht löscht. Aus älteren Speichern wird sie vorher umgezogen. */
-async function keepVoice(old){const c=await caches.open(old),vc=await caches.open(VC);for(const q of await c.keys())if(/\.mp3$/.test(new URL(q.url).pathname)&&!(await vc.match(q))){const r=await c.match(q);if(r)await vc.put(q,r)}}
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==VC).map(k=>keepVoice(k).catch(()=>{}).then(()=>caches.delete(k))))).then(()=>self.clients.claim()))});
+async function keepVoice(old){const c=await caches.open(old),vc=await caches.open(VC);for(const q of await c.keys())if(/\/(names-)?grady\.mp3$/.test(new URL(q.url).pathname)&&!(await vc.match(q))){const r=await c.match(q);if(r)await vc.put(q,r)}}
+/* Dateien der früheren Stimme (Thorsten) passen nicht zu den neuen Satzpositionen und werden entfernt. */
+async function dropOldVoice(){const vc=await caches.open(VC);for(const q of await vc.keys())if(/\/(voice|names)\.mp3$/.test(new URL(q.url).pathname))await vc.delete(q)}
+self.addEventListener('activate',e=>{e.waitUntil(dropOldVoice().catch(()=>{}).then(()=>caches.keys()).then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==VC).map(k=>keepVoice(k).catch(()=>{}).then(()=>caches.delete(k))))).then(()=>self.clients.claim()))});
 const put=async(req,res)=>{if(!res||res.status!==200)return;const c=await caches.open(V);await c.put(req,res)};
 async function netFirst(req){try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),4000);const r=await fetch(req,{signal:ctl.signal});clearTimeout(t);if(r.ok)put(new Request('index.html'),r.clone());return r}
  catch(e){const c=await caches.open(V);return (await c.match('index.html'))||(await c.match('./'))||Response.error()}}
