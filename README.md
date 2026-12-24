@@ -11,6 +11,7 @@ Prototyp einer Web-App, mit der Kinder von 4 bis 7 Jahren Gitarre lernen: Gitarr
 - Erster Start: „Wer lernt Gitarre?“ mit Fragen, die Eltern oder ein lesendes Kind beantworten können; dezent darunter Profile von einem anderen Gerät holen (Familienkonto oder Datei, einzeln auswählbar)
 - Bis zu 6 Profile in einer Familien-Auswahl: Kinder oben mit ihrem Tier, darunter „Für Große“. Solange es Kinderprofile gibt, öffnen sich Erwachsenenprofile und Elternbereich erst nach 2 Sekunden Halten
 - Kleines Profilbild oben rechts: von jedem Bildschirm aus weiterspielen, zum Start oder zu einem anderen Profil. Lektionen, Duett und Ratespiel ruhen, solange das Menü offen ist
+- Löschen, Konto und das Ersetzen von Profilen aus einer Datei verlangen eine Rechenaufgabe, solange es Kinderprofile gibt
 - Elternbereich: Zahnrad 2 Sekunden halten, mit Wochenüberblick (Übungsminuten, Treffer pro Saite, nächster Schritt)
 - Zoo-Karte mit einem Gehege pro Stufe und einer kleinen vorgelesenen Geschichte zu Beginn jeder Stufe
 - Die Band spielt mit: Begleitung (Bass, Trommel, Glockenspiel) wird aus der Melodie berechnet; hört das Mikrofon zu, spielt nur das hohe Glockenspiel
