@@ -77,7 +77,7 @@ const $=id=>document.getElementById(id);
 const INK='#1d2b4f';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 /* Versionsnummer: bei jeder Veröffentlichung um eins erhöhen */
-const VER=43;
+const VER=44;
 /* ---------- speicher ---------- */
 const DEF={stars:{},day:{},stk:[],tuned:[],set:{tol:10,start:'home',sens:2,speed:0,who:'eltern',perDay:1,lefty:false,voice:true,unlock:false}};
 const mkP=p=>{p=Object.assign(JSON.parse(JSON.stringify(DEF)),p||{});p.set=Object.assign({},DEF.set,p.set||{});p.day=p.day||{};if(!p.tolV2){if(p.set.tol===5)p.set.tol=10;p.tolV2=1}if(!p.id)p.id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);return p};
@@ -370,8 +370,8 @@ let cleanup=null,scr='home',lastRec=null,lastLog=null;
 let backFn=null;
 const setBack=f=>{backFn=f;$('bBack').style.visibility=f?'visible':'hidden'};
 /* Zurück: erst ein offenes Dialogfeld schließen, sonst eine Ebene nach oben */
-function back(){A();if(!$('menu').hidden)return menuX();if(!$('warm').hidden){$('wX').onclick();return}if(!$('story').hidden){$('stX').onclick();return}if(!$('intro').hidden){$('intro').hidden=true;cutNow=true;hush();return}if(!$('done').hidden)return $('dNext').onclick();if(backFn){const f=backFn;backFn=null;return f()}({les:map,hold:home}[scr]||home)()}
-function show(id,title){unpause();clearTimeout(afterT);{const br=document.getElementById('bandRow');if(br)br.remove()}clearTimeout(waitT);cutNow=true;backFn=null;$('bBack').style.visibility=id==='home'||id==='bye'||id==='ahome'?'hidden':'visible';$('menu').hidden=true;if(cleanup){cleanup();cleanup=null}mic.subs.clear();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));scr=id;applyLook();meChip();$('bSay').style.visibility=['hello','xfer'].includes(id)?'hidden':'';$('ttl').textContent=title||'Saitenzoo';$('done').hidden=true;$('intro').hidden=true;$('story').hidden=true;$('warm').hidden=true;scrollTo(0,0)}
+function back(){A();if(!$('gate').hidden){$('gate').hidden=true;return}if(!$('menu').hidden)return menuX();if(!$('warm').hidden){$('wX').onclick();return}if(!$('story').hidden){$('stX').onclick();return}if(!$('intro').hidden){$('intro').hidden=true;cutNow=true;hush();return}if(!$('done').hidden)return $('dNext').onclick();if(backFn){const f=backFn;backFn=null;return f()}({les:map,hold:home}[scr]||home)()}
+function show(id,title){unpause();if(id!=='par')GATE=false;$('gate').hidden=true;clearTimeout(afterT);{const br=document.getElementById('bandRow');if(br)br.remove()}clearTimeout(waitT);cutNow=true;backFn=null;$('bBack').style.visibility=id==='home'||id==='bye'||id==='ahome'?'hidden':'visible';$('menu').hidden=true;if(cleanup){cleanup();cleanup=null}mic.subs.clear();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));scr=id;applyLook();meChip();$('bSay').style.visibility=['hello','xfer'].includes(id)?'hidden':'';$('ttl').textContent=title||'Saitenzoo';$('done').hidden=true;$('intro').hidden=true;$('story').hidden=true;$('warm').hidden=true;scrollTo(0,0)}
 function confetti(){const fx=$('fx'),cols=S.map(s=>s.c).concat('#ffd23f');for(let k=0;k<40;k++){const d=document.createElement('i');d.className='cf '+['','r','s','b'][k%4];d.style.setProperty('--r',(Math.random()*900-450|0)+'deg');d.style.left=Math.random()*100+'%';d.style.background=cols[k%cols.length];d.style.setProperty('--x',(Math.random()*160-80)+'px');d.style.animationDelay=Math.random()*.4+'s';fx.appendChild(d);setTimeout(()=>d.remove(),2200)}}
 function home(){if(isBig())return ahome();show('home');$('parade').style.display=isBig()?'none':'';$('goStick').style.visibility=isBig()?'hidden':'';$('gearLbl').textContent=isBig()?'Einstellungen':'Eltern: halten';{const n=Object.values(st.stars).reduce((a,b)=>a+b,0);let c=$('goStick').querySelector('.cnt');if(!c){c=document.createElement('span');c.className='cnt';$('goStick').appendChild(c)}c.textContent='★ '+n}$('ttl').textContent=(st.name||'').trim()||'Saitenzoo';$('parade').innerHTML=S.map((s,i)=>`<div data-i="${i}" style="width:${100-i*5}%;justify-self:center">${stageDress(i)}</div>`).join('');bdayParty();
  $('parade').querySelectorAll('[data-i]').forEach(d=>d.onpointerdown=e=>{e.preventDefault();const i=+d.dataset.i;A();playStr(i,0,.6);d.classList.remove('hop');void d.offsetWidth;d.classList.add('hop');d.onanimationend=()=>d.classList.remove('hop');const r=d.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.3,4,[S[i].c])});
@@ -397,7 +397,7 @@ function switchTo(id){const i=root.profiles.findIndex(p=>p.id===id);if(i<0)retur
 function newProfile(kind,ret){if(root.profiles.length>=MAXP)return;leave();const o=st.set,prev=st.id,set={sens:o.sens,voice:o.voice};if(o.voiceName)set.voiceName=o.voiceName;const p=mkP({set});root.profiles.push(p);useProfile(root.profiles.length-1);
  onboard(kind,()=>{const k=root.profiles.findIndex(x=>x.id===p.id);if(k>=0&&!root.profiles[k].onb){root.profiles.splice(k,1);delete lastJ[p.id];if(p.mod){root.del=(root.del||[]).concat(p.id).slice(-40);syDirty()}}useProfile(Math.max(0,root.profiles.findIndex(x=>x.id===prev)));ret()})}
 /* Elternbereich merkt sich, woher er geöffnet wurde. Wurde darin ein anderes Profil gewählt, geht es zur Auswahl zurück. */
-let PRET=null;
+let PRET=null,GATE=false;
 function openParents(f){PRET={f,id:st.id};parents()}
 function parBack(){const r=PRET;PRET=null;if(r&&r.id===st.id)return r.f();start()}
 /* Erster Start: neu anfangen oder Profile von einem anderen Gerät holen */
@@ -1827,10 +1827,23 @@ function amap(){show('map','Kurs');const as=st.astars=st.astars||{},fs=st.fstars
  <div class="a-card"><div class="a-k">Aufwärmen</div><h2>${FPW.t}</h2><p class="a-sub">Zwei Minuten vor dem Üben: macht die Finger beweglich und trainiert den sauberen Druck hinter dem Bundstäbchen.</p><button class="a-btn" id="amW">${ic('play')}Finger-Lauf starten</button></div></div>`;
  $('path').querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{A();alIntro(+b.dataset.al)});$('path').querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{A();fpIntro(+b.dataset.fp)});$('amW').onclick=()=>{A();fpIntro('w')}}
 
+/* ---------- Rechenaufgabe vor Löschen und Konto ----------
+   Halten allein findet ein Kind schnell heraus. Einmal gelöst, bleibt der Elternbereich offen, bis er verlassen wird.
+   Ohne Kinderprofile und vor der ersten Einrichtung ist sie nicht nötig. */
+const GATED='#pProf [data-x],#pReset,#acSet,#acIn,#acUp,#acFor,#acOut,#acDel,#syCon,#syOff';
+const gateOn=()=>!GATE&&hasKids()&&root.profiles.some(p=>p.onb);
+function gate(done){let a,b;const q=()=>{a=12+Math.floor(Math.random()*7);b=3+Math.floor(Math.random()*6);$('gaQ').textContent=`${a} × ${b} =`;$('gaIn').value=''};q();$('gaMsg').textContent='';$('gate').hidden=false;$('gaIn').focus({preventScroll:true});
+ $('gaF').onsubmit=e=>{e.preventDefault();if(+$('gaIn').value===a*b){GATE=true;$('gate').hidden=true;done()}else{q();$('gaMsg').textContent='Das stimmt nicht ganz. Hier ist eine neue Aufgabe.';$('gaIn').focus({preventScroll:true})}};
+ $('gaX').onclick=()=>{$('gate').hidden=true}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest(GATED+',#pkGo');if(!t||t.disabled||!gateOn())return;
+ /* Datei laden: nur nötig, wenn vorhandene Profile ersetzt werden */
+ if(t.id==='pkGo'&&![...$('pXPick').querySelectorAll('select')].some(s=>s.value==='rep'&&$('pXPick').querySelector(`[data-k="${s.dataset.m}"]`).checked))return;
+ e.stopPropagation();e.preventDefault();gate(()=>t.click())},true);
+
 /* ---------- bindings ---------- */
 $('bBack').onclick=()=>back();$('iBack').onclick=()=>back();$('bQuit').onclick=()=>{A();quit()};
 $('verTxt').textContent='Version '+VER;$('bReload').onclick=()=>{$('bReload').classList.add('spin');const go=()=>location.reload();try{fetch(location.href.split('#')[0],{cache:'reload'}).then(go,go)}catch(e){go()}};
-$('bMe').onclick=menu;$('menu').onclick=e=>{if(e.target===$('menu'))menuX()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden)menuX()});$('bSay').onclick=()=>{A();cutNow=true;if(curSay)say(curSay)};
+$('bMe').onclick=menu;$('menu').onclick=e=>{if(e.target===$('menu'))menuX()};document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('gate').hidden)$('gate').hidden=true;else if(!$('menu').hidden)menuX()});$('bSay').onclick=()=>{A();cutNow=true;if(curSay)say(curSay)};
 $('goTune').onclick=()=>{A();tune()};$('goPlay').onclick=()=>{A();map()};$('goStick').onclick=()=>stickers();$('goQuiz').onclick=()=>{A();quiz()};$('goSongs').onclick=()=>{A();songs()};
 holdBtn($('bGear'),()=>openParents(home));
 document.body.classList.toggle('lefty',st.set.lefty);
