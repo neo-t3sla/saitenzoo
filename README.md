@@ -17,7 +17,11 @@ Prototyp einer Web-App, mit der Kinder von 4 bis 7 Jahren Gitarre lernen: Gitarr
 - Die Band spielt mit: Begleitung (Bass, Trommel, Glockenspiel) wird aus der Melodie berechnet; hört das Mikrofon zu, spielt nur das hohe Glockenspiel
 - Hör-Ratespiel „Wer singt da?“, Klatschen vor dem Zupfen, Aufwärmen mit Finger-Turnen, Duett mit Mama oder Papa (Griffbilder)
 - Belohnungen: Kostüme für die Band, Jahreszeiten im Hintergrund, Überraschung am Geburtstag
-- Offline nutzbar über einen Service Worker (`sw.js`)
+- Offline nutzbar über einen Service Worker (`sw.js`); die Startseite und der Elternbereich zeigen, ob App, Stimme und Vornamen vollständig auf dem Gerät liegen
+- Mikrofon-Check einmal am Tag vor der ersten Übung: Raumgeräusch, dickste und dünnste Saite. Kommt die Gitarre zu leise an, stellt die App die Empfindlichkeit selbst höher; klingt sie verstimmt, führt ein Knopf zum Stimmen
+- Gezielt wiederholen: Töne und Griffe, die oft danebengehen, kommen vor der nächsten Übung kurz dran (`st.trb`)
+- Tagesrunde für Kinder: ein Tipp startet Aufwärmen, Wackliges, etwas Neues und ein Lied (etwa 5 Minuten)
+- Wochenblick im Elternbereich: für jedes Kind Übungstage, was gut klappt und wobei Hilfe gut tut
 
 Im Kern eine einzige Datei (`index.html`) plus `sw.js` für den Offline-Betrieb, keine Abhängigkeiten außer der Schrift von Google Fonts. Das Mikrofon braucht HTTPS oder eine lokal geöffnete Datei.
 
@@ -33,6 +37,8 @@ Bei jeder neuen Version `VER` in `app.js`, die Endung `?v=` der beiden Verweise 
 ## Stimme
 
 Die Ansagen spricht „Grady“, eine künstliche Männerstimme aus [Higgsfield](https://higgsfield.ai/audio) (Modell ElevenLabs v4, Stabilität 50 %, Ähnlichkeit 75 %). Die Sätze liegen in `grady.mp3`, die Vornamen in `names-grady.mp3`. Die Positionen stehen in `app.js`: `VIX` für die Sätze, `NIX` und `NDUR` für die Namen. Fehlt ein Satz, nutzt die App die Gerätestimme.
+
+Vor dem Einbau prüfen, dass die MP3 ohne ID3-Kopf beginnt (erste Bytes `FF F3`). Ein vorangestellter Kopf, wie ihn manche Ablagen ergänzen, verschiebt alle Satzpositionen.
 
 Neue Sätze werden mit denselben Einstellungen erzeugt, auf die gleiche Lautstärke gebracht, mit 0,5 s Pause (Namen 0,7 s) hintereinander gelegt, als MP3 (48 kbit/s konstant, 22 050 Hz, mono) hinten angehängt und mit ihrer Position in `VIX` eingetragen; der Kopf der Datei (Info-Rahmen) bekommt dabei die neue Länge.
 
