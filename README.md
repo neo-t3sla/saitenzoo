@@ -8,9 +8,9 @@ Prototyp einer Web-App, mit der Kinder von 4 bis 7 Jahren Gitarre lernen: Gitarr
 - Stimmen mit Wippe: zu tief = müdes Tier unten, zu hoch = aufgeregtes Tier oben, gestimmt = ±5 Cent für 1 Sekunde
 - 15 Lektionen in 2 Stufen (offene Saiten, dann gegriffene Töne), 1 neue pro Tag (im Elternbereich auf 2 oder 3 erhöhbar), nie „falsch“, 3-Versuche-Regel
 - Alle Anweisungen werden vorgelesen; Tipp-Modus ohne Mikrofon
-- Erster Start: neu anfangen (für ein Kind oder für sich selbst) oder Profile von einem anderen Gerät holen (Familienkonto oder Datei, einzeln auswählbar)
+- Erster Start: „Wer lernt Gitarre?“ mit Fragen, die Eltern oder ein lesendes Kind beantworten können; dezent darunter Profile von einem anderen Gerät holen (Familienkonto oder Datei, einzeln auswählbar)
 - Bis zu 6 Profile in einer Familien-Auswahl: Kinder oben mit ihrem Tier, darunter „Für Große“. Solange es Kinderprofile gibt, öffnen sich Erwachsenenprofile und Elternbereich erst nach 2 Sekunden Halten
-- Kleines Profilbild oben rechts: von jedem Bildschirm aus weiterspielen, zum Start oder zu einem anderen Profil
+- Kleines Profilbild oben rechts: von jedem Bildschirm aus weiterspielen, zum Start oder zu einem anderen Profil. Lektionen, Duett und Ratespiel ruhen, solange das Menü offen ist
 - Elternbereich: Zahnrad 2 Sekunden halten, mit Wochenüberblick (Übungsminuten, Treffer pro Saite, nächster Schritt)
 - Zoo-Karte mit einem Gehege pro Stufe und einer kleinen vorgelesenen Geschichte zu Beginn jeder Stufe
 - Die Band spielt mit: Begleitung (Bass, Trommel, Glockenspiel) wird aus der Melodie berechnet; hört das Mikrofon zu, spielt nur das hohe Glockenspiel

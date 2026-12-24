@@ -1,4 +1,12 @@
 {
+/* Anhalten: solange das Menü über einer Lektion liegt, ruhen Tonuhr, Mikrofon und alle laufenden Zeitgeber.
+   setTimeout und clearTimeout sind dafür hier im Programm ersetzt. Während der Pause neu gestellte Zeitgeber laufen normal. */
+let PAUSED=0;const TM=new Map();let tmN=0;
+const tmArm=(k,o)=>{o.at=performance.now();o.h=window.setTimeout(()=>{TM.delete(k);o.f()},o.ms)};
+const setTimeout=(f,ms=0)=>{const k=++tmN,o={f,ms:+ms||0};TM.set(k,o);tmArm(k,o);return k};
+const clearTimeout=k=>{const o=TM.get(k);if(o){window.clearTimeout(o.h);TM.delete(k)}};
+function pause(){if(PAUSED)return;PAUSED=performance.now();TM.forEach(o=>{window.clearTimeout(o.h);o.ms=Math.max(0,o.ms-(PAUSED-o.at));o.z=1});if(ac)ac.suspend().catch(()=>{})}
+function unpause(){if(!PAUSED)return;const d=performance.now()-PAUSED;PAUSED=0;if(speakEnd)speakEnd+=d;TM.forEach((o,k)=>{if(o.z){o.z=0;tmArm(k,o)}});wake()}
 const S=[
  {n:'E',name:'Emil',k:'ele',f:82.41,c:'#a0704c',d:'#76502f',w:7,tier:'Elefanten'},
  {n:'A',name:'Anni',k:'affe',f:110,c:'#ff9f1c',d:'#cc7600',w:6,tier:'Affen'},
@@ -190,7 +198,7 @@ const ICON={
  snail:`<svg viewBox="0 0 64 64"><path d="M6 52h44q8 0 10-8l-6 2" fill="#3ec46d" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="36" r="16" fill="#ff9f1c" stroke="${INK}" stroke-width="3"/><path d="M30 36a6 6 0 1 1 6-6" fill="none" stroke="${INK}" stroke-width="3"/><path d="M52 44V30M56 44l4-12" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></svg>`,
  cheetah:`<svg viewBox="0 0 64 64"><circle cx="16" cy="16" r="8" fill="#e6b800" stroke="${INK}" stroke-width="3"/><circle cx="48" cy="16" r="8" fill="#e6b800" stroke="${INK}" stroke-width="3"/><circle cx="32" cy="36" r="24" fill="#ffd23f" stroke="${INK}" stroke-width="3"/><circle cx="18" cy="30" r="3" fill="${INK}"/><circle cx="46" cy="28" r="3" fill="${INK}"/><circle cx="44" cy="48" r="3" fill="${INK}"/><circle cx="25" cy="34" r="3.5" fill="${INK}"/><circle cx="39" cy="34" r="3.5" fill="${INK}"/><path d="M28 44q4 4 8 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`};
 /* ---------- audio ---------- */
-let ac,touched=false,quitted=false,wakeFail=0,lastCT=-1,stall=0;const wake=()=>{try{if(ac&&ac.state!=='running'){const r=ac.resume();if(r&&r.catch)r.catch(()=>{})}}catch(e){}};
+let ac,touched=false,quitted=false,wakeFail=0,lastCT=-1,stall=0;const wake=()=>{try{if(!PAUSED&&ac&&ac.state!=='running'){const r=ac.resume();if(r&&r.catch)r.catch(()=>{})}}catch(e){}};
 /* iPhone: Ton auch bei Stummschalter und über den Lautsprecher, wenn das Mikrofon läuft */
 /* nur auf iPhone und iPad: auf dem Mac kann das Umschalten in Safari die laufende Tonausgabe unterbrechen */
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -199,9 +207,9 @@ const A=()=>{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();ac
 /* Ton-Wächter: Browser halten den Ton manchmal an oder die Ausgabe bleibt hängen (Gerätewechsel, Ruhezustand, Mikrofon-Freigabe).
    Jede Berührung weckt ihn. Hilft das nicht oder steht die Ton-Uhr still, wird die Tonausgabe neu aufgebaut. */
 function rebuildAudio(){if(quitted)return;try{ac&&ac.close()}catch(e){}ac=null;vSrc=[];vG=null;speakEnd=0;lastCT=-1;stall=0;A();try{if(mic.on&&mic.rehook)mic.rehook()}catch(e){}}
-function audioBadge(){const b=$('unmute');if(b)b.hidden=quitted||!(touched&&ac&&ac.state!=='running')}
+function audioBadge(){const b=$('unmute');if(b)b.hidden=quitted||!!PAUSED||!(touched&&ac&&ac.state!=='running')}
 let unlocked=null;const unlock=()=>{try{const a=A();if(unlocked===a)return;unlocked=a;const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}catch(e){}};
-['pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev,()=>{touched=true;if(quitted)return;unlock();if(ac&&ac.state!=='running'){if(wakeFail>=2||ac.state==='closed'){wakeFail=0;rebuildAudio()}else{wakeFail++;wake()}}else wakeFail=0;setTimeout(audioBadge,600)},true));
+['pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev,()=>{touched=true;if(quitted||PAUSED)return;unlock();if(ac&&ac.state!=='running'){if(wakeFail>=2||ac.state==='closed'){wakeFail=0;rebuildAudio()}else{wakeFail++;wake()}}else wakeFail=0;setTimeout(audioBadge,600)},true));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!quitted){wake();setTimeout(audioBadge,600)}});
 setInterval(()=>{audioBadge();if(quitted||!ac||document.hidden)return;if(ac.state==='running'){if(ac.currentTime===lastCT){if(++stall>=2)rebuildAudio()}else stall=0;lastCT=ac.currentTime}},2000);
 const kc={};
@@ -283,7 +291,8 @@ function sayClips(t){const parts=[];t.trim().split(/(?<=[^\d][.!?])\s+/).forEach
   parts.forEach((p,k)=>{const own=p[0]==='@',[bf,o,d]=cl[k];const src=a.createBufferSource();src.buffer=bf;src.connect(g);const lead=!own&&p.endsWith(',')&&parts[k+1]==='@!';src.start(w,o,own||lead?d:Math.min(d+.1,bf.duration-o));vSrc.push(src);w+=d+(lead?-.06:k===parts.length-1?.15:p==='@!'&&parts[k-1]&&parts[k-1].endsWith(',')?.45:p==='@!'?.25:.45)});
   speakEnd=performance.now()+(w-a.currentTime)*1000;talk();clearTimeout(sayT);sayT=setTimeout(()=>{mic.hold=false;mic.mute(a.currentTime+.25)},(w-a.currentTime)*1000)})
  .catch(()=>{if(tok!==sayTok)return;speakEnd=0;mic.hold=false;saySynth(t)});return true}
-function say(t,keep=true){if(keep)curSay=t;if(!st.set.voice&&performance.now()>sayForce)return;
+let lastSay='';
+function say(t,keep=true){if(keep)curSay=t;lastSay=t;if(!st.set.voice&&performance.now()>sayForce)return;
  /* läuft noch eine Ansage, die gleich fertig ist: ausreden lassen, kurze Pause, dann die neue */
  {const rem=speakEnd-performance.now();if(!cutNow&&rem>0&&rem<2500){clearTimeout(waitT);waitT=setTimeout(()=>say(t,false),rem+350);return}cutNow=false}
  hush();if(useThorsten()&&!vDone&&vLoad&&!vSlow){const my=t;sayWait=my;Promise.race([vLoad,new Promise(r=>setTimeout(()=>{vSlow=true;r()},5000))]).then(()=>{if(sayWait===my)say(t,false)});return}if(useThorsten()&&!nDone&&nLoad&&t.includes('@')){const my=t;sayWait=my;Promise.race([nLoad,new Promise(r=>setTimeout(r,4000))]).then(()=>{nDone=true;if(sayWait===my)say(t,false)});return}sayWait=null;if(useThorsten()&&sayClips(t))return;saySynth(t)}
@@ -325,7 +334,7 @@ const mic={on:false,fail:false,hold:false,muteT:0,floor:0,subs:new Set(),stream:
    let quiet=99,lv=[],lv2=[],lastOn=-9,fresh=false,soft=true,freshT=0,peak=0,run=[],lastPl=-9,lastPf=0,gap=99,cal=[];
    /* an die (evtl. neu aufgebaute) Tonausgabe hängen */
    const hook=()=>{a=A();src=a.createMediaStreamSource(s);an=a.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=0;src.connect(an);an2=a.createAnalyser();an2.fftSize=16384;an2.smoothingTimeConstant=0;src.connect(an2);sr=a.sampleRate;bw=sr/4096;this.muteT=0;lastOn=-9;lastPl=-9;polyHold=0;ring=[];poly=null;lv=[];lv2=[];run=[]};hook();this.rehook=hook;
-   const loop=()=>{if(!this.on||this.stream!==s)return;requestAnimationFrame(loop);an.getFloatTimeDomainData(buf);const N=buf.length;let q=0,qs=0;for(let k=0;k<N;k++){const v=buf[k]*buf[k];q+=v;if(k>=N-1024)qs+=v}
+   const loop=()=>{if(!this.on||this.stream!==s)return;requestAnimationFrame(loop);if(PAUSED)return;an.getFloatTimeDomainData(buf);const N=buf.length;let q=0,qs=0;for(let k=0;k<N;k++){const v=buf[k]*buf[k];q+=v;if(k>=N-1024)qs+=v}
     const rms=Math.sqrt(q/N),rs=Math.sqrt(qs/1024),now=a.currentTime,muted=this.hold||now<this.muteT;
     if(cal&&!muted){cal.push(rms);if(cal.length>=45){this.floor=Math.min(med(cal),.004);cal=null}return}
     const thr=Math.max([0,.008,.004,.002][st.set.sens],this.floor*3);
@@ -361,7 +370,7 @@ let backFn=null;
 const setBack=f=>{backFn=f;$('bBack').style.visibility=f?'visible':'hidden'};
 /* Zurück: erst ein offenes Dialogfeld schließen, sonst eine Ebene nach oben */
 function back(){A();if(!$('menu').hidden)return menuX();if(!$('warm').hidden){$('wX').onclick();return}if(!$('story').hidden){$('stX').onclick();return}if(!$('intro').hidden){$('intro').hidden=true;cutNow=true;hush();return}if(!$('done').hidden)return $('dNext').onclick();if(backFn){const f=backFn;backFn=null;return f()}({les:map,hold:home}[scr]||home)()}
-function show(id,title){clearTimeout(afterT);{const br=document.getElementById('bandRow');if(br)br.remove()}clearTimeout(waitT);cutNow=true;backFn=null;$('bBack').style.visibility=id==='home'||id==='bye'||id==='ahome'?'hidden':'visible';$('menu').hidden=true;if(cleanup){cleanup();cleanup=null}mic.subs.clear();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));scr=id;applyLook();meChip();$('bSay').style.visibility=['hello','xfer'].includes(id)?'hidden':'';$('ttl').textContent=title||'Saitenzoo';$('done').hidden=true;$('intro').hidden=true;$('story').hidden=true;$('warm').hidden=true;scrollTo(0,0)}
+function show(id,title){unpause();clearTimeout(afterT);{const br=document.getElementById('bandRow');if(br)br.remove()}clearTimeout(waitT);cutNow=true;backFn=null;$('bBack').style.visibility=id==='home'||id==='bye'||id==='ahome'?'hidden':'visible';$('menu').hidden=true;if(cleanup){cleanup();cleanup=null}mic.subs.clear();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));scr=id;applyLook();meChip();$('bSay').style.visibility=['hello','xfer'].includes(id)?'hidden':'';$('ttl').textContent=title||'Saitenzoo';$('done').hidden=true;$('intro').hidden=true;$('story').hidden=true;$('warm').hidden=true;scrollTo(0,0)}
 function confetti(){const fx=$('fx'),cols=S.map(s=>s.c).concat('#ffd23f');for(let k=0;k<40;k++){const d=document.createElement('i');d.className='cf '+['','r','s','b'][k%4];d.style.setProperty('--r',(Math.random()*900-450|0)+'deg');d.style.left=Math.random()*100+'%';d.style.background=cols[k%cols.length];d.style.setProperty('--x',(Math.random()*160-80)+'px');d.style.animationDelay=Math.random()*.4+'s';fx.appendChild(d);setTimeout(()=>d.remove(),2200)}}
 function home(){if(isBig())return ahome();show('home');$('parade').style.display=isBig()?'none':'';$('goStick').style.visibility=isBig()?'hidden':'';$('gearLbl').textContent=isBig()?'Einstellungen':'Eltern: halten';{const n=Object.values(st.stars).reduce((a,b)=>a+b,0);let c=$('goStick').querySelector('.cnt');if(!c){c=document.createElement('span');c.className='cnt';$('goStick').appendChild(c)}c.textContent='★ '+n}$('ttl').textContent=(st.name||'').trim()||'Saitenzoo';$('parade').innerHTML=S.map((s,i)=>`<div data-i="${i}" style="width:${100-i*5}%;justify-self:center">${stageDress(i)}</div>`).join('');bdayParty();
  $('parade').querySelectorAll('[data-i]').forEach(d=>d.onpointerdown=e=>{e.preventDefault();const i=+d.dataset.i;A();playStr(i,0,.6);d.classList.remove('hop');void d.offsetWidth;d.classList.add('hop');d.onanimationend=()=>d.classList.remove('hop');const r=d.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.3,4,[S[i].c])});
@@ -382,7 +391,7 @@ function holdBtn(el,fn){let t=0;const off=()=>{clearTimeout(t);el.classList.remo
 function start(){if(root.profiles.length>1)who();else if(!st.onb)hello();else enter()}
 function enter(){if(!st.onb)onboard(null,root.profiles.length>1?who:hello);else if(st.set.start==='play')map();else home()}
 /* Laufendes sauber beenden, bevor der Fortschritt einem anderen Profil gehört */
-function leave(){if(cleanup){cleanup();cleanup=null}mic.subs.clear();PLAN=null;planBar();lastLog=null;pracAcc=0;hush()}
+function leave(){unpause();if(cleanup){cleanup();cleanup=null}mic.subs.clear();PLAN=null;planBar();lastLog=null;pracAcc=0;hush()}
 function switchTo(id){const i=root.profiles.findIndex(p=>p.id===id);if(i<0)return who();leave();useProfile(i);blip();enter()}
 function newProfile(kind,ret){if(root.profiles.length>=MAXP)return;leave();const o=st.set,prev=st.id,set={sens:o.sens,voice:o.voice};if(o.voiceName)set.voiceName=o.voiceName;const p=mkP({set});root.profiles.push(p);useProfile(root.profiles.length-1);
  onboard(kind,()=>{const k=root.profiles.findIndex(x=>x.id===p.id);if(k>=0&&!root.profiles[k].onb){root.profiles.splice(k,1);delete lastJ[p.id];if(p.mod){root.del=(root.del||[]).concat(p.id).slice(-40);syDirty()}}useProfile(Math.max(0,root.profiles.findIndex(x=>x.id===prev)));ret()})}
@@ -392,11 +401,10 @@ function openParents(f){PRET={f,id:st.id};parents()}
 function parBack(){const r=PRET;PRET=null;if(r&&r.id===st.id)return r.f();start()}
 /* Erster Start: neu anfangen oder Profile von einem anderen Gerät holen */
 function hello(){show('hello','Saitenzoo');setBack(null);const T=(id,ic,t,s,c='')=>`<button class="big hopt ${c}" id="${id}"><span class="hic">${ic}</span><span class="htt"><b>${t}</b><small>${s}</small></span></button>`;
- $('helloBox').innerHTML=`<div class="hband">${[0,3,5].map(i=>ani(i,'happy')).join('')}</div><h1>Schön, dass ihr da seid!</h1><p>Wie soll es auf diesem Gerät losgehen?</p>`
- +T('heKid',ani(4,'happy'),'Mein Kind lernt Gitarre','Mit Tieren und Vorlesen, ab 4 Jahren','sun')
- +T('heBig','<span class="ini">♪</span>','Ich lerne selbst','Ruhige Ansicht mit Songbuch und Übungsplan')
- +T('heGet','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="8" height="15" rx="2"/><rect x="15.5" y="8" width="6" height="11" rx="1.6"/><path d="M12 8.5h1.6M9 12h8M14.5 9.5 17 12l-2.5 2.5"/></svg>','Profile von einem anderen Gerät holen','Mit Familienkonto oder Sicherungsdatei')
- +`<button class="quiet" id="heSet">${GEAR}Einstellungen</button>`;
+ $('helloBox').innerHTML=`<div class="hband">${[0,3,5].map(i=>ani(i,'happy')).join('')}</div><h1>Willkommen im Saitenzoo!</h1><p>Wer lernt Gitarre?</p>`
+ +T('heKid',ani(4,'happy'),'Ein Kind','4 bis 10 Jahre, mit Tieren und Vorlesen','sun')
+ +T('heBig','<span class="ini">♪</span>','Jugendliche oder Erwachsene','Ab 11 Jahren, mit Songbuch und Übungsplan')
+ +`<div class="hlow"><button class="quiet" id="heGet">Profil vom anderen Gerät holen</button><button class="quiet" id="heSet">Einstellungen</button></div>`;
  $('heKid').onclick=()=>{A();onboard('kid',hello)};$('heBig').onclick=()=>{A();onboard('big',hello)};$('heGet').onclick=()=>{A();xfer()};$('heSet').onclick=()=>{A();openParents(hello)};curSay=''}
 /* Profile holen, noch bevor es hier ein eigenes Profil gibt */
 function xfer(){show('xfer','Profile holen');setBack(start);$('xfHost').appendChild($('xferCard'));$('xfDone').hidden=true;xferBind();$('xfGo').onclick=()=>{A();start()};curSay=''}
@@ -409,25 +417,25 @@ function who(){show('who','Wer spielt heute?');setBack(null);const P=root.profil
  <button class="gro${lock?' lk':''}" id="whoPar">${lock?RING:''}<span class="ini g">${GEAR}</span><span><b>${lock?'Elternbereich':'Einstellungen'}</b><small>${lock?'2 Sekunden halten':'Profile, Sichern, Mikrofon'}</small></span></button></div>`;
  const on=(el,l,fn)=>{if(!el)return;l?holdBtn(el,fn):el.onclick=()=>{A();fn()}};
  $('whoBox').querySelectorAll('[data-p]').forEach(b=>on(b,b.classList.contains('lk'),()=>switchTo(b.dataset.p)));
- on($('whoAdd'),lock,()=>newProfile('big',who));on($('whoPar'),lock,()=>openParents(who));
+ on($('whoAdd'),lock,()=>newProfile('adult',who));on($('whoPar'),lock,()=>openParents(who));
  if(kids.length)say('Wer spielt heute? Tipp auf dein Tier.');else curSay=''}
 /* Kleines Profilbild oben rechts: auf jedem Bildschirm der Weg zurück ins Menü */
 const NOME=['hello','xfer','who','on','bye','par'];
 function meChip(){const b=$('bMe');b.hidden=!!DEMO||NOME.includes(scr);if(!b.hidden)b.innerHTML=face(st,root.cur)}
-let menuSaid=false;
+let menuSaid='';
 function menu(){A();const big=isBig(),at=['home','ahome'].includes(scr),own=grpOf()==='adult',P=root.profiles.map((p,i)=>({p,i})).filter(x=>x.p!==st),kids=P.filter(x=>!bigP(x.p)),bigs=P.filter(x=>bigP(x.p));
- menuSaid=speakEnd>performance.now();hush();
+ menuSaid='';if(['les','duet','quiz'].includes(scr)&&!(window.speechSynthesis&&speechSynthesis.speaking))pause();else{if(speakEnd>performance.now())menuSaid=lastSay;hush()}
  const F=({p,i})=>{const l=!own&&grpP(p)==='adult'&&hasKids();return `<button class="fc${l?' lk':''}" data-p="${esc(p.id)}">${l?RING:''}${face(p,i)}<b>${esc(pname(i))}</b>${l?'<small>halten</small>':''}</button>`};
  const G=(h,x)=>x.length?`<div class="mgrp"><h3>${h}</h3><div class="fcs">${x.map(F).join('')}</div></div>`:'';
  $('menuBox').innerHTML=`<div class="mtop">${face(st,root.cur)}<h2 id="menuT">${esc(pname(root.cur))}</h2></div>
- <div class="mgo"><button class="big sun" id="mnX"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>${scr==='les'?'Weiterspielen':'Weiter'}</button>${at?'':`<button class="big" id="mnHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Zum Start</button>`}</div>
+ <div class="mgo"><button class="big sun" id="mnX"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>${['les','duet','quiz'].includes(scr)?'Weiterspielen':'Weiter'}</button>${at?'':`<button class="big" id="mnHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Zum Start</button>`}</div>
  ${own?G('An ein Kind übergeben',kids)+G('Andere Große',bigs):G('Wer spielt?',kids.concat(bigs))}
  <div class="mlow"><button class="quiet" id="mnWho">Alle Profile</button><button class="quiet${big?'':' lk'}" id="mnPar">${big?'':RING}${GEAR}${big?'Einstellungen':'Eltern: halten'}</button></div>`;
  $('menuBox').querySelectorAll('[data-p]').forEach(b=>{const f=()=>switchTo(b.dataset.p);b.classList.contains('lk')?holdBtn(b,f):b.onclick=()=>{A();f()}});
  $('mnX').onclick=menuX;if($('mnHome'))$('mnHome').onclick=()=>{A();leave();home()};$('mnWho').onclick=()=>{A();leave();who()};
  const pf=()=>{leave();openParents(home)};big?$('mnPar').onclick=pf:holdBtn($('mnPar'),pf);
  $('menu').hidden=false;$('mnX').focus({preventScroll:true})}
-function menuX(){$('menu').hidden=true;$('bMe').focus({preventScroll:true});if(menuSaid&&curSay){cutNow=true;say(curSay)}menuSaid=false}
+function menuX(){$('menu').hidden=true;$('bMe').focus({preventScroll:true});unpause();if(menuSaid){cutNow=true;say(menuSaid,false)}menuSaid=''}
 /* ---------- stimmen ---------- */
 let tSel=0,introDone=false;
 /* Gitarre von oben gesehen, wie das Kind sie auf dem Schoß hat: Kopf links, dicke Saite oben */
@@ -542,28 +550,29 @@ function finishTune(){if(!st.stk.includes('tune')){st.stk.push('tune');save()}[0
  over({title:'Die Band ist komplett!',stars:3,stk:'tune',again:()=>tune(),next:()=>map()});say(isBig()?'Alle sechs Saiten sind gestimmt.':nE('Wow')+' Alle sechs Tiere klingen richtig. Die Band ist komplett!')}
 /* ---------- Einstieg beim ersten Start ---------- */
 const GUIT=['1/4-Gitarre','1/2-Gitarre','3/4 oder größer','Noch keine Gitarre'];
-/* kind: 'kid' (Eltern richten für ihr Kind ein), 'big' (Erwachsene für sich), leer = alle Fragen; ret: Ziel von „Zurück“ bei der ersten Frage */
-function onboard(kind,ret){const s=st.set;if(kind==='kid'&&grpOf()==='adult'){delete s.grp;s.age=5}if(kind==='big')setGrp('adult');show('on','Willkommen');const box=$('onb');let q=0;
+/* Die Fragen sind so formuliert, dass Eltern oder ein lesendes Kind sie beantworten können.
+   kind: 'kid' (bis 10), 'big' (ab 11), 'adult' (Erwachsene, ohne Altersfrage), leer = alle Altersgruppen; ret: Ziel von „Zurück“ bei der ersten Frage */
+function onboard(kind,ret){const s=st.set;if(kind==='kid'&&isBig()){delete s.grp;s.age=5}if(kind==='adult'||(kind==='big'&&!isBig()))setGrp('adult');show('on','Willkommen');const box=$('onb');let q=0;
  const big=()=>isBig();let Q=[];const QA=[
-  {age:1,h:()=>kind==='kid'?'Wie alt ist Ihr Kind?':'Wer lernt hier Gitarre?',o:GRP.filter(x=>kind!=='kid'||x[0]!=='adult').map(x=>x[1]),v:()=>s.grp?GRP.find(x=>x[0]===s.grp)[1]:'',set:x=>{setGrp(GRP.find(g=>g[1]===x)[0]);reQ()}},
+  {age:1,h:()=>'Welches Alter passt?',o:GRP.filter(x=>!kind||['teen','adult'].includes(x[0])===(kind==='big')).map(x=>x[1]),v:()=>s.grp?GRP.find(x=>x[0]===s.grp)[1]:'',set:x=>{setGrp(GRP.find(g=>g[1]===x)[0]);reQ()}},
   {name:1},
-  {h:()=>big()?'Ist eine Gitarre vorhanden?':'Hat Ihr Kind eine Gitarre?',o:GUIT,v:()=>GUIT[s.guitar??0],set:x=>{s.guitar=GUIT.indexOf(x)}},
-  {h:()=>big()?'Welche Hand zupft?':'Mit welcher Hand zupft Ihr Kind?',o:['Rechts (Rechtshänder)','Links (Linkshänder)'],v:()=>s.lefty?'Links (Linkshänder)':'Rechts (Rechtshänder)',set:x=>{s.lefty=x.startsWith('Links')}},
-  {kid:1,h:()=>'Wer darf beim Stimmen am Wirbel drehen?',o:['Eltern drehen, Kind zupft','Kind darf selbst drehen'],v:()=>s.who==='kind'?'Kind darf selbst drehen':'Eltern drehen, Kind zupft',set:x=>{s.who=x.startsWith('Kind')?'kind':'eltern'}}];
- const reQ=()=>{Q=QA.filter(x=>(!x.kid||!big())&&!(x.age&&kind==='big'))};reQ();
+  {h:()=>'Welche Gitarre ist da?',o:GUIT,v:()=>GUIT[s.guitar??0],set:x=>{s.guitar=GUIT.indexOf(x)}},
+  {h:()=>'Welche Hand zupft?',o:['Rechts (Rechtshänder)','Links (Linkshänder)'],v:()=>s.lefty?'Links (Linkshänder)':'Rechts (Rechtshänder)',set:x=>{s.lefty=x.startsWith('Links')}},
+  {kid:1,h:()=>'Wer dreht beim Stimmen am Wirbel?',o:['Ein Erwachsener hilft','Das Kind dreht selbst'],v:()=>s.who==='kind'?'Das Kind dreht selbst':'Ein Erwachsener hilft',set:x=>{s.who=x.startsWith('Das Kind')?'kind':'eltern'}}];
+ const reQ=()=>{Q=QA.filter(x=>(!x.kid||!big())&&!(x.age&&kind==='adult'))};reQ();
  const dotsH=n=>`<div class="dots">${[0,1,2,3,4].map(k=>`<i class="${k<n?'f':''}"></i>`).join('')}</div>`;
  const ask=()=>{if(q>=Q.length)return advice();setBack(q>0?()=>{q--;ask()}:ret||start);const it=Q[q];if(it.name)return nameStep();
-  box.innerHTML=`${dotsH(q)}<div class="par"><p class="tiny" style="margin:0 0 4px">${big()?'':'Für Eltern · '}Frage ${q+1} von ${Q.length}</p><h2>${it.h()}</h2><div class="opts">${it.o.map(o=>`<button class="big ${o===it.v()?'sun':''}" data-o="${o}">${o}</button>`).join('')}</div><button class="skip" id="oSkip">Überspringen</button></div>`;
+  box.innerHTML=`${dotsH(q)}<div class="par"><p class="tiny" style="margin:0 0 4px">Frage ${q+1} von ${Q.length}</p><h2>${it.h()}</h2><div class="opts">${it.o.map(o=>`<button class="big ${o===it.v()?'sun':''}" data-o="${o}">${o}</button>`).join('')}</div><button class="skip" id="oSkip">Überspringen</button></div>`;
   box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{it.set(b.dataset.o);save();q++;ask()});$('oSkip').onclick=()=>{q++;ask()}};
  const lastQ=()=>{q=Q.length-1;ask()};const advice=()=>{document.body.classList.toggle('lefty',s.lefty);if(s.guitar!==3)return micStep();setBack(lastQ);
   box.innerHTML=`${dotsH(4)}<div class="par"><h2>Welche Gitarre passt?</h2><ul><li><b>4 bis 6 Jahre:</b> 1/4-Gitarre (ca. 75 cm lang)</li><li><b>6 bis 8 Jahre:</b> 1/2-Gitarre (ca. 85 cm)</li><li><b>8 bis 11 Jahre:</b> 3/4-Gitarre (ca. 92 cm)</li><li><b>Ab etwa 12 Jahren und Erwachsene:</b> 4/4-Gitarre (ca. 100 cm)</li><li><b>Nylonsaiten</b> statt Stahlsaiten: weicher für kleine Finger</li><li>Gezupft wird mit dem <b>Daumen</b>, ein Plektrum braucht es nicht.</li></ul><p style="font-size:16px">Bis die Gitarre da ist, geht es mit der Bildschirm-Gitarre: einfach die bunten Saiten antippen. Alle Lektionen funktionieren so.</p><button class="big sun" id="oNext" style="width:100%">Weiter</button></div>`;
   $('oNext').onclick=handover};
  const micStep=()=>{setBack(lastQ);box.innerHTML=`${dotsH(4)}<div class="par" style="text-align:center"><svg viewBox="0 0 220 110" style="width:min(100%,320px)"><circle cx="50" cy="55" r="40" fill="#e9f3ff"/><path d="M38 40h10l14-12v54L48 70H38z" fill="${INK}"/><path d="M70 42a18 18 0 0 1 0 26M78 34a28 28 0 0 1 0 42" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M100 55h26" stroke="#3ec46d" stroke-width="5" stroke-dasharray="6 6"/><rect x="140" y="20" width="56" height="74" rx="12" fill="#fff" stroke="${INK}" stroke-width="4"/><rect x="160" y="34" width="16" height="28" rx="8" fill="${INK}"/><path d="M152 54a16 16 0 0 0 32 0M168 70v10" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
-  <h2>Der Saitenzoo hört zu</h2><p style="font-size:16px;text-align:left">Über das Mikrofon erkennt die App, welche Saite gespielt wird und ob sie gestimmt ist. Die Töne werden nur auf diesem Gerät ausgewertet und nirgendwohin gesendet. Gleich fragt Ihr Gerät nach der Erlaubnis.</p>
+  <h2>Der Saitenzoo hört zu</h2><p style="font-size:16px;text-align:left">Über das Mikrofon erkennt die App, welche Saite gespielt wird und ob sie gestimmt ist. Die Töne werden nur auf diesem Gerät ausgewertet und nirgendwohin gesendet. Gleich fragt das Gerät nach der Erlaubnis.</p>
   <button class="big sun" id="oMic" style="width:100%">Mikrofon erlauben</button><button class="skip" id="oLater">Später, erst mit Antippen spielen</button><p class="tiny" id="oMsg"></p></div>`;
-  $('oMic').onclick=async()=>{const ok=await mic.start();if(ok)handover();else{$('oMsg').textContent='Das Mikrofon ist nicht verfügbar. Kein Problem: Die Saiten lassen sich auch auf dem Bildschirm antippen. Sie können es später in den Browser-Einstellungen erlauben.';$('oMic').textContent='Weiter mit Antippen';$('oMic').onclick=handover}};
+  $('oMic').onclick=async()=>{const ok=await mic.start();if(ok)handover();else{$('oMsg').textContent='Das Mikrofon ist nicht verfügbar. Kein Problem: Die Saiten lassen sich auch auf dem Bildschirm antippen. Erlauben geht auch später in den Browser-Einstellungen.';$('oMic').textContent='Weiter mit Antippen';$('oMic').onclick=handover}};
   $('oLater').onclick=handover};
- const handover=()=>{if(big()){A();st.onb=true;save();mic.subs.clear();return s.guitar===3?map():tune()}setBack(lastQ);box.innerHTML=`<div class="par" style="text-align:center"><div style="width:min(70%,260px);margin:0 auto">${holdHand()}</div><h2>Geben Sie das Gerät jetzt Ihrem Kind.</h2><p style="font-size:16px">Ab hier spricht die App mit Ihrem Kind. Den Elternbereich und den Wechsel zu anderen Profilen erreichen Sie jederzeit über das kleine Tier oben rechts.</p><button class="big sun" id="oKid" style="width:100%">Bereit!</button></div>`;
+ const handover=()=>{if(big()){A();st.onb=true;save();mic.subs.clear();return s.guitar===3?map():tune()}setBack(lastQ);box.innerHTML=`<div class="par" style="text-align:center"><div style="width:min(70%,260px);margin:0 auto">${holdHand()}</div><h2>Jetzt bist du dran!</h2><p style="font-size:16px">Ab hier liest die App alles vor. Wer nur beim Einrichten geholfen hat, gibt das Gerät jetzt weiter. Über das kleine Tier oben rechts geht es jederzeit zu anderen Profilen und zum Elternbereich.</p><button class="big sun" id="oKid" style="width:100%">Bereit!</button></div>`;
   $('oKid').onclick=()=>{A();pickAvatar()}};
  const pickAvatar=()=>{setBack(big()?lastQ:handover);mic.subs.clear();box.innerHTML=`<div class="g6 av">${S.map((x,i)=>`<button class="big" data-a="${i}" aria-label="${x.name}">${ani(i,'happy')}</button>`).join('')}</div>`;
   say(nm('Schön, dass du da bist. Such dir ein Tier aus. Das bist du!',1));
@@ -576,8 +585,8 @@ function onboard(kind,ret){const s=st.set;if(kind==='kid'&&grpOf()==='adult'){de
   $('gtr').querySelectorAll('.str').forEach(b=>b.onpointerdown=ev=>{ev.preventDefault();const i=+b.dataset.i;playStr(i);if(i===0)go();else vib(i)});
   mic.subs.add(e=>{if(e.type==='pluck'&&e.f>0)go()})};
  const cheer0=()=>{jingle();confetti()};
- const nameStep=()=>{setBack(q>0?()=>{q--;ask()}:ret||start);box.innerHTML=`${dotsH(q)}<div class="par"><p class="tiny" style="margin:0 0 4px">${big()?'':'Für Eltern · '}Frage ${q+1} von ${Q.length}</p><h2>${big()?'Wie ist der Vorname?':'Wie heißt Ihr Kind?'}</h2><p style="font-size:16px;margin:0 0 10px">Mit dem Vornamen spricht die App persönlich an, vor allem beim Lob. Der Name bleibt auf diesem Gerät.</p><input id="oName" class="tin" maxlength="20" autocomplete="off" placeholder="Vorname" value="${esc(st.name||'')}"><p class="tiny" id="oNameMsg" style="min-height:2.6em"></p><button class="big sun" id="oNext" style="width:100%">Weiter</button><button class="skip" id="oSkip">Überspringen</button></div>`;
-  const inp=$('oName'),msg=()=>{const o=st.name;st.name=inp.value;const v=inp.value.trim();$('oNameMsg').textContent=!v?'':nameKey()?'Die Stimme kann diesen Namen sprechen.':'Diesen Namen kann die eingebaute Stimme noch nicht sprechen. Im Elternbereich unter „Profile“ können Sie ihn einmal selbst einsprechen.';st.name=o};inp.oninput=msg;msg();
+ const nameStep=()=>{setBack(q>0?()=>{q--;ask()}:ret||start);box.innerHTML=`${dotsH(q)}<div class="par"><p class="tiny" style="margin:0 0 4px">Frage ${q+1} von ${Q.length}</p><h2>Wie ist der Vorname?</h2><p style="font-size:16px;margin:0 0 10px">Damit klingt vor allem das Lob persönlicher. Der Name bleibt auf diesem Gerät, solange kein Abgleich eingerichtet ist.</p><input id="oName" class="tin" maxlength="20" autocomplete="off" placeholder="Vorname" value="${esc(st.name||'')}"><p class="tiny" id="oNameMsg" style="min-height:2.6em"></p><button class="big sun" id="oNext" style="width:100%">Weiter</button><button class="skip" id="oSkip">Überspringen</button></div>`;
+  const inp=$('oName'),msg=()=>{const o=st.name;st.name=inp.value;const v=inp.value.trim();$('oNameMsg').textContent=!v?'':nameKey()?'Die Stimme kann diesen Namen sprechen.':'Diesen Namen kann die eingebaute Stimme noch nicht sprechen. '+(big()?'In den Einstellungen':'Im Elternbereich')+' unter „Profile“ lässt er sich einmal selbst einsprechen.';st.name=o};inp.oninput=msg;msg();
   $('oNext').onclick=()=>{const v=fixName(inp.value);if(v!==(st.name||'')){st.name=v;delete st.nameRec;loadNameRec()}save();q++;ask()};$('oSkip').onclick=()=>{q++;ask()}};
  ask()}
 function holdHand(){return `<svg viewBox="0 0 120 100" class="ani"><rect x="30" y="8" width="60" height="84" rx="10" fill="#fff" stroke="${INK}" stroke-width="4"/><rect x="38" y="18" width="44" height="58" rx="4" fill="#bfe9ff"/><circle cx="60" cy="84" r="3" fill="${INK}"/><path d="M90 60q22 4 26 22" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M110 74l6 8 4-10" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
@@ -1076,7 +1085,7 @@ function stickers(){show('stick','Mein Stickerheft');const cn=costN(),ts=totStar
 /* ---------- eltern ---------- */
 /* Übungszeit und Treffsicherheit pro Saite für den Wochenüberblick der Eltern */
 let pracAcc=0;
-setInterval(()=>{if(!st||document.visibilityState!=='visible'||!['les','tune','quiz','warm','duet','asong','arhy','acpm','achords','atheo'].includes(scr))return;pracAcc+=5;if(pracAcc>=30){const d=today();st.prac=st.prac||{};st.prac[d]=(st.prac[d]||0)+pracAcc;st.ptot=(st.ptot||0)+pracAcc;pracAcc=0;const ks=Object.keys(st.prac).sort();while(ks.length>60)delete st.prac[ks.shift()];save()}},5000);
+setInterval(()=>{if(!st||PAUSED||document.visibilityState!=='visible'||!['les','tune','quiz','warm','duet','asong','arhy','acpm','achords','atheo'].includes(scr))return;pracAcc+=5;if(pracAcc>=30){const d=today();st.prac=st.prac||{};st.prac[d]=(st.prac[d]||0)+pracAcc;st.ptot=(st.ptot||0)+pracAcc;pracAcc=0;const ks=Object.keys(st.prac).sort();while(ks.length>60)delete st.prac[ks.shift()];save()}},5000);
 function accRec(t,ok){const i=Array.isArray(t)?t[0]:t;if(typeof i!=='number'||i<0||i>5)return;const a=st.acc=st.acc||{};const v=a[i]=a[i]||[0,0];v[1]++;if(ok)v[0]++;if(v[1]>40){v[0]=Math.round(v[0]/2);v[1]=Math.round(v[1]/2)}}
 function weekCard(){const box=$('pWeek');if(!box)return;const P=st.prac||{},days=[],WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
  for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');days.push({wd:k?WD[d.getDay()]:'Heute',m:Math.round((P[key]||0)/60),d:d.getDate()+'.'+(d.getMonth()+1)+'.'})}
@@ -1142,7 +1151,7 @@ function parents(){show('par',isBig()?'Einstellungen':'Eltern');setBack(parBack)
  const prof=()=>{$('pSetH').textContent='Einstellungen für '+pname(root.cur);const n=(st.name||'').trim(),known=!!nameKey(),many=root.profiles.length>1;
   const row=({p,i})=>`<div class="prow${i===root.cur?' cur':''}"><span class="pav">${face(p,i)}</span><input class="tin" data-n="${i}" maxlength="20" autocomplete="off" placeholder="Vorname" aria-label="Vorname ${esc(pname(i))}" value="${esc(p.name||'')}"><button class="big" data-u="${i}" ${i===root.cur?'disabled':''}>${i===root.cur?'Ausgewählt':'Einstellen'}</button>${many?`<button class="big" data-x="${i}">Löschen</button>`:''}</div>`,P=root.profiles.map((p,i)=>({p,i})),grp=(h,x)=>x.length?`<h3 class="pgh">${h}</h3>${x.map(row).join('')}`:'';
   $('pProf').innerHTML=grp('Kinder',P.filter(x=>!bigP(x.p)))+grp('Große (ab 11 Jahren)',P.filter(x=>bigP(x.p)))
-   +`<p class="tiny" id="pNameMsg" style="margin:6px 0 10px">${!n?'Tragen Sie einen Vornamen ein, dann spricht die App Ihr Kind direkt an, vor allem beim Lob.':known?`Die Stimme spricht „${esc(n)}“ direkt an, zum Beispiel beim Lob.`:st.nameRec?`Ihre Aufnahme von „${esc(n)}“ wird vor dem Lob abgespielt.`:`Den Namen „${esc(n)}“ kann die eingebaute Stimme noch nicht sprechen. Sprechen Sie ihn einmal ein, dann wird Ihre Aufnahme vor dem Lob abgespielt.`}</p><div class="row">${n&&!known?`<button class="big" id="pNameRec">${st.nameRec?'Namen neu einsprechen':'Namen einsprechen'}</button>`:''}${n?'<button class="big" id="pNameTry">Ansprache probehören</button>':''}${root.profiles.length<MAXP&&!root.profiles.every(isBlank)?'<button class="big" id="pAdd">Kind hinzufügen</button><button class="big" id="pAddB">Erwachsene hinzufügen</button>':''}</div>`;
+   +`<p class="tiny" id="pNameMsg" style="margin:6px 0 10px">${!n?'Tragen Sie einen Vornamen ein, dann spricht die App Ihr Kind direkt an, vor allem beim Lob.':known?`Die Stimme spricht „${esc(n)}“ direkt an, zum Beispiel beim Lob.`:st.nameRec?`Ihre Aufnahme von „${esc(n)}“ wird vor dem Lob abgespielt.`:`Den Namen „${esc(n)}“ kann die eingebaute Stimme noch nicht sprechen. Sprechen Sie ihn einmal ein, dann wird Ihre Aufnahme vor dem Lob abgespielt.`}</p><div class="row">${n&&!known?`<button class="big" id="pNameRec">${st.nameRec?'Namen neu einsprechen':'Namen einsprechen'}</button>`:''}${n?'<button class="big" id="pNameTry">Ansprache probehören</button>':''}${root.profiles.length<MAXP&&!root.profiles.every(isBlank)?'<button class="big" id="pAdd">Kind hinzufügen</button><button class="big" id="pAddB">Jugendliche oder Erwachsene hinzufügen</button>':''}</div>`;
   if(known&&nLoad)nLoad.then(()=>{const m=$('pNameMsg');if(m&&scr==='par'&&nDone&&!NB)m.textContent=`Die Aufnahme für „${n}“ konnte in diesem Browser nicht geladen werden. Der Name wird deshalb nicht gesprochen.`});
   $('pProf').querySelectorAll('[data-n]').forEach(el=>el.onchange=()=>{const p=root.profiles[+el.dataset.n],v=fixName(el.value);if(v!==(p.name||'')){p.name=v;delete p.nameRec;if(p===st)loadNameRec()}save();prof()});
   $('pProf').querySelectorAll('[data-u]').forEach(el=>el.onclick=()=>{useProfile(+el.dataset.u);parents()});

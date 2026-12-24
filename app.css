@@ -932,3 +932,4 @@ html.adult h1,html.adult h2,html.adult h3{text-wrap:balance}
 .pick .big:disabled{opacity:.5}
 @media(prefers-reduced-motion:reduce){.nudge{animation:none}}
 #whoBox{max-width:760px;margin:0 auto}.who:has(>:only-child){grid-template-columns:minmax(0,340px);justify-content:center}.who:has(>:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.who:has(>:nth-child(5)) .big{font-size:20px;padding:10px 6px}
+.hlow{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;margin-top:6px}.hlow .quiet{font-weight:500;font-size:15px;text-decoration:underline;text-underline-offset:3px;padding:6px 10px}
