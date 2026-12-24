@@ -32,7 +32,7 @@ Im Kern eine einzige Datei (`index.html`) plus `sw.js` für den Offline-Betrieb,
 - `app.js`: Programm (Audio, Stimme, Lektionen, Songbuch, Sync)
 - `sw.js`: Offline-Betrieb. `app.js` und `app.css` kommen zuerst aus dem Netz, ohne Netz aus dem Speicher.
 
-Bei jeder neuen Version `VER` in `app.js`, die Endung `?v=` der beiden Verweise in `index.html` und den Cache-Namen in `sw.js` gemeinsam erhöhen.
+Bei jeder neuen Version `VER` in `app.js`, die Endung `?v=` der beiden Verweise in `index.html` und den Cache-Namen in `sw.js` gemeinsam erhöhen. Nach Version 45 zählt die App mit 0.108, 0.109 und so weiter. Browser vergleichen dabei nur, ob sich etwas geändert hat, nicht welche Zahl größer ist.
 
 ## Stimme
 

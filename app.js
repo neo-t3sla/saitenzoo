@@ -76,8 +76,8 @@ const LV=[{n:'Stufe 1 · Hallo Gitarre',sub:'Saiten, Rhythmus, laut und leise ·
 const $=id=>document.getElementById(id);
 const INK='#1d2b4f';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-/* Versionsnummer: bei jeder Veröffentlichung um eins erhöhen */
-const VER=46;
+/* Versionsnummer als Text: nach Version 45 folgt 0.108, danach 0.109 und so weiter */
+const VER='0.108';
 /* ---------- speicher ---------- */
 const DEF={stars:{},day:{},stk:[],tuned:[],set:{tol:10,start:'home',sens:2,speed:0,who:'eltern',perDay:1,lefty:false,voice:true,unlock:false}};
 const mkP=p=>{p=Object.assign(JSON.parse(JSON.stringify(DEF)),p||{});p.set=Object.assign({},DEF.set,p.set||{});p.day=p.day||{};if(!p.tolV2){if(p.set.tol===5)p.set.tol=10;p.tolV2=1}if(!p.id)p.id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);return p};
