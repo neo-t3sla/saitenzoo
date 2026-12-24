@@ -77,7 +77,7 @@ const $=id=>document.getElementById(id);
 const INK='#1d2b4f';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 /* Versionsnummer: bei jeder Veröffentlichung um eins erhöhen */
-const VER=45;
+const VER=46;
 /* ---------- speicher ---------- */
 const DEF={stars:{},day:{},stk:[],tuned:[],set:{tol:10,start:'home',sens:2,speed:0,who:'eltern',perDay:1,lefty:false,voice:true,unlock:false}};
 const mkP=p=>{p=Object.assign(JSON.parse(JSON.stringify(DEF)),p||{});p.set=Object.assign({},DEF.set,p.set||{});p.day=p.day||{};if(!p.tolV2){if(p.set.tol===5)p.set.tol=10;p.tolV2=1}if(!p.id)p.id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);return p};
@@ -90,7 +90,7 @@ let st=null;if(!root||!Array.isArray(root.profiles)||!root.profiles.length){try{
 {const cp=root.profiles[root.cur|0],f=root.profiles.filter(p=>p&&!isBlank(p));if(f.length&&f.length<root.profiles.length){root.profiles=f;root.cur=Math.max(0,f.indexOf(cp))}}
 root.profiles=root.profiles.slice(0,MAXP).map(mkP);root.cur=Math.min(Math.max(0,root.cur|0),root.profiles.length-1);st=root.profiles[root.cur];
 /* Altersgruppen: steuern Tempo, Tageslimit und wie die App fragt */
-const GRP=[['k1','4 bis 5 Jahre',4],['k2','6 bis 7 Jahre',6],['k3','8 bis 10 Jahre',8],['teen','11 bis 15 Jahre',12],['adult','Erwachsene',18]];
+const GRP=[['k1','4 bis 5 Jahre',4],['k2','6 bis 7 Jahre',6],['k3','8 bis 10 Jahre',8],['teen','11 bis 17 Jahre',12],['adult','Erwachsene (ab 18)',18]];
 const grpP=p=>p.set.grp||((p.set.age||5)<=5?'k1':'k2'),bigP=p=>['teen','adult'].includes(grpP(p));
 const grpOf=()=>grpP(st);
 const isBig=()=>bigP(st);
@@ -413,7 +413,7 @@ function xfState(){if(scr!=='xfer')return;const ps=root.profiles.filter(p=>p.onb
 /* Familien-Auswahl: das Hauptmenü über allen Profilen */
 function who(){show('who','Wer spielt heute?');setBack(null);const P=root.profiles.map((p,i)=>({p,i})),kids=P.filter(x=>!bigP(x.p)),bigs=P.filter(x=>bigP(x.p)),lock=kids.length>0,adult=bigs.some(x=>grpP(x.p)==='adult');
  $('whoBox').innerHTML=(kids.length?`<div class="who">${kids.map(({p,i})=>`<button class="big" data-p="${esc(p.id)}">${face(p,i)}<span>${esc(pname(i))}</span></button>`).join('')}</div>`:'')
- +`<div class="grown"><h2>Für Große</h2>${bigs.map(({p,i})=>{const l=lock&&grpP(p)==='adult';return `<button class="gro${l?' lk':''}" data-p="${esc(p.id)}">${l?RING:''}${face(p,i)}<span><b>${esc(pname(i))}</b><small>${l?'2 Sekunden halten':grpP(p)==='teen'?'11 bis 15 Jahre':'Erwachsen'}</small></span></button>`}).join('')}
+ +`<div class="grown"><h2>Für Große</h2>${bigs.map(({p,i})=>{const l=lock&&grpP(p)==='adult';return `<button class="gro${l?' lk':''}" data-p="${esc(p.id)}">${l?RING:''}${face(p,i)}<span><b>${esc(pname(i))}</b><small>${l?'2 Sekunden halten':grpP(p)==='teen'?'11 bis 17 Jahre':'Erwachsen'}</small></span></button>`}).join('')}
  ${!adult&&P.length<MAXP?`<button class="gro add${lock?' lk':''}" id="whoAdd">${lock?RING:''}<span class="ini">+</span><span><b>Selbst mitlernen</b><small>Eigenes Profil für Erwachsene${lock?', 2 Sekunden halten':''}</small></span></button>`:''}
  <button class="gro${lock?' lk':''}" id="whoPar">${lock?RING:''}<span class="ini g">${GEAR}</span><span><b>${lock?'Elternbereich':'Einstellungen'}</b><small>${lock?'2 Sekunden halten':'Profile, Sichern, Mikrofon'}</small></span></button></div>`;
  const on=(el,l,fn)=>{if(!el)return;l?holdBtn(el,fn):el.onclick=()=>{A();fn()}};

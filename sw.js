@@ -1,6 +1,6 @@
 /* Saitenzoo: Offline-Betrieb. Die App-Datei kommt zuerst aus dem Netz (damit Updates sofort da sind),
    ohne Netz aus dem Speicher. Stimme, Bilder und Schrift werden einmal geladen und dann aus dem Speicher genommen. */
-const V='saitenzoo-45',VC='saitenzoo-stimme';
+const V='saitenzoo-46',VC='saitenzoo-stimme';
 const CORE=['./','index.html','app.css','app.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 /* Die Stimme liegt in einem eigenen Speicher, den ein Update nicht löscht. Aus älteren Speichern wird sie vorher umgezogen. */
