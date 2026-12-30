@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#bfe9ff">
+<meta name="apple-mobile-web-app-title" content="Saitenzoo">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Saitenzoo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Geist:wght@400..800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=0.123">
+</head>
+<body>
+<div id="scene" aria-hidden="true"><div class="tw"></div><div class="sun"></div><svg class="cl c1" viewBox="0 0 180 90"><g fill="#fff"><circle cx="52" cy="54" r="26"/><circle cx="92" cy="40" r="34"/><circle cx="132" cy="56" r="24"/><rect x="28" y="52" width="128" height="30" rx="15"/></g></svg><svg class="cl c2" viewBox="0 0 180 90"><g fill="#fff"><circle cx="52" cy="54" r="26"/><circle cx="92" cy="40" r="34"/><circle cx="132" cy="56" r="24"/><rect x="28" y="52" width="128" height="30" rx="15"/></g></svg><svg class="cl c3" viewBox="0 0 180 90"><g fill="#fff"><circle cx="52" cy="54" r="26"/><circle cx="92" cy="40" r="34"/><circle cx="132" cy="56" r="24"/><rect x="28" y="52" width="128" height="30" rx="15"/></g></svg><div class="nts"><i style="--c:#ff9f1c"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg></i><i style="--c:#3a86ff"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg></i><i style="--c:#a35cff"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg></i><i style="--c:#36b865"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg></i><i style="--c:#e6b800"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg></i></div><div class="fall" id="fall"></div><svg class="hills" viewBox="0 0 1440 200" preserveAspectRatio="none"><path class="h1" d="M0 96C180 40 360 40 560 86S960 150 1140 90 1380 40 1440 60V200H0Z"/><path class="snow" d="M0 96C180 40 360 40 560 86S960 150 1140 90 1380 40 1440 60V78C1380 58 1300 70 1140 106S920 160 760 130 400 62 220 74 40 110 0 114Z"/><path class="h2" d="M0 140C220 90 420 100 640 132S1040 170 1240 120 1420 110 1440 116V200H0Z"/><path class="h3" d="M0 178C260 150 520 156 760 172S1200 190 1440 166V200H0Z"/></svg></div>
+<div id="splash"><div class="sp-in"><svg class="sp-logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ffb52e"/></linearGradient><clipPath id="spc"><rect width="512" height="512" rx="112"/></clipPath></defs><rect width="512" height="512" rx="112" fill="url(#spg)"/><g clip-path="url(#spc)"><circle cx="132" cy="134" r="60" fill="#fff7e8" stroke="#1d2b4f" stroke-width="14"/><circle cx="132" cy="134" r="27" fill="#ffb3c7"/><circle cx="380" cy="134" r="60" fill="#fff7e8" stroke="#1d2b4f" stroke-width="14"/><circle cx="380" cy="134" r="27" fill="#ffb3c7"/><circle cx="256" cy="270" r="172" fill="#fff7e8" stroke="#1d2b4f" stroke-width="14"/><path d="M156 226 q28 -36 56 0" stroke="#1d2b4f" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M300 226 q28 -36 56 0" stroke="#1d2b4f" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M204 306 L-6 253" stroke="#1d2b4f" stroke-width="26" stroke-linecap="round"/><path d="M204 318 L-6 318" stroke="#1d2b4f" stroke-width="26" stroke-linecap="round"/><path d="M204 330 L-6 383" stroke="#1d2b4f" stroke-width="26" stroke-linecap="round"/><path d="M308 306 L518 253" stroke="#1d2b4f" stroke-width="26" stroke-linecap="round"/><path d="M308 318 L518 318" stroke="#1d2b4f" stroke-width="26" stroke-linecap="round"/><path d="M308 330 L518 383" stroke="#1d2b4f" stroke-width="26" stroke-linecap="round"/><path d="M204 306 L-6 253" stroke="#a0704c" stroke-width="15" stroke-linecap="round"/><path d="M204 318 L-6 318" stroke="#ff9f1c" stroke-width="15" stroke-linecap="round"/><path d="M204 330 L-6 383" stroke="#e6b800" stroke-width="15" stroke-linecap="round"/><path d="M308 306 L518 253" stroke="#a35cff" stroke-width="15" stroke-linecap="round"/><path d="M308 318 L518 318" stroke="#3a86ff" stroke-width="15" stroke-linecap="round"/><path d="M308 330 L518 383" stroke="#36b865" stroke-width="15" stroke-linecap="round"/><circle cx="256" cy="318" r="60" fill="#ff9f1c" stroke="#1d2b4f" stroke-width="12"/><circle cx="256" cy="318" r="38" fill="#1d2b4f"/><path d="M236 330 q20 16 40 0" stroke="#fff7e8" stroke-width="9" fill="none" stroke-linecap="round"/></g></svg><h1 class="sp-t" aria-label="Saitenzoo"><span style="--i:0;color:#a0704c">S</span><span style="--i:1;color:#ff9f1c">a</span><span style="--i:2;color:#e6b800">i</span><span style="--i:3;color:#36b865">t</span><span style="--i:4;color:#3a86ff">e</span><span style="--i:5;color:#a35cff">n</span><span style="--i:6;color:#a0704c">z</span><span style="--i:7;color:#ff9f1c">o</span><span style="--i:8;color:#e6b800">o</span></h1><div class="sp-band" id="spBand"></div><div class="sp-load" id="spLoad"><div class="sp-bar"><i id="spFill"></i></div><p id="spMsg">Die Band stimmt sich ein …</p></div><button class="big sun" id="spGo" hidden>Los geht’s!</button><p class="tiny" id="spSkip" hidden>Tippen zum Überspringen</p></div></div>
+<header class="bar">
+  <button id="bBack" class="ib" aria-label="Zurück" style="visibility:hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="ttl">Saitenzoo</div>
+  <div id="ear" title="Ich höre zu"></div>
+  <button id="bPz" hidden class="ib pzb" type="button" aria-label="Pause: Ansage anhalten oder wiederholen"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.5" height="14" rx="1.6" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.6" fill="currentColor"/></svg></button>
+  <button id="bSay" class="ib" aria-label="Nochmal vorlesen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
+  <button id="bMe" class="ib me" aria-label="Menü: Hauptmenü, Profile und App beenden" aria-haspopup="dialog" hidden></button>
+</header>
+<main>
+<div id="rBar" hidden></div>
+<section id="s-home" class="scr">
+  <div class="parade" id="parade"></div>
+  <div id="homeRound"></div>
+  <div class="home-go">
+    <button class="big sun" id="goTune"><svg viewBox="0 0 64 64"><rect x="22" y="4" width="20" height="40" rx="9" fill="#c98a4b" stroke="#1d2b4f" stroke-width="3"/><circle cx="14" cy="14" r="6" fill="#a0704c" stroke="#1d2b4f" stroke-width="3"/><circle cx="14" cy="30" r="6" fill="#ff9f1c" stroke="#1d2b4f" stroke-width="3"/><circle cx="50" cy="14" r="6" fill="#3a86ff" stroke="#1d2b4f" stroke-width="3"/><circle cx="50" cy="30" r="6" fill="#a35cff" stroke="#1d2b4f" stroke-width="3"/><path d="M28 44v16M36 44v16" stroke="#1d2b4f" stroke-width="3"/></svg>Stimmen</button>
+    <button class="big sun" id="goPlay"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#3ec46d" stroke="#1d2b4f" stroke-width="3"/><path d="M26 19l18 13-18 13z" fill="#fff" stroke="#1d2b4f" stroke-width="3" stroke-linejoin="round"/></svg>Spielen</button>
+  </div>
+  <div class="home-row"><button class="big" id="goSongs" ><svg viewBox="0 0 24 24" width="40" height="40"><path d="M9 18V5l11-2v13" fill="none" stroke="#1d2b4f" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="#a35cff" stroke="#1d2b4f" stroke-width="2"/><circle cx="17.5" cy="16" r="3" fill="#3a86ff" stroke="#1d2b4f" stroke-width="2"/></svg>Liederbuch</button><button class="big" id="goQuiz"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 0" fill="#ffe3c4" stroke="#1d2b4f" stroke-width="2" stroke-linecap="round"/><path d="M10 10a2 2 0 0 1 4 0c0 1.2-1.4 1.6-1.4 3" fill="none" stroke="#1d2b4f" stroke-width="1.8" stroke-linecap="round"/><path d="M19 5q2 2 0 5M21 3q3.5 4 0 9" fill="none" stroke="#3a86ff" stroke-width="1.8" stroke-linecap="round"/></svg>Wer singt da?</button></div>
+  <div class="home-low">
+    <button class="big" id="goStick"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="#ffd23f" stroke="#1d2b4f" stroke-width="1.6" stroke-linejoin="round"/></svg>Sticker</button>
+    <div style="text-align:center"><button class="ib" id="bGear" aria-label="Elternbereich: 2 Sekunden halten"><span class="ring"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button><div class="tiny" id="gearLbl">Eltern: halten</div></div>
+  </div>
+  <div class="offr"><button class="offc" type="button"></button></div>
+  <div class="ver"><button id="bReload" aria-label="Neu laden: neueste Version holen" title="Neu laden"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button><span id="verTxt"></span><button id="bQuit" class="quit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.2a8 8 0 1 0 11.4 0"/></svg>Beenden</button></div>
+  <p class="tiny copyr">© 2026 Robin Schwalfenberg · Alle Rechte vorbehalten</p>
+</section>
+
+<section id="s-tune" class="scr">
+  <div class="chips" id="chips"></div>
+  <div class="gview"><div class="tiny" id="gvHint" style="text-align:center"></div><div id="gv"></div><div class="gcap" id="gcap"></div></div>
+  <div class="hint"><div class="peg" id="peg"></div><div><div class="htx" id="hintTx">Zupf!</div><div class="hsub" id="hintSub"></div><div id="trend"></div></div></div>
+  <button class="big sun" id="bMic"><svg viewBox="0 0 24 24" fill="none" stroke="#1d2b4f" stroke-width="2.4" stroke-linecap="round"><rect x="8" y="2" width="8" height="13" rx="4" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg><span>Zuhören</span></button>
+  <div class="stage">
+    <div class="see"><div class="pw" id="pw"><div class="sa" id="tHero"></div><div class="sw"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="#ffd23f" stroke="#b38600" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div class="plank"></div></div><div class="fulc"></div></div>
+    <div class="mh" id="mh"><div class="mtr" id="mtr"><i class="zf" id="zf"></i><i class="zo" id="zo"></i><b id="mdot"><span id="mval"></span></b></div><div class="mlab"><span>zu tief</span><span>genau</span><span>zu hoch</span></div><div class="lst" id="lst" hidden></div></div>
+  </div>
+  <div class="row">
+    <button class="big" id="bRef"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>Ton hören</button>
+    <button class="big" id="bEar" hidden><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" fill="none" stroke="#3ec46d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Klingt gleich</button>
+    <button class="big sun" id="bPlayT"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#3ec46d" stroke="#1d2b4f" stroke-width="3"/><path d="M26 19l18 13-18 13z" fill="#fff" stroke="#1d2b4f" stroke-width="3" stroke-linejoin="round"/></svg>Spielen</button>
+    <button class="big" id="bHold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>So halten</button>
+  </div>
+  <p class="note" id="micNote" hidden></p>
+</section>
+
+<section id="s-on" class="scr"><div id="onb"></div></section>
+
+<section id="s-hold" class="scr">
+  <div class="holdpic"><div class="tiny" style="text-align:center">So sieht es von vorne aus</div><div id="holdpic"></div></div>
+  <div class="steps anim"><div><b>1</b>Hinsetzen</div><div><b>2</b>Gitarre aufs Bein, Hals zur Seite</div><div><b>3</b>Dicke Saite oben</div><div id="stepHand"><b>4</b>Linke Hand am Hals, rechter Daumen zupft</div></div>
+  <button class="big sun" id="holdGo" style="width:100%">Los geht's!</button>
+</section>
+
+<section id="s-map" class="scr"><div class="path" id="path"></div></section>
+
+<section id="s-les" class="scr">
+  <div class="dots" id="lDots"></div>
+  <div class="lstage" id="lStage"></div>
+  <div class="gtr" id="gtr"></div>
+  <div class="mode" id="lMode"></div>
+</section>
+
+<section id="s-bye" class="scr"><div class="par" style="text-align:center"><div class="sp-band" id="byeBand"></div><h2>Bis bald!</h2><p id="byeMsg" style="font-size:16px"></p><button class="big sun" id="byeGo" style="width:100%" hidden>Wieder starten</button></div></section>
+<section id="s-songs" class="scr"><div id="songBox"></div></section>
+<section id="s-sedit" class="scr"><div class="par">
+  <p style="font-size:16px;margin:0 0 10px">Tippen Sie die Melodie Ton für Ton auf dem Griffbrett ein (links die leere Saite, daneben Feld 1 bis 3) oder lassen Sie die App zuhören. Zum Korrigieren einen Ton antippen und dann den richtigen auf dem Griffbrett wählen. So lässt sich jedes Lieblingslied nachspielen. Eigene Lieder bleiben nur auf diesem Gerät.</p>
+  <input id="seName" class="tin" maxlength="30" autocomplete="off" placeholder="Name des Lieds">
+  <div class="song" id="seNotes" style="margin:12px 0 4px;justify-content:flex-start"></div><p class="tiny" id="seCnt" style="margin:0 0 8px"></p>
+  <button class="big" id="seRec" style="width:100%;font-size:18px;min-height:56px;margin-bottom:6px">● Melodie vorsingen oder vorspielen</button><p class="tiny" id="seRecMsg" style="margin:0 0 10px">Die App hört zu und schreibt die Töne mit. Am besten klappt es, wenn nur die Melodie zu hören ist: gesummt, gesungen, gepfiffen oder auf einem Instrument gespielt. Nichts wird gespeichert oder gesendet, nur die erkannten Töne.</p>
+  <details style="margin:0 0 10px"><summary style="font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center">Lied aus einer freien Sammlung einfügen (ABC-Notation)</summary><p class="tiny" style="margin:4px 0 8px">Viele Volks- und Kinderlieder gibt es im Internet frei in ABC-Notation, einer einfachen Textschrift für Noten. Den ABC-Text dort kopieren und hier einfügen. Übernommen werden die Töne der Melodie.</p><textarea id="seAbc" class="tin" rows="4" style="font-size:15px;font-weight:500;font-family:monospace" placeholder="X:1&#10;T:Liedname&#10;K:C&#10;CDEF|G2G2|..."></textarea><button class="big" id="seAbcGo" style="width:100%;font-size:16px;min-height:48px;margin-top:8px">Töne übernehmen</button><p class="tiny" id="seAbcMsg"></p></details>
+  <div class="gtr neck" id="seFb"></div>
+  <div class="row" style="margin-top:12px"><button class="big" id="seUndo" style="font-size:16px;min-height:48px">Ton löschen</button><button class="big" id="sePlay" style="font-size:16px;min-height:48px">Anhören</button></div>
+  <div class="row" style="margin-top:8px"><button class="big" id="seShort" style="font-size:16px;min-height:48px">Ton kürzer</button><button class="big" id="seLong" style="font-size:16px;min-height:48px">Ton länger</button></div><p class="tiny" style="margin:6px 0 0">Kürzer und länger gilt für den angetippten Ton, sonst für den letzten. Lange Töne sind breiter dargestellt.</p>
+  <button class="big sun" id="seSave" style="width:100%;margin-top:12px">Speichern</button><button class="skip" id="seDel">Lied löschen</button><p class="tiny" id="seMsg"></p>
+</div></section>
+<section id="s-who" class="scr"><div id="whoBox"></div></section>
+<section id="s-hello" class="scr"><div class="hello" id="helloBox"></div></section>
+<section id="s-xfer" class="scr"><div class="par" id="xfDone" hidden><h2>Die Profile sind da!</h2><div class="fcs" id="xfNames"></div><button class="big sun" id="xfGo" style="width:100%;margin-top:14px">Los geht's</button></div><div id="xfHost"></div></section>
+<section id="s-duet" class="scr"><div id="duBox"></div></section>
+<section id="s-quiz" class="scr"><div class="dots" id="qDots"></div><div class="lstage qstage" id="qBox"></div><div class="row" style="margin-top:14px"><button class="big sun" id="qAgain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>Nochmal hören</button></div></section>
+<section id="s-stick" class="scr"><div class="book" id="book"></div></section>
+
+<section id="s-ahome" class="scr"><div class="a-wrap"></div></section>
+<section id="s-abook" class="scr"><div class="a-wrap"></div></section>
+<section id="s-asong" class="scr"><div class="a-wrap"></div></section>
+<section id="s-aedit" class="scr"><div class="a-wrap"></div></section>
+<section id="s-achords" class="scr"><div class="a-wrap"></div></section>
+<section id="s-arhy" class="scr"><div class="a-wrap"></div></section>
+<section id="s-acpm" class="scr"><div class="a-wrap"></div></section>
+<section id="s-atheo" class="scr"><div class="a-wrap"></div></section>
+<section id="s-aprog" class="scr"><div class="a-wrap"></div></section>
+<section id="s-atips" class="scr"><div class="a-wrap"></div></section>
+<section id="s-afam" class="scr"><div class="a-wrap"></div></section>
+<section id="s-par" class="scr">
+  <div class="par" id="wkPar" hidden></div>
+  <div class="par">
+    <h2>Profile</h2>
+    <p style="font-size:16px;margin:0 0 10px">Bis zu 6 Profile für Kinder und Große, jedes mit eigenem Fortschritt. „Einstellen“ öffnet die Einstellungen des Profils weiter unten. Zum Spielen geht es über „Zurück“.</p>
+    <div id="pProf"></div>
+  </div>
+  <div id="pXf"><div class="par" id="xferCard">
+    <h2 class="xp">Sichern und übertragen</h2><h2 class="xi">Mit einer Sicherungsdatei</h2>
+    <p class="xi" style="font-size:16px;margin:0 0 10px">Auf dem anderen Gerät im Elternbereich „Profile als Datei sichern“ antippen, die Datei hierher schicken und dann laden. Danach lässt sich auswählen, welche Profile übernommen werden.</p>
+    <p class="xp" style="font-size:16px;margin:0 0 10px">Alle Profile mit Namen, Fortschritt, Sternen, eigenen Liedern und Einstellungen liegen nur auf diesem Gerät. Mit einer Sicherungsdatei lassen sie sich aufbewahren und auf ein anderes Gerät übertragen: hier sichern, die Datei zum anderen Gerät schicken, dort laden.</p>
+    <div class="row"><button class="big xp" id="pExp" style="font-size:16px;min-height:48px">Profile als Datei sichern</button><button class="big" id="pImp" style="font-size:16px;min-height:48px">Profile aus Datei laden</button></div><input type="file" id="pImpF" accept=".json,application/json" hidden><div id="pXPick"></div><p class="tiny" id="pXMsg" role="status"></p>
+    <h2 style="margin-top:18px">Familienkonto</h2>
+    <p style="font-size:16px;margin:0 0 10px">Mit einem Familienkonto gleichen sich alle Profile mit Fortschritt auf jedem Gerät von selbst ab. Dafür auf jedem Gerät mit derselben E-Mail-Adresse anmelden.</p>
+    <div id="acBox"></div><p class="tiny" id="acMsg"></p>
+    <details style="font-size:15px;margin:16px 0 0"><summary style="cursor:pointer;font-weight:700">Alternative: eigenes privates GitHub-Repository</summary>
+    <p style="font-size:16px;margin:0 0 10px">Mit einem eigenen <b>privaten</b> GitHub-Repository gleichen sich die Profile auf allen Geräten von selbst ab. Der Zugangsschlüssel bleibt nur auf diesem Gerät gespeichert.</p>
+    <details style="font-size:15px;margin:0 0 10px"><summary style="cursor:pointer;font-weight:700">So wird es eingerichtet</summary>
+      <ol style="margin:8px 0;padding-left:22px;line-height:1.45">
+        <li>Auf github.com ein neues Repository anlegen, zum Beispiel „saitenzoo-daten“, und dabei unbedingt <b>Private</b> wählen.</li>
+        <li>Auf <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> einen „Fine-grained token“ anlegen. Bei „Repository access“ <b>Only select repositories</b> und nur das neue Repository wählen. Bei „Permissions“ unter „Repository permissions“ den Punkt <b>Contents</b> auf „Read and write“ stellen.</li>
+        <li>Den Schlüssel kopieren und unten zusammen mit dem Repository-Namen eintragen. Auf jedem weiteren Gerät dasselbe eintragen.</li>
+      </ol>
+      <p class="tiny" style="margin:0">Am besten zuerst das Gerät verbinden, auf dem schon gespielt wurde. Der Schlüssel gibt Zugriff auf dieses eine Repository, bitte nicht weitergeben.</p>
+    </details>
+    <div id="syBox"></div><p class="tiny" id="syMsg"></p>
+    </details>
+  </div></div>
+  <div class="par">
+    <h2 id="pSetH">Einstellungen</h2>
+    <label>Altersgruppe<select id="pGrp"></select></label>
+    <label>Wer dreht beim Stimmen am Wirbel?<select id="pWho"><option value="eltern">Eltern drehen, Kind zupft</option><option value="kind">Kind dreht selbst</option></select></label>
+    <label>Wie genau muss die Saite stimmen? <span class="tiny" style="flex-basis:100%">Prozent eines Halbtons: 100 % = ein Bund Unterschied. Unter 10 % hört man kaum einen Unterschied.</span><select id="pTol"><option value="15">Locker (±15 %)</option><option value="10">Normal (±10 %, empfohlen)</option><option value="5">Genau (±5 %)</option></select></label>
+    <label>Beim Öffnen der App<select id="pStart"><option value="home">Startbildschirm: Stimmen oder Spielen</option><option value="play">Direkt zum Spielen</option></select></label>
+    <label>Start-Tempo im Takt-Spiel<select id="pSpeed"><option value="0">Schnecke (40 Schläge/Min.)</option><option value="1">Hase (55)</option><option value="2">Gepard (70)</option></select></label>
+    <label>Mikrofon-Empfindlichkeit<select id="pSens"><option value="1">Niedrig (laute Umgebung)</option><option value="2">Mittel</option><option value="3">Hoch (leise Gitarre)</option></select></label>
+    <label>Neue Lektionen pro Tag<select id="pPerDay"><option value="0">Ohne Begrenzung</option><option value="1">1 (empfohlen für Kinder)</option><option value="2">2</option><option value="3">3</option></select></label>
+    <label>Alle Lektionen sofort freischalten<input type="checkbox" id="pUnlock"></label>
+    <label>Geburtstag des Kindes <span class="tiny" style="flex-basis:100%">Freiwillig: An diesem Tag gibt es eine kleine Überraschung. Bleibt nur auf diesem Gerät.</span><input type="date" id="pBday" class="tin" style="flex:1 1 180px;max-width:280px;font-size:16px"></label>
+    <label>Linkshänder-Gitarre<input type="checkbox" id="pLefty"></label>
+    <label>Vorlesen (Sprachausgabe)<input type="checkbox" id="pVoice"></label>
+    <label>Stimme<select id="pVox"></select><button class="big" id="pVoxTry" type="button" style="font-size:16px;min-height:44px;padding:6px 14px">Probehören</button></label><p class="tiny" id="pVoxMsg" style="margin:4px 0 0"></p>
+    <p class="tiny" style="margin:6px 0 0">Standard ist „Grady“: eine warme Männerstimme, die mit der App geladen wird und auf allen Geräten gleich klingt. Die Ansagen sind künstlich erzeugt (Higgsfield, Modell ElevenLabs v4). Alternativ lässt sich eine Stimme des Geräts wählen.</p>
+    <div class="demo-box"><b>Demo-Modus</b><p class="tiny" style="margin:2px 0 8px">Zum Ausprobieren ohne Gitarre: Du startest die Lektionen selbst, alle sind offen. Die App übernimmt nur das Gitarrespielen und wartet jede Ansage ab. Die automatische Demo klickt sich zusätzlich selbst durch alle Stufen. Der echte Fortschritt bleibt unverändert; zum Beenden unten auf „Demo beenden“ tippen.</p><div class="row"><button class="big sun" id="pDemo" type="button" style="font-size:17px;min-height:52px">Demo starten</button><button class="big" id="pDemoF" type="button" style="font-size:17px;min-height:52px">Automatisch durchspielen</button></div></div>
+    <div class="row" style="margin-top:14px"><button class="big" id="pRec" style="font-size:18px;min-height:52px" hidden>Letzte Übung anhören und ansehen</button><button class="big" id="pOnb" style="font-size:18px;min-height:52px">Einrichtung wiederholen</button><button class="big" id="pReset" style="font-size:18px;min-height:52px">Fortschritt löschen</button></div>
+  </div>
+  <div class="par">
+    <h2>Mikrofon-Test</h2>
+    <p style="font-size:16px;margin:0 0 8px">Vor der ersten Übung am Tag prüft die App von selbst, ob der Raum ruhig ist und die Gitarre gut ankommt. </p><p style="font-size:16px;margin:0 0 8px">Wird ein Ton schlecht erkannt? Hier sehen Sie, was bei der App ankommt. Zupfen Sie eine Saite und lassen Sie sie klingen.</p>
+    <div class="row"><button class="big sun" id="mtChk" style="font-size:18px;min-height:52px">Kurzer Check</button><button class="big" id="mtGo" style="font-size:18px;min-height:52px">Messwerte ansehen</button><button class="big" id="mtSnd" style="font-size:18px;min-height:52px">Ton testen</button></div><p class="tiny" id="mckLast" style="margin:8px 0 0"></p><p class="tiny" id="mtSndMsg" style="margin:6px 0 0"></p>
+    <div class="mt" id="mtBox" hidden><div class="pb"><i id="mtLv"></i><b id="mtTh"></b></div><div id="mtNote" style="font-weight:800;font-size:20px">Noch kein Ton</div><div id="mtMsg" style="font-size:16px"></div></div>
+    <ul style="margin-top:10px"><li>Gitarre 30 bis 50 cm vor das Gerät halten, Schallloch zum Mikrofon.</li><li><b>Mac:</b> Während die App zuhört, in der Menüleiste auf das Mikrofon-Symbol klicken und den Mikrofonmodus auf „Standard“ stellen. „Stimmisolation“ filtert Gitarrentöne heraus.</li><li>Kopfhörer mit Mikrofon (z. B. Bluetooth) abnehmen: Sie übertragen tiefe Töne schlecht.</li><li>Bei leiser Gitarre oben die Mikrofon-Empfindlichkeit auf „Hoch“ stellen.</li></ul>
+  </div>
+  <div class="par">
+    <h2>Unterwegs ohne Internet</h2>
+    <div id="offBox"></div>
+    <p class="tiny" id="wlTxt" style="margin:8px 0 0"></p>
+  </div>
+  <div class="par">
+    <h2>Lernstand</h2>
+    <div id="pWeek"></div><div id="pStand" style="font-size:16px"></div>
+  </div>
+  <div class="par">
+    <h2>So denkt der Saitenzoo</h2>
+    <ul>
+      <li><b>Freundlicher Zuhörer:</b> Die App erwartet immer nur eine Saite und zählt eine Abweichung bis 50 % sowie eine Oktave daneben als Treffer. Beim Start misst sie kurz das Raumgeräusch, damit Stille nie als Ton zählt und niemand fester schlagen muss.</li>
+      <li><b>Nie „falsch“, nie Rot:</b> Daneben heißt „Das war Anni, probier die leuchtende Saite“. Nach drei Versuchen geht es immer weiter. Kein Fehler startet etwas von vorn.</li>
+      <li><b>Langsamer Pfad:</b> 3 bis 5 Minuten pro Lektion, eine neue Sache pro Lektion, eine neue Lektion pro Tag (oben auf 2 oder 3 erhöhbar). Lied und Echo warten auf das Kind; das Takt-Spiel hat Schnecke, Hase und Gepard.</li>
+      <li><b>Stimmen mit Wippe:</b> Tier unten und müde = zu tief, oben und aufgeregt = zu hoch, gerade = gestimmt (±10 %, knapp 1 Sekunde). Ab 3 Halbtönen zu hoch: „Stopp, andersrum!“ gegen gerissene Saiten. Der richtige Wirbel wird gezeigt (3+3-Kopf, wie bei den meisten Kindergitarren).</li>
+      <li><b>Vorlesen statt Lesen:</b> Jede Anweisung wird gesprochen; der Lautsprecher oben wiederholt sie. Text ist nur für Eltern.</li>
+      <li><b>Tipp-Modus:</b> Ohne Mikrofon oder ohne Gitarre tippt das Kind die Saiten auf dem Bildschirm.</li>
+      <li><b>Fair:</b> Elternbereich nur durch 2 Sekunden Halten. Keine Käufe, keine Werbung, keine Serien, die reißen.</li>
+    </ul>
+    <p class="tiny">Prototyp. Fortschritt bleibt nur auf diesem Gerät. Das Mikrofon braucht HTTPS oder eine lokal geöffnete Datei. Tipp: 1/4- oder 1/2-Gitarre mit Nylonsaiten, mit dem Daumen zupfen.</p>
+  </div>
+</section>
+</main>
+
+<div class="ov" id="menu" role="dialog" aria-modal="true" aria-labelledby="menuT" hidden><div class="card mcard" id="menuBox"></div></div>
+<div class="ov" id="pz" role="dialog" aria-modal="true" aria-labelledby="pzT" hidden><div class="card pzc"><h2 id="pzT">Pause</h2><p class="pzn">Zeit zum Erklären. Die App wartet und hört nicht mit.</p><div id="pzL"></div><button class="big sun" id="pzGo"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Weiter</button></div></div>
+<div class="ov" id="gate" role="dialog" aria-modal="true" aria-labelledby="gaT" hidden><form class="card" id="gaF" autocomplete="off"><h2 id="gaT">Kurze Frage an Große</h2><p>Löschen und Konto sind geschützt. Bitte die Aufgabe lösen.</p><label class="gaq"><span id="gaQ"></span><input class="tin" id="gaIn" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="Ergebnis"></label><p class="tiny" id="gaMsg" role="status"></p><button class="big sun" style="width:100%">Weiter</button><button class="skip" type="button" id="gaX">Abbrechen</button></form></div>
+<div class="ov" id="intro" hidden><div class="card"><button class="ib pzb" type="button" aria-label="Pause: Ansage anhalten oder wiederholen"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.5" height="14" rx="1.6" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.6" fill="currentColor"/></svg></button>
+  <div class="stk" id="iA" style="width:120px"></div>
+  <h2 id="iT"></h2>
+  <div class="irow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff" stroke="#1d2b4f" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="#3a86ff"/><circle cx="12" cy="12" r="2.5" fill="#fff"/></svg><p id="iG"></p></div>
+  <div class="irow"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="#ffd23f" stroke="#b38600" stroke-width="1.6" stroke-linejoin="round"/></svg><p id="iS"></p></div>
+  <div class="irow"><div style="display:flex;gap:3px;justify-content:center"><i style="width:12px;height:12px;border-radius:50%;background:#ffd23f"></i><i style="width:12px;height:12px;border-radius:50%;background:#ffd23f"></i><i style="width:12px;height:12px;border-radius:50%;background:var(--line)"></i></div><p id="iD">Die Punkte oben zeigen, wie oft du spielst. Bei jedem Treffer wird ein Punkt gelb.</p></div>
+  <button class="big sun" id="iGo" style="width:100%;margin-top:14px"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#3ec46d" stroke="#1d2b4f" stroke-width="3"/><path d="M26 19l18 13-18 13z" fill="#fff" stroke="#1d2b4f" stroke-width="3" stroke-linejoin="round"/></svg>Los!</button>
+  <button class="skip" id="iBack">Zurück</button>
+</div></div>
+<div class="ov" id="mck" role="dialog" aria-modal="true" aria-labelledby="mcT" hidden><div class="card mckc"><button class="ib pzb" type="button" aria-label="Pause: Ansage anhalten oder wiederholen"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.5" height="14" rx="1.6" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.6" fill="currentColor"/></svg></button><div class="mc-pic" id="mcP"></div><h2 id="mcT"></h2><p id="mcS"></p><div class="mc-lv" id="mcB" aria-hidden="true"><i id="mcL"></i></div><div class="row" id="mcR"></div><button class="skip" id="mcX">Überspringen</button></div></div>
+<div class="ov" id="warm" hidden><div class="card wcard"><button class="ib pzb" type="button" aria-label="Pause: Ansage anhalten oder wiederholen"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.5" height="14" rx="1.6" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.6" fill="currentColor"/></svg></button><div class="wtop"><div class="wani" id="wA"></div><svg class="wtimer" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="6"/><circle id="wT" cx="22" cy="22" r="18" fill="none" stroke="var(--sun)" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 22 22)"/></svg></div><div class="whand" id="wH"></div><h2 id="wN"></h2><div class="dots" id="wD"></div><button class="skip" id="wX">Überspringen</button></div></div>
+<div class="ov" id="story" hidden><div class="card scard2"><button class="ib pzb" type="button" aria-label="Pause: Ansage anhalten oder wiederholen"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.5" height="14" rx="1.6" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.6" fill="currentColor"/></svg></button><div class="spanel" id="stP"></div><p class="stx" id="stT"></p><div class="dots" id="stD"></div><button class="big sun" id="stGo" style="width:100%">Weiter</button><button class="skip" id="stX">Überspringen</button></div></div>
+<div class="ov" id="rp" hidden><div class="card rpc">
+  <h2 id="rpT" style="margin:0 0 4px">Anhören</h2><p class="tiny" id="rpSum" style="margin:0 0 10px"></p>
+  <div id="rpB" class="rpb"></div>
+  <div class="rpinfo" id="rpI">&nbsp;</div>
+  <div class="rpbar" id="rpBar"><i id="rpPos"></i></div>
+  <div class="rpl" id="rpL"></div>
+  <label class="rpsw"><input type="checkbox" id="rpFix"> Korrektur zeigen</label>
+  <div class="row" style="margin-top:10px"><button class="big sun" id="rpPlay">▶ Abspielen</button><button class="big" id="rpAgain">⟲ Von vorn</button></div>
+  <button class="skip" id="rpX" style="margin-top:8px">Schließen</button>
+</div></div>
+<div class="ov" id="done" hidden><div class="card">
+  <h2 id="dT">Super!</h2>
+  <div class="stars" id="dStars"></div>
+  <div class="stk" id="dStk"></div>
+  <button class="big" id="dRec" hidden style="margin:10px auto 0;font-size:20px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span id="dRecT">Mein Konzert</span></button>
+  <p class="dnext" id="dNx"></p>
+  <div class="row" style="margin-top:14px"><button class="big" id="dAgain">Nochmal</button><button class="big sun" id="dNext">Weiter</button></div>
+</div></div>
+<button class="big sun" id="unmute" hidden>Kein Ton? Hier tippen</button>
+<div id="fx"></div>
+
+<script src="app.js?v=0.123"></script>
+</body>
+</html>
